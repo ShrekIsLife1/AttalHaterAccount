@@ -267,12 +267,29 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 
 ---
 
-## Part B — Independent Execution of Partner's Sprint 1 (UAT Team: T1) ⬜
+## Part B — Independent Execution of Partner's Sprint 1 (UAT Team: T1) 🟡
 
-- **Partner Product:** Money Logger (`https://github.com/Matos07/group_project_ari_mathys`)
-- **Partner Product Team:** Ari (`69540460006`) & Mathys (`69540460017`)
-- **Tested Release / URL:** `⬜ TODO(human): record from partner handoff / execution`
-- **Execution Log (L6-05, L6-06):** *Pending manual execution by Cl & Ba.*
+- **Partner Product:** MoneyLogger — Personal Money and Expense Logging System (`https://github.com/Matos07/group_project_ari_mathys`)
+- **Partner Product Team (T2):** Ari (`69540460006`) & Mathys (`69540460017`)
+- **Independent UAT Team (T1):** Clément Delrieu (`69540460016`, `@ClemDelGh`) & Baptiste Carré (`69540460014`, `@ShrekIsLife1`)
+- **Tested Release Baseline:** `v0.1.0-sprint1` (`5398affee8fdbd47302f97ea2fbed41198aaf1dd` on `main`)
+- **Deployed Cloud Run Revision:** `sc3de6abc-00006-c8g`
+- **Tested URL:** `https://sc3de6abc-4d7hbszvwq-as.a.run.app/overview`
+
+### B.1 Execution Log — Part 1: Normal Journey & Boundary Cases ✅ (L6-05)
+
+> Executed on `https://sc3de6abc-4d7hbszvwq-as.a.run.app` (`v0.1.0-sprint1` / `5398aff` / Cloud Run revision `sc3de6abc-00006-c8g`) using `demo.user1@example.test`.
+
+| Case ID | Category | Tester(s) (Team) | Date / Time (UTC+7) | Tested Version / Revision | Inputs Actually Used | Actual Result (Observed) | Outcome | Evidence ID |
+|---|---|---|---|---|---|---|---|---|
+| **UAT-01** | Normal Domain Journey | Cl & Ba (T1) | 2026-11-30 15:16 +07 | `5398aff` / `sc3de6abc-00006-c8g` | `user1` (`demo.user1@example.test`): Opening Balance `50000.00` THB; Receipt `30000.00` THB (`Salary`); Payment `1200.00` THB (`Credit Card` -> `Dining 800`, `Groceries 400`); Repayment `700.00` THB (`Main Bank` -> `Credit Card`) | All 4 transactions succeeded. Observed `Main Bank Account` = `฿79,300.00`, `Credit Card` = `฿500.00`; Summary: `incomeFormatted` = `฿30,000.00`, `expenseFormatted` = `฿1,200.00`, `netFormatted` = `฿28,800.00` (opening balance and card repayment excluded from income/expense). | **PASS** | `EV-B-01` (`EV-B-01_UAT-01_normal-journey.txt`) |
+| **UAT-02 (A: Overdraft)** | Business Rule / Boundary | Cl & Ba (T1) | 2026-11-30 15:16 +07 | `5398aff` / `sc3de6abc-00006-c8g` | `user1`: `POST /api/transactions/payment` `100000.00` THB (`10000000` satang) from `Main Bank Account` -> `Dining` | Rejected with `HTTP 422`, code `OVERDRAFT_DISALLOWED`: `"Cash account balance cannot become negative"`. Transaction count remained `4` and `Main Bank Account` remained `฿79,300.00`. | **PASS** | `EV-B-02` (`EV-B-02_UAT-02_boundaries.txt`) |
+| **UAT-02 (B: Repayment Cap)** | Business Rule / Boundary | Cl & Ba (T1) | 2026-11-30 15:16 +07 | `5398aff` / `sc3de6abc-00006-c8g` | `user1`: `POST /api/transactions/payment` `600.00` THB (`60000` satang) from `Main Bank Account` -> `Credit Card` (debt `500.00`) | Rejected with `HTTP 422`, code `REPAYMENT_EXCEEDS_DEBT`: `"Repayment amount exceeds outstanding debt"`. Transaction count remained `4` and `Credit Card` debt remained `฿500.00`. | **PASS** | `EV-B-02` (`EV-B-02_UAT-02_boundaries.txt`) |
+| **UAT-02 (C: Allocation Mismatch)** | Business Rule / Boundary | Cl & Ba (T1) | 2026-11-30 15:16 +07 | `5398aff` / `sc3de6abc-00006-c8g` | `user1`: `POST /api/transactions/payment` Total `100.00` THB (`10000` satang), `Dining = 80.00` THB (`8000` satang) | Rejected with `HTTP 422`, code `ALLOCATION_SUM_MISMATCH`: `"Sum of allocation lines (8000) does not equal transaction total (10000)"`. Transaction count remained `4`. | **PASS** | `EV-B-02` (`EV-B-02_UAT-02_boundaries.txt`) |
+| **UAT-02 (D: Future Date)** | Business Rule / Boundary | Cl & Ba (T1) | 2026-11-30 15:16 +07 | `5398aff` / `sc3de6abc-00006-c8g` | `user1`: `POST /api/transactions/payment` Total `100.00` THB, `Dining = 100.00`, `transactionDate = 2026-12-01` | Rejected with `HTTP 422`, code `FUTURE_DATE_DISALLOWED`: `"Transaction date cannot be in the future"`. Transaction count remained `4`; `Main Bank Account` = `฿79,300.00`, `Credit Card` = `฿500.00`. | **PASS** | `EV-B-02` (`EV-B-02_UAT-02_boundaries.txt`) |
+
+### B.2 Execution Log — Part 2: Access, Ownership, State & Admin Cases ⬜ (L6-06)
+*Pending L6-06 (`UAT-03`, `UAT-04`, `UAT-05`) by Ba & Cl.*
 
 ---
 
@@ -307,7 +324,7 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 | L6-02 (#57) | Write UAT case suite | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Authored full 5-case UAT suite (`UAT-01`..`05`) in `docs/lab6/uat-cases.md` and Section A.3 with explicit arithmetic, negative invariants, boundary conditions, and contract excerpts. Cl conducts dry-run review. |
 | L6-03 (#58) | Safe handoff package | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Authored `docs/lab6/handoff.md` and Section A.4 (safe account labels, seeded catalog table, Cloud Run seed/reset procedure, session hygiene, contact/freeze rules) + live catalog check (`EV-A-03`). Ba verifies account logins & reset procedure. |
 | L6-04 (#59) | Handoff exchange (G1) | Ba | Cl | Pending |
-| L6-05 (#60) | UAT execution part 1 (Money Logger) | Cl | Ba | Pending |
+| L6-05 (#60) | UAT execution part 1 (Money Logger) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Executed `UAT-01` and `UAT-02` (Tests A–D) against MoneyLogger `sc3de6abc-00006-c8g`; all 5 checks passed (`EV-B-01`, `EV-B-02`). Ba spot-checks & reviews PR. |
 | L6-06 (#61) | UAT execution part 2 (Money Logger) | Ba | Cl | Pending |
 | L6-07 (#62) | Outgoing defect reports | Cl | Ba | Pending |
 | L6-08 (#63) | Triage of received findings | Ba | Cl | Pending |
@@ -328,6 +345,7 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 | L6-01 (#56) | Antigravity | Created Lab 6 GitHub issues/labels/Kanban items, captured live `/api/version` & `/api/ready` probes (`EV-A-01`), initialized `docs/lab6/PDF_DRAFT.md` Front Page, Version Table, and Part A scope/baseline. | Cl & Ba verify Cloud Run revision name, external URL reachability, and browser screenshot (`EV-A-02`). |
 | L6-02 (#57) | Antigravity | Formatted executable UAT cases (`UAT-01` through `UAT-05`) in `docs/lab6/uat-cases.md`, computed explicit currency arithmetic ($2 \times 590.00 + 1 \times 290.00 = 1,470.00\text{ THB}$), integrated contract excerpts into Appendix A.1. | Ba verifies alignment with deployed seed data; Cl dry-runs scenarios on live app and validates boundary conditions. |
 | L6-03 (#58) | Antigravity | Drafted `docs/lab6/handoff.md` and `PDF_DRAFT.md` Section A.4 from `server/prisma/seed.ts` and `deploy/release.sh`, and captured live `/api/products` state (`EV-A-03`). | Cl reviews handoff completeness; Ba verifies account logins and reset procedure on live Cloud Run. |
+| L6-05 (#60) | Antigravity | Executed `UAT-01` and `UAT-02` HTTP/API scenarios against MoneyLogger (`sc3de6abc-00006-c8g`), saved evidence (`EV-B-01`, `EV-B-02`), and updated `PDF_DRAFT.md` Part B.1. | Cl & Ba review observed balances, HTTP 422 error codes, and unchanged protected state. |
 
 ---
 
