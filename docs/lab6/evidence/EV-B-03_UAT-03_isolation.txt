@@ -1,0 +1,170 @@
+=== Evidence ID: EV-B-03 ===
+Captured at (UTC+7): 2026-11-30 15:54:03 +07:00
+Case: UAT-03 (Forbidden Role & Multi-Tenant Data Isolation)
+Tested URL: https://sc3de6abc-4d7hbszvwq-as.a.run.app
+Tested Version: v0.1.0-sprint1 (5398aff) / revision sc3de6abc-00006-c8g
+Testers: Ba & Cl (T1)
+Method: AUTOMATED HTTP/API session (authenticated as user2, admin1, and unauthenticated; credentials omitted)
+
+--- Part 1: Cross-User Ownership Isolation (user2 attempting access to user1's records) ---
+Request: GET /api/transactions/cmx2zuvhk0005s601n7frskc4 (user1's Opening Balance transaction ID)
+Headers: Cookie: sid=<user2_session>
+HTTP 404 Not Found
+{
+  "error": {
+    "code": "TRANSACTION_NOT_FOUND",
+    "message": "Transaction not found"
+  }
+}
+Observation: Response code 404 does not leak existence or content of user1's transaction.
+
+Request: GET /api/accounts
+Headers: Cookie: sid=<user2_session>
+HTTP 200 OK
+{
+  "accounts": [
+    {
+      "id": "cmwuvizju000os62bpgysjhj9",
+      "name": "Wallet",
+      "type": "CASH",
+      "subtype": "WALLET",
+      "balanceMinor": 0,
+      "balanceFormatted": "฿0.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizjx000qs62bpiig1nvv",
+      "name": "Main Bank Account",
+      "type": "CASH",
+      "subtype": "BANK",
+      "balanceMinor": 0,
+      "balanceFormatted": "฿0.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizk0000ss62bjw7pgyp3",
+      "name": "Credit Card",
+      "type": "LOAN_TAKEN",
+      "subtype": "CREDIT_CARD",
+      "balanceMinor": 0,
+      "balanceFormatted": "฿0.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizk2000us62blh8r9g9u",
+      "name": "Personal Loan",
+      "type": "LOAN_GIVEN",
+      "subtype": "NONE",
+      "balanceMinor": 0,
+      "balanceFormatted": "฿0.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizk5000ws62b16y5q4e9",
+      "name": "Salary",
+      "type": "INCOME",
+      "subtype": "NONE",
+      "balanceMinor": 0,
+      "balanceFormatted": "฿0.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizk8000ys62bmk7om17y",
+      "name": "Interest",
+      "type": "INCOME",
+      "subtype": "NONE",
+      "balanceMinor": 0,
+      "balanceFormatted": "฿0.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizkb0010s62buh95y679",
+      "name": "Dining",
+      "type": "EXPENSE",
+      "subtype": "NONE",
+      "balanceMinor": 0,
+      "balanceFormatted": "฿0.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizke0012s62b0r9w42n5",
+      "name": "Groceries",
+      "type": "EXPENSE",
+      "subtype": "NONE",
+      "balanceMinor": 0,
+      "balanceFormatted": "฿0.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizkh0014s62bv7fskd30",
+      "name": "Electricity",
+      "type": "EXPENSE",
+      "subtype": "NONE",
+      "balanceMinor": 0,
+      "balanceFormatted": "฿0.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizkk0016s62b5yv0q1k5",
+      "name": "Telecom",
+      "type": "EXPENSE",
+      "subtype": "NONE",
+      "balanceMinor": 0,
+      "balanceFormatted": "฿0.00",
+      "hasOpeningBalance": false
+    }
+  ],
+  "summary": {
+    "totalCashMinor": 0,
+    "totalCashFormatted": "฿0.00",
+    "totalDebtMinor": 0,
+    "totalDebtFormatted": "฿0.00",
+    "totalReceivableMinor": 0,
+    "totalReceivableFormatted": "฿0.00"
+  }
+}
+Observation: user2 only sees user2's own 10 default accounts with 0.00 balance; zero visibility into user1's accounts or balances.
+
+--- Part 2: Administrator Denial on Financial Endpoints (BR-16) ---
+Request: GET /api/accounts
+Headers: Cookie: sid=<admin1_session>
+HTTP 403 Forbidden
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Access denied: insufficient permissions"
+  }
+}
+
+Request: GET /api/transactions
+Headers: Cookie: sid=<admin1_session>
+HTTP 403 Forbidden
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Access denied: insufficient permissions"
+  }
+}
+Observation: Administrator account is strictly forbidden from querying or viewing financial accounts and ledger transactions.
+
+--- Part 3: Unauthenticated Access Denial (NFR-01) ---
+Request: GET /api/accounts
+Headers: (no session cookie)
+HTTP 401 Unauthorized
+{
+  "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "Authentication required"
+  }
+}
+
+Request: GET /api/transactions
+Headers: (no session cookie)
+HTTP 401 Unauthorized
+{
+  "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "Authentication required"
+  }
+}
+Observation: Unauthenticated requests are immediately denied without information disclosure.
