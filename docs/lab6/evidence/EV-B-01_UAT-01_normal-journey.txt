@@ -1,0 +1,200 @@
+=== Evidence ID: EV-B-01 ===
+Captured at (UTC+7): 2026-11-30 15:16:26 +07:00
+Case: UAT-01 (End-to-End Personal Finance Journey)
+Tested URL: https://sc3de6abc-4d7hbszvwq-as.a.run.app
+Tested Version: v0.1.0-sprint1 (5398aff) / revision sc3de6abc-00006-c8g
+Testers: Cl & Ba (T1)
+Method: AUTOMATED HTTP/API session (authenticated as demo.user1@example.test; credentials omitted)
+
+--- Step 1: Opening Balance (Main Bank Account, 50000.00 THB = 5000000 satang) ---
+HTTP 201
+{
+  "transaction": {
+    "id": "cmx2zuvhk0005s601n7frskc4",
+    "kind": "OPENING_BALANCE",
+    "mainAccountId": "cmwuvizio0005s62b906bn8n0",
+    "totalMinor": 5000000,
+    "transactionDate": "2026-11-30",
+    "description": "Initial bank deposit"
+  }
+}
+
+--- Step 2: Receive Money (Main Bank Account, 30000.00 THB = 3000000 satang, Salary) ---
+HTTP 201
+{
+  "transaction": {
+    "id": "cmx2zuvov0007s60171qwm5ri",
+    "kind": "RECEIPT",
+    "totalMinor": 3000000,
+    "transactionDate": "2026-11-30",
+    "description": "October Monthly Salary",
+    "allocations": [
+      {
+        "id": "cmx2zuvow0009s601mqueif1d",
+        "targetAccountId": "cmwuvizj1000bs62blukckv2w",
+        "amountMinor": 3000000,
+        "memo": ""
+      }
+    ]
+  }
+}
+
+--- Step 3: Payment Card Charge (Credit Card, 1200.00 THB, Dining 800 + Groceries 400) ---
+HTTP 201
+{
+  "transaction": {
+    "id": "cmx2zuvwf000bs6012oxpojy1",
+    "kind": "PAYMENT",
+    "totalMinor": 120000,
+    "transactionDate": "2026-11-30",
+    "description": "Weekend Supermarket & Dinner",
+    "allocations": [
+      {
+        "id": "cmx2zuvwg000ds6011pyj0b1c",
+        "targetAccountId": "cmwuvizja000fs62bj279s5p4",
+        "amountMinor": 80000,
+        "memo": ""
+      },
+      {
+        "id": "cmx2zuvwg000es601xtajt0uh",
+        "targetAccountId": "cmwuvizjf000hs62busiomyl9",
+        "amountMinor": 40000,
+        "memo": ""
+      }
+    ]
+  }
+}
+
+--- Step 4: Payment Card Repayment (Main Bank Account, 700.00 THB -> Credit Card) ---
+HTTP 201
+{
+  "transaction": {
+    "id": "cmx2zuw3o000gs601i4nf4m2i",
+    "kind": "PAYMENT",
+    "totalMinor": 70000,
+    "transactionDate": "2026-11-30",
+    "description": "Credit card partial repayment",
+    "allocations": [
+      {
+        "id": "cmx2zuw3o000is601jkrx4pqj",
+        "targetAccountId": "cmwuvizit0007s62bw913ydd2",
+        "amountMinor": 70000,
+        "memo": ""
+      }
+    ]
+  }
+}
+
+--- Final Accounts (HTTP 200) ---
+{
+  "accounts": [
+    {
+      "id": "cmwuvizih0003s62b3cb6xaa5",
+      "name": "Wallet",
+      "type": "CASH",
+      "subtype": "WALLET",
+      "balanceMinor": 0,
+      "balanceFormatted": "฿0.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizio0005s62b906bn8n0",
+      "name": "Main Bank Account",
+      "type": "CASH",
+      "subtype": "BANK",
+      "balanceMinor": 7930000,
+      "balanceFormatted": "฿79,300.00",
+      "hasOpeningBalance": true
+    },
+    {
+      "id": "cmwuvizit0007s62bw913ydd2",
+      "name": "Credit Card",
+      "type": "LOAN_TAKEN",
+      "subtype": "CREDIT_CARD",
+      "balanceMinor": 50000,
+      "balanceFormatted": "฿500.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizix0009s62b8wjuz230",
+      "name": "Personal Loan",
+      "type": "LOAN_GIVEN",
+      "subtype": "NONE",
+      "balanceMinor": 0,
+      "balanceFormatted": "฿0.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizj1000bs62blukckv2w",
+      "name": "Salary",
+      "type": "INCOME",
+      "subtype": "NONE",
+      "balanceMinor": 3000000,
+      "balanceFormatted": "฿30,000.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizj5000ds62bb6vc2a8l",
+      "name": "Interest",
+      "type": "INCOME",
+      "subtype": "NONE",
+      "balanceMinor": 0,
+      "balanceFormatted": "฿0.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizja000fs62bj279s5p4",
+      "name": "Dining",
+      "type": "EXPENSE",
+      "subtype": "NONE",
+      "balanceMinor": 80000,
+      "balanceFormatted": "฿800.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizjf000hs62busiomyl9",
+      "name": "Groceries",
+      "type": "EXPENSE",
+      "subtype": "NONE",
+      "balanceMinor": 40000,
+      "balanceFormatted": "฿400.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizji000js62b9il0xjsp",
+      "name": "Electricity",
+      "type": "EXPENSE",
+      "subtype": "NONE",
+      "balanceMinor": 0,
+      "balanceFormatted": "฿0.00",
+      "hasOpeningBalance": false
+    },
+    {
+      "id": "cmwuvizjm000ls62bgwjkc19f",
+      "name": "Telecom",
+      "type": "EXPENSE",
+      "subtype": "NONE",
+      "balanceMinor": 0,
+      "balanceFormatted": "฿0.00",
+      "hasOpeningBalance": false
+    }
+  ],
+  "summary": {
+    "totalCashMinor": 7930000,
+    "totalCashFormatted": "฿79,300.00",
+    "totalDebtMinor": 50000,
+    "totalDebtFormatted": "฿500.00",
+    "totalReceivableMinor": 0,
+    "totalReceivableFormatted": "฿0.00"
+  }
+}
+
+--- Final Income & Expense Summary (HTTP 200) ---
+{
+  "incomeMinor": 3000000,
+  "incomeFormatted": "฿30,000.00",
+  "expenseMinor": 120000,
+  "expenseFormatted": "฿1,200.00",
+  "netMinor": 2880000,
+  "netFormatted": "฿28,800.00"
+}
