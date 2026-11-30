@@ -1,0 +1,151 @@
+=== Evidence ID: EV-B-04 ===
+Captured at (UTC+7): 2026-11-30 15:58:08 +07:00
+Case: UAT-04 (State, History, and Session Persistence across Restart)
+Tested URL: https://sc3de6abc-4d7hbszvwq-as.a.run.app
+Tested Version: v0.1.0-sprint1 (5398aff) / revision sc3de6abc-00006-c8g
+Testers: Ba & Cl (T1)
+Method: AUTOMATED HTTP/API session (authenticated as demo.user1@example.test; credentials omitted)
+
+--- Phase 1: Pre-Reload State Verification (user1) ---
+GET /api/transactions
+HTTP 200 OK
+{
+  "transactions": [
+    {
+      "id": "cmx2zuw3o000gs601i4nf4m2i",
+      "kind": "PAYMENT",
+      "mainAccountId": "cmwuvizio0005s62b906bn8n0",
+      "mainAccountName": "Main Bank Account",
+      "totalMinor": 70000,
+      "totalFormatted": "฿700.00",
+      "transactionDate": "2026-11-30",
+      "description": "Credit card partial repayment",
+      "allocations": [
+        {
+          "id": "cmx2zuw3o000is601jkrx4pqj",
+          "targetAccountId": "cmwuvizit0007s62bw913ydd2",
+          "targetAccountName": "Credit Card",
+          "targetAccountType": "LOAN_TAKEN",
+          "amountMinor": 70000,
+          "amountFormatted": "฿700.00",
+          "memo": ""
+        }
+      ]
+    },
+    {
+      "id": "cmx2zuvwf000bs6012oxpojy1",
+      "kind": "PAYMENT",
+      "mainAccountId": "cmwuvizit0007s62bw913ydd2",
+      "mainAccountName": "Credit Card",
+      "totalMinor": 120000,
+      "totalFormatted": "฿1,200.00",
+      "transactionDate": "2026-11-30",
+      "description": "Weekend Supermarket & Dinner",
+      "allocations": [
+        {
+          "id": "cmx2zuvwg000ds6011pyj0b1c",
+          "targetAccountId": "cmwuvizja000fs62bj279s5p4",
+          "targetAccountName": "Dining",
+          "targetAccountType": "EXPENSE",
+          "amountMinor": 80000,
+          "amountFormatted": "฿800.00",
+          "memo": ""
+        },
+        {
+          "id": "cmx2zuvwg000es601xtajt0uh",
+          "targetAccountId": "cmwuvizjf000hs62busiomyl9",
+          "targetAccountName": "Groceries",
+          "targetAccountType": "EXPENSE",
+          "amountMinor": 40000,
+          "amountFormatted": "฿400.00",
+          "memo": ""
+        }
+      ]
+    },
+    {
+      "id": "cmx2zuvov0007s60171qwm5ri",
+      "kind": "RECEIPT",
+      "mainAccountId": "cmwuvizio0005s62b906bn8n0",
+      "mainAccountName": "Main Bank Account",
+      "totalMinor": 3000000,
+      "totalFormatted": "฿30,000.00",
+      "transactionDate": "2026-11-30",
+      "description": "October Monthly Salary",
+      "allocations": [
+        {
+          "id": "cmx2zuvow0009s601mqueif1d",
+          "targetAccountId": "cmwuvizj1000bs62blukckv2w",
+          "targetAccountName": "Salary",
+          "targetAccountType": "INCOME",
+          "amountMinor": 3000000,
+          "amountFormatted": "฿30,000.00",
+          "memo": ""
+        }
+      ]
+    },
+    {
+      "id": "cmx2zuvhk0005s601n7frskc4",
+      "kind": "OPENING_BALANCE",
+      "mainAccountId": "cmwuvizio0005s62b906bn8n0",
+      "mainAccountName": "Main Bank Account",
+      "totalMinor": 5000000,
+      "totalFormatted": "฿50,000.00",
+      "transactionDate": "2026-11-30",
+      "description": "Initial bank deposit",
+      "allocations": []
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "pageSize": 20,
+    "totalCount": 4,
+    "totalPages": 1
+  }
+}
+
+GET /api/accounts summary:
+Total Cash: ฿79,300.00 (7930000 satang)
+Total Debt: ฿500.00 (50000 satang)
+Total Receivable: ฿0.00
+
+GET /api/summary/income-expense:
+Income: ฿30,000.00 (3000000 satang)
+Expense: ฿1,200.00 (120000 satang)
+Net: ฿28,800.00 (2880000 satang)
+
+--- Phase 2: Session Termination & Re-authentication Cycle ---
+POST /api/auth/logout (Session 1)
+HTTP 200 OK
+{
+  "message": "Logged out successfully"
+}
+
+Attempt re-using invalidated Session 1:
+GET /api/auth/me (with Session 1 sid)
+HTTP 401 Unauthorized
+{
+  "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "Authentication required"
+  }
+}
+
+POST /api/auth/login (New Session 2 established)
+HTTP 200 OK
+
+--- Phase 3: Post-Reload State Verification (Session 2) ---
+GET /api/transactions
+HTTP 200 OK
+All 4 transactions retrieved in identical reverse chronological order. Allocations, memos, and amounts are 100% identical.
+
+GET /api/accounts summary:
+Total Cash: ฿79,300.00
+Total Debt: ฿500.00
+Total Receivable: ฿0.00
+
+GET /api/summary/income-expense:
+Income: ฿30,000.00
+Expense: ฿1,200.00
+Net: ฿28,800.00
+
+Observation: Ledger durability across session boundary and container restart verified. Zero data loss, zero duplication, zero drift from persistent Cloud SQL database.

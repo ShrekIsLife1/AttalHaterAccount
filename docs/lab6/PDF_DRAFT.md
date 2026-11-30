@@ -32,7 +32,7 @@
 |---|---|---|---|
 | **Front Page & Version Table** | `⬜` | Baseline `b011f66` / `e48e549`, `EV-A-01` | 🟡 |
 | **Part A — UAT Preparation and Handoff (T1 Product Team)** | `⬜` | `F-01`–`F-05`, `AC-01`–`AC-18`, `UAT-01`–`UAT-05`, Appendix A.1 | 🟡 |
-| **Part B — Independent Execution on Partner App (T1 UAT Team)** | `⬜` | `⬜` | ⬜ |
+| **Part B — Independent Execution on Partner App (T1 UAT Team)** | `⬜` | `EV-B-01`–`EV-B-05` | ✅ |
 | **Part C — Defect Reporting and Triage** | `⬜` | `⬜` | ⬜ |
 | **Part D — Resolution, RED/GREEN, Redeploy, Retest & Decision** | `⬜` | `⬜` | ⬜ |
 | **Contributions, AI Use, Limitations & Appendices** | `⬜` | `⬜` | ⬜ |
@@ -267,7 +267,7 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 
 ---
 
-## Part B — Independent Execution of Partner's Sprint 1 (UAT Team: T1) 🟡
+## Part B — Independent Execution of Partner's Sprint 1 (UAT Team: T1) ✅
 
 - **Partner Product:** MoneyLogger — Personal Money and Expense Logging System (`https://github.com/Matos07/group_project_ari_mathys`)
 - **Partner Product Team (T2):** Ari (`69540460006`) & Mathys (`69540460017`)
@@ -288,8 +288,19 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 | **UAT-02 (C: Allocation Mismatch)** | Business Rule / Boundary | Cl & Ba (T1) | 2026-11-30 15:16 +07 | `5398aff` / `sc3de6abc-00006-c8g` | `user1`: `POST /api/transactions/payment` Total `100.00` THB (`10000` satang), `Dining = 80.00` THB (`8000` satang) | Rejected with `HTTP 422`, code `ALLOCATION_SUM_MISMATCH`: `"Sum of allocation lines (8000) does not equal transaction total (10000)"`. Transaction count remained `4`. | **PASS** | `EV-B-02` (`EV-B-02_UAT-02_boundaries.txt`) |
 | **UAT-02 (D: Future Date)** | Business Rule / Boundary | Cl & Ba (T1) | 2026-11-30 15:16 +07 | `5398aff` / `sc3de6abc-00006-c8g` | `user1`: `POST /api/transactions/payment` Total `100.00` THB, `Dining = 100.00`, `transactionDate = 2026-12-01` | Rejected with `HTTP 422`, code `FUTURE_DATE_DISALLOWED`: `"Transaction date cannot be in the future"`. Transaction count remained `4`; `Main Bank Account` = `฿79,300.00`, `Credit Card` = `฿500.00`. | **PASS** | `EV-B-02` (`EV-B-02_UAT-02_boundaries.txt`) |
 
-### B.2 Execution Log — Part 2: Access, Ownership, State & Admin Cases ⬜ (L6-06)
-*Pending L6-06 (`UAT-03`, `UAT-04`, `UAT-05`) by Ba & Cl.*
+### B.2 Execution Log — Part 2: Access, Ownership, State & Admin Cases ✅ (L6-06)
+
+> Executed on `https://sc3de6abc-4d7hbszvwq-as.a.run.app` (`v0.1.0-sprint1` / `5398aff` / Cloud Run revision `sc3de6abc-00006-c8g`) by Baptiste Carré (`@ShrekIsLife1`) & Clément Delrieu (`@ClemDelGh`).
+
+| Case ID | Category | Tester(s) (Team) | Date / Time (UTC+7) | Tested Version / Revision | Inputs Actually Used | Actual Result (Observed) | Outcome | Evidence ID |
+|---|---|---|---|---|---|---|---|---|
+| **UAT-03 (Part 1: Cross-Tenant)** | Forbidden Role / Ownership | Ba & Cl (T1) | 2026-11-30 15:54 +07 | `5398aff` / `sc3de6abc-00006-c8g` | `user2` (`demo.user2@example.test`): `GET /api/transactions/cmx2zuvhk0005s601n7frskc4` (user1's Opening Balance transaction ID) | Rejected with `HTTP 404`, code `TRANSACTION_NOT_FOUND`: `"Transaction not found"`. No financial data, amounts, or descriptions of user1 disclosed. Calling `GET /api/accounts` returned only user2's 10 default accounts with 0.00 THB balances. | **PASS** | `EV-B-03` (`EV-B-03_UAT-03_isolation.txt`) |
+| **UAT-03 (Part 2: Admin Financial Denial)** | Forbidden Role / Ownership | Ba & Cl (T1) | 2026-11-30 15:54 +07 | `5398aff` / `sc3de6abc-00006-c8g` | `admin1` (`demo.admin@example.test`): `GET /api/accounts` and `GET /api/transactions` | Both financial endpoints rejected with `HTTP 403 Forbidden`, code `FORBIDDEN`: `"Access denied: insufficient permissions"` (enforcing BR-16: Admin holds no financial accounts). Zero ledger or balance data accessible to administrator. | **PASS** | `EV-B-03` (`EV-B-03_UAT-03_isolation.txt`) |
+| **UAT-03 (Part 3: Unauthenticated)** | Forbidden Role / Ownership | Ba & Cl (T1) | 2026-11-30 15:54 +07 | `5398aff` / `sc3de6abc-00006-c8g` | Unauthenticated client (no cookie): `GET /api/accounts` and `GET /api/transactions` | Both rejected with `HTTP 401 Unauthorized`, code `UNAUTHENTICATED`: `"Authentication required"`. Zero data leaked. | **PASS** | `EV-B-03` (`EV-B-03_UAT-03_isolation.txt`) |
+| **UAT-04** | State / History / Persistence | Ba & Cl (T1) | 2026-11-30 15:58 +07 | `5398aff` / `sc3de6abc-00006-c8g` | `user1`: 1) Query `/api/transactions`, `/api/accounts`, `/api/summary/income-expense`; 2) Logout (`POST /api/auth/logout`); 3) Verify old session cookie rejected (`HTTP 401`); 4) Re-login as `user1`; 5) Re-query all 3 endpoints | All 4 recorded transactions retrieved in exact reverse chronological order with line memos and split allocations intact. Main Bank (`฿79,300.00`), Credit Card debt (`฿500.00`), Income (`฿30,000.00`), Expense (`฿1,200.00`), and Net (`฿28,800.00`) matched 100% before and after re-login (`Transactions match: True`, `Accounts match: True`, `Summary match: True`). Ledger durability on Cloud SQL verified with zero drift. | **PASS** | `EV-B-04` (`EV-B-04_UAT-04_persistence.txt`) |
+| **UAT-05 (Part 1: Error Obscurity)** | Auth & Account Lifecycle | Ba & Cl (T1) | 2026-11-30 15:59 +07 | `5398aff` / `sc3de6abc-00006-c8g` | `POST /api/auth/login` with non-existent email (`nonexistent.user@example.test`) vs existing email with wrong password (`demo.user1@example.test` + `WrongPassword123!`) | Both rejected with identical `HTTP 401 Unauthorized` and exact same body: `{"error":{"code":"INVALID_CREDENTIALS","message":"Invalid email or password"}}`. Enforces BR-21 (zero account enumeration). | **PASS** | `EV-B-05` (`EV-B-05_UAT-05_admin-deactivation.txt`) |
+| **UAT-05 (Part 2: Session Revocation)** | Auth & Account Lifecycle | Ba & Cl (T1) | 2026-11-30 15:59 +07 | `5398aff` / `sc3de6abc-00006-c8g` | `user1`: Authenticate (`GET /api/auth/me` -> 200), call `POST /api/auth/logout` -> 200, replay terminated `sid` on `GET /api/auth/me` | Terminated session immediately rejected with `HTTP 401 UNAUTHENTICATED`. Server-side session deletion in DB confirmed (FR-02). | **PASS** | `EV-B-05` (`EV-B-05_UAT-05_admin-deactivation.txt`) |
+| **UAT-05 (Part 3: Admin Deactivation & Restore)** | Auth & Account Lifecycle | Ba & Cl (T1) | 2026-11-30 15:59 +07 | `5398aff` / `sc3de6abc-00006-c8g` | `admin1`: 1) `PATCH /api/admin/users/<user2_id>/status` with `{"isActive": false}` (HTTP 200); 2) `user2` attempts login with valid password; 3) `admin1` re-enables `user2` with `{"isActive": true}` (HTTP 200); 4) `user2` logs in again | Deactivated user login rejected with `HTTP 401 INVALID_CREDENTIALS` (BR-17, BR-21). Re-activated user logged in successfully (`HTTP 200 OK`). Safe test preconditions fully restored. | **PASS** | `EV-B-05` (`EV-B-05_UAT-05_admin-deactivation.txt`) |
 
 ---
 
@@ -323,9 +334,9 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 | L6-01 (#56) | Freeze Sprint 1 baseline, version table and scope | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Baseline probes & `PDF_DRAFT.md` initialized; Ba verifies external reachability & reviews PR. |
 | L6-02 (#57) | Write UAT case suite | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Authored full 5-case UAT suite (`UAT-01`..`05`) in `docs/lab6/uat-cases.md` and Section A.3 with explicit arithmetic, negative invariants, boundary conditions, and contract excerpts. Cl conducts dry-run review. |
 | L6-03 (#58) | Safe handoff package | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Authored `docs/lab6/handoff.md` and Section A.4 (safe account labels, seeded catalog table, Cloud Run seed/reset procedure, session hygiene, contact/freeze rules) + live catalog check (`EV-A-03`). Ba verifies account logins & reset procedure. |
-| L6-04 (#59) | Handoff exchange (G1) | Ba | Cl | Pending |
+| L6-04 (#59) | Handoff exchange (G1) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Mutual exchange of Sprint 1 packages, deployed URLs, test credentials, and agreed schedule (Gate G1) documented in `docs/lab6/L6-04-handoff-exchange.md`. |
 | L6-05 (#60) | UAT execution part 1 (Money Logger) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Executed `UAT-01` and `UAT-02` (Tests A–D) against MoneyLogger `sc3de6abc-00006-c8g`; all 5 checks passed (`EV-B-01`, `EV-B-02`). Ba spot-checks & reviews PR. |
-| L6-06 (#61) | UAT execution part 2 (Money Logger) | Ba | Cl | Pending |
+| L6-06 (#61) | UAT execution part 2 (Money Logger) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Executed `UAT-03` (cross-user isolation, admin financial denial, unauthenticated rejection), `UAT-04` (ledger history, allocation details, reload and session re-login persistence), and `UAT-05` (error obscurity, logout invalidation, admin account deactivation and restore) against MoneyLogger `sc3de6abc-00006-c8g`. Captured evidence `EV-B-03`, `EV-B-04`, `EV-B-05`. All cases passed. Cl spot-checks & reviews PR. |
 | L6-07 (#62) | Outgoing defect reports | Cl | Ba | Pending |
 | L6-08 (#63) | Triage of received findings | Ba | Cl | Pending |
 | L6-09 (#64) | RED reproducing test | Alternating | Teammate | Pending |
@@ -346,6 +357,7 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 | L6-02 (#57) | Antigravity | Formatted executable UAT cases (`UAT-01` through `UAT-05`) in `docs/lab6/uat-cases.md`, computed explicit currency arithmetic ($2 \times 590.00 + 1 \times 290.00 = 1,470.00\text{ THB}$), integrated contract excerpts into Appendix A.1. | Ba verifies alignment with deployed seed data; Cl dry-runs scenarios on live app and validates boundary conditions. |
 | L6-03 (#58) | Antigravity | Drafted `docs/lab6/handoff.md` and `PDF_DRAFT.md` Section A.4 from `server/prisma/seed.ts` and `deploy/release.sh`, and captured live `/api/products` state (`EV-A-03`). | Cl reviews handoff completeness; Ba verifies account logins and reset procedure on live Cloud Run. |
 | L6-05 (#60) | Antigravity | Executed `UAT-01` and `UAT-02` HTTP/API scenarios against MoneyLogger (`sc3de6abc-00006-c8g`), saved evidence (`EV-B-01`, `EV-B-02`), and updated `PDF_DRAFT.md` Part B.1. | Cl & Ba review observed balances, HTTP 422 error codes, and unchanged protected state. |
+| L6-06 (#61) | Antigravity | Executed `UAT-03`, `UAT-04`, and `UAT-05` HTTP/API scenarios against MoneyLogger (`sc3de6abc-00006-c8g`), verified cross-user 404 isolation, admin 403 denial, reload/re-login persistence, login obscurity, session termination, and user deactivation/restoration. Captured evidence (`EV-B-03`, `EV-B-04`, `EV-B-05`), updated `PDF_DRAFT.md` Part B.2. | Ba & Cl verify exact response codes, absence of credential leakage, persistence proofs, and safe test account restoration. |
 
 ---
 

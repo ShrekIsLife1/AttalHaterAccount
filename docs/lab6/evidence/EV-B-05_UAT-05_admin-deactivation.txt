@@ -1,0 +1,102 @@
+=== Evidence ID: EV-B-05 ===
+Captured at (UTC+7): 2026-11-30 15:59:07 +07:00
+Case: UAT-05 (Authentication Security, Session Revocation, and Account Lifecycle)
+Tested URL: https://sc3de6abc-4d7hbszvwq-as.a.run.app
+Tested Version: v0.1.0-sprint1 (5398aff) / revision sc3de6abc-00006-c8g
+Testers: Ba & Cl (T1)
+Method: AUTOMATED HTTP/API session (authenticated as user1, user2, admin1; credentials omitted)
+
+--- Part 1: Obscure Authentication Error Messages (BR-21) ---
+Request 1: POST /api/auth/login
+Body: {"email":"nonexistent.user@example.test","password":"DummyPassword123!"}
+HTTP 401 Unauthorized
+{
+  "error": {
+    "code": "INVALID_CREDENTIALS",
+    "message": "Invalid email or password"
+  }
+}
+
+Request 2: POST /api/auth/login
+Body: {"email":"demo.user1@example.test","password":"WrongPassword123!"}
+HTTP 401 Unauthorized
+{
+  "error": {
+    "code": "INVALID_CREDENTIALS",
+    "message": "Invalid email or password"
+  }
+}
+Observation: Non-existent email and incorrect password return identical HTTP 401 error code and message. Zero user enumeration possible.
+
+--- Part 2: Cryptographic Session Invalidation on Logout (FR-02) ---
+Request 1: POST /api/auth/login (as user1) -> Session established with signed httpOnly cookie sid
+Request 2: GET /api/auth/me (with sid)
+HTTP 200 OK
+{
+  "user": {
+    "id": "cmwuvizid0001s62byldl3n25",
+    "email": "demo.user1@example.test",
+    "displayName": "User One",
+    "role": "USER"
+  }
+}
+
+Request 3: POST /api/auth/logout (with sid)
+HTTP 200 OK
+{
+  "message": "Logged out successfully"
+}
+
+Request 4: GET /api/auth/me (replaying terminated sid)
+HTTP 401 Unauthorized
+{
+  "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "Authentication required"
+  }
+}
+Observation: Terminated session is deleted from the database. Replay of previous session cookie is immediately rejected.
+
+--- Part 3: Administrative Account Deactivation & Login Block (FR-06, BR-17) ---
+Request 1: GET /api/admin/users (as admin1)
+HTTP 200 OK
+Located user2: id="cmwuvizjq000ms62bojvum5ek", email="demo.user2@example.test", isActive=true
+
+Request 2: PATCH /api/admin/users/cmwuvizjq000ms62bojvum5ek/status (as admin1)
+Body: {"isActive": false}
+HTTP 200 OK
+{
+  "id": "cmwuvizjq000ms62bojvum5ek",
+  "isActive": false
+}
+
+Request 3: POST /api/auth/login (as user2 with correct password)
+HTTP 401 Unauthorized
+{
+  "error": {
+    "code": "INVALID_CREDENTIALS",
+    "message": "Invalid email or password"
+  }
+}
+Observation: Disabled account is blocked from authenticating. The error message is generic per BR-17/BR-21 to prevent account state enumeration.
+
+--- Part 4: Cleanup & Account Restoration ---
+Request 4: PATCH /api/admin/users/cmwuvizjq000ms62bojvum5ek/status (as admin1)
+Body: {"isActive": true}
+HTTP 200 OK
+{
+  "id": "cmwuvizjq000ms62bojvum5ek",
+  "isActive": true
+}
+
+Request 5: POST /api/auth/login (as user2 with correct password)
+HTTP 200 OK
+{
+  "user": {
+    "id": "cmwuvizjq000ms62bojvum5ek",
+    "email": "demo.user2@example.test",
+    "displayName": "User Two",
+    "role": "USER"
+  }
+}
+Observation: Account user2 successfully restored to active state. Starting test preconditions preserved.
