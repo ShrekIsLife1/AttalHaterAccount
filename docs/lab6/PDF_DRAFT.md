@@ -239,8 +239,28 @@ The UAT case suite defines executable scenarios for the independent UAT Team (T2
 - **Independence:** `UAT-01`, `UAT-02`, and `UAT-05` are independent. `UAT-03` and `UAT-04` reuse the order created in `UAT-01`.
 - **Reset Procedure:** In case of test perturbation, execute the safe reset procedure documented in `docs/lab6/handoff.md`.
 
-### A.4 Safe Handoff Package ⬜ (L6-03)
-*Pending L6-03 (`docs/lab6/handoff.md`).*
+### A.4 Safe Handoff Package 🟡 (L6-03)
+
+Full handoff instructions are maintained in `docs/lab6/handoff.md`.
+
+- **Live URL & Verified Baseline:** `https://s3c35c9bd-4d7hbszvwq-as.a.run.app` (`GET /api/version` → `e48e549df7afce0e64e42ab61fab44f9fbf67876`; Sprint 1 tag `v0.1.0-sprint1` / `b011f66`).
+- **Safe Test Accounts (Labels & Roles Only — Zero Secrets in Git/PDF):**
+
+| Account Label | Role | Email | Intended Usage |
+|---|---|---|---|
+| `customer1` | `CUSTOMER` | `customer1@example.com` | Primary journey (`UAT-01`), boundaries (`UAT-02`), ownership target (`UAT-03`, `UAT-04`), auth (`UAT-05`). |
+| `customer2` | `CUSTOMER` | `customer2@example.com` | Cross-customer isolation (`404`) and operator-route denial (`403`) in `UAT-03`. |
+| `operator1` | `OPERATOR` | `operator1@example.com` | Incoming queue, acceptance (`UAT-04`), duplicate-accept `409`, operator-cannot-order `403` (`UAT-03`). |
+
+  *(Passwords delivered privately to T2 via the direct course handoff channel: `⬜ TODO(human)` confirm private delivery in L6-04.)*
+
+- **Data Setup & Reset/Cleanup:**
+  - `server/prisma/seed.ts` idempotently seeds 5 demo accounts and 8 products (including `id: 7` Metal Ballpoint Pen Set at `stockQuantity: 0` and `id: 8` Vintage Canvas Tote Bag with `isActive: false`, omitted from `/api/products`).
+  - Live catalog verified via `EV-A-03` (`docs/lab6/evidence/EV-A-03_L6-03_handoff-catalog-check.txt`).
+  - **Reset procedure:** Product Team T1 re-runs `gcloud run jobs execute s3c35c9bd-migrate --region=asia-southeast1 --project=cpe-se-course-2026 --wait` (resets stock & account active flags idempotently; Sprint 1 orders are immutable, so UAT-03/04 use the `Order ID` created in UAT-01).
+  - **Reviewer verification (`@ShrekIsLife1`):** `⬜ TODO(human): Ba to verify login with each account label and run/verify the reset procedure once.`
+- **Recommended Execution Sequence:** `UAT-05` → `UAT-01` → `UAT-03` → `UAT-04` → `UAT-02` (always click **Logout** or use Incognito when switching roles).
+- **Contact & Freeze Rule:** T1 (`@ClemDelGh`, `@ShrekIsLife1`) responds within 2h (UTC+7); defects filed in `ShrekIsLife1/AttalHaterAccount` with label `uat-defect` + chat notice; T1 notifies T2 before any deployment.
 
 ### A.5 Handoff Exchange & Readiness Confirmation ⬜ (L6-04)
 *Pending L6-04 (Gate G1).*
@@ -285,7 +305,7 @@ The UAT case suite defines executable scenarios for the independent UAT Team (T2
 |---|---|---|---|---|
 | L6-01 (#56) | Freeze Sprint 1 baseline, version table and scope | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Baseline probes & `PDF_DRAFT.md` initialized; Ba verifies external reachability & reviews PR. |
 | L6-02 (#57) | Write UAT case suite | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Authored full 5-case UAT suite (`UAT-01`..`05`) in `docs/lab6/uat-cases.md` and Section A.3 with explicit arithmetic, negative invariants, boundary conditions, and contract excerpts. Cl conducts dry-run review. |
-| L6-03 (#58) | Safe handoff package | Cl | Ba | Pending |
+| L6-03 (#58) | Safe handoff package | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Authored `docs/lab6/handoff.md` and Section A.4 (safe account labels, seeded catalog table, Cloud Run seed/reset procedure, session hygiene, contact/freeze rules) + live catalog check (`EV-A-03`). Ba verifies account logins & reset procedure. |
 | L6-04 (#59) | Handoff exchange (G1) | Ba | Cl | Pending |
 | L6-05 (#60) | UAT execution part 1 (Money Logger) | Cl | Ba | Pending |
 | L6-06 (#61) | UAT execution part 2 (Money Logger) | Ba | Cl | Pending |
@@ -307,6 +327,7 @@ The UAT case suite defines executable scenarios for the independent UAT Team (T2
 |---|---|---|---|
 | L6-01 (#56) | Antigravity | Created Lab 6 GitHub issues/labels/Kanban items, captured live `/api/version` & `/api/ready` probes (`EV-A-01`), initialized `docs/lab6/PDF_DRAFT.md` Front Page, Version Table, and Part A scope/baseline. | Cl & Ba verify Cloud Run revision name, external URL reachability, and browser screenshot (`EV-A-02`). |
 | L6-02 (#57) | Antigravity | Formatted executable UAT cases (`UAT-01` through `UAT-05`) in `docs/lab6/uat-cases.md`, computed explicit currency arithmetic ($2 \times 590.00 + 1 \times 290.00 = 1,470.00\text{ THB}$), integrated contract excerpts into Appendix A.1. | Ba verifies alignment with deployed seed data; Cl dry-runs scenarios on live app and validates boundary conditions. |
+| L6-03 (#58) | Antigravity | Drafted `docs/lab6/handoff.md` and `PDF_DRAFT.md` Section A.4 from `server/prisma/seed.ts` and `deploy/release.sh`, and captured live `/api/products` state (`EV-A-03`). | Cl reviews handoff completeness; Ba verifies account logins and reset procedure on live Cloud Run. |
 
 ---
 
