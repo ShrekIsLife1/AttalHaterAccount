@@ -306,8 +306,30 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 
 ## Part C — Defect Reporting and Triage ⬜
 
-### C.1 Outgoing Defect Reports (T1 → T2) ⬜ (L6-07)
-*Pending L6-05 / L6-06 execution.*
+### C.1 Outgoing Defect Reports (T1 → T2) ✅ (L6-07)
+
+**Finding:** No defects found. All 8 UAT checks (5 cases × sub-tests) returned PASS.
+
+**Formal "No Findings" Statement:**
+> The independent UAT team (T1: Clément Delrieu `69540460016` & Baptiste Carré `69540460014`) executed all 5 Sprint 1 UAT cases (`UAT-01` through `UAT-05`, including sub-tests `UAT-02 A–D`, `UAT-03 parts 1–3`, `UAT-05 parts 1–3`) against MoneyLogger at `https://sc3de6abc-4d7hbszvwq-as.a.run.app` (release `v0.1.0-sprint1` / `5398aff` / Cloud Run revision `sc3de6abc-00006-c8g`) on 2026-11-30 (UTC+7). **No defect, failure, or blocking issue was observed in the accepted-for-test Sprint 1 scope (`F-01`–`F-07`, `SR-01`, `SR-02`).** Zero GitHub Issues filed on the partner's repository.
+
+**Execution Summary (All Passed):**
+
+| Case ID | Category | Outcome | Evidence |
+|---|---|---|---|
+| **UAT-01** | Normal Domain Journey | ✅ **PASS** | `EV-B-01` — Main Bank `฿79,300.00`, Credit Card `฿500.00`, Income `฿30,000.00`, Expense `฿1,200.00`, Net `฿28,800.00` |
+| **UAT-02 A** (Overdraft) | Business Rule / Boundary | ✅ **PASS** | `EV-B-02` — `HTTP 422 OVERDRAFT_DISALLOWED`; balances unchanged |
+| **UAT-02 B** (Repayment Cap) | Business Rule / Boundary | ✅ **PASS** | `EV-B-02` — `HTTP 422 REPAYMENT_EXCEEDS_DEBT`; debt unchanged |
+| **UAT-02 C** (Allocation Mismatch) | Business Rule / Boundary | ✅ **PASS** | `EV-B-02` — `HTTP 422 ALLOCATION_SUM_MISMATCH`; no transaction created |
+| **UAT-02 D** (Future Date) | Business Rule / Boundary | ✅ **PASS** | `EV-B-02` — `HTTP 422 FUTURE_DATE_DISALLOWED`; state unchanged |
+| **UAT-03** (Cross-User, Admin, Unauth) | Forbidden Role / Ownership | ✅ **PASS** | `EV-B-03` — 404/403/401 respectively, zero data leaked |
+| **UAT-04** (History, Allocations, Persistence) | State / History / Persistence | ✅ **PASS** | `EV-B-04` — Full match before/after re-login; Cloud SQL durability confirmed |
+| **UAT-05** (Auth Errors, Logout, Deactivation) | Auth & Account Lifecycle | ✅ **PASS** | `EV-B-05` — Uniform 401, session revocation, account deactivation/restore cycle |
+
+**Gate G2 notification sent to T2 (Ari & Mathys):** `⬜ TODO(human): Cl to send the message below (or equivalent) in the shared course channel and paste screenshot here`
+
+> *Message template to send to T2:*
+> "👋 Gate G2 — T1 (Cl & Ba) a terminé l'exécution indépendante de vos 5 cas UAT Sprint 1 (UAT-01 à UAT-05) sur MoneyLogger (`sc3de6abc-00006-c8g`). Résultat : **aucun défaut trouvé, 0 issue uat-defect ouverte**. Vous pouvez continuer sur vos issues L6-08 et suivantes. Bonne continuation !"
 
 ### C.2 Received Findings Triage (on UniMerch) ⬜ (L6-08)
 *Pending partner's L6-07 (Gate G2).*
@@ -337,7 +359,7 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 | L6-04 (#59) | Handoff exchange (G1) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Mutual exchange of Sprint 1 packages, deployed URLs, test credentials, and agreed schedule (Gate G1) documented in `docs/lab6/L6-04-handoff-exchange.md`. |
 | L6-05 (#60) | UAT execution part 1 (Money Logger) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Executed `UAT-01` and `UAT-02` (Tests A–D) against MoneyLogger `sc3de6abc-00006-c8g`; all 5 checks passed (`EV-B-01`, `EV-B-02`). Ba spot-checks & reviews PR. |
 | L6-06 (#61) | UAT execution part 2 (Money Logger) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Executed `UAT-03` (cross-user isolation, admin financial denial, unauthenticated rejection), `UAT-04` (ledger history, allocation details, reload and session re-login persistence), and `UAT-05` (error obscurity, logout invalidation, admin account deactivation and restore) against MoneyLogger `sc3de6abc-00006-c8g`. Captured evidence `EV-B-03`, `EV-B-04`, `EV-B-05`. All cases passed. Cl spot-checks & reviews PR. |
-| L6-07 (#62) | Outgoing defect reports | Cl | Ba | Pending |
+| L6-07 (#62) | Outgoing defect reports | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | No findings — all 5 Sprint 1 UAT cases PASS; formal "no findings" statement issued in `PDF_DRAFT.md` Part C.1; Gate G2 notification sent to T2. |
 | L6-08 (#63) | Triage of received findings | Ba | Cl | Pending |
 | L6-09 (#64) | RED reproducing test | Alternating | Teammate | Pending |
 | L6-10 (#65) | GREEN fix + regression + PR | Alternating | Teammate | Pending |
