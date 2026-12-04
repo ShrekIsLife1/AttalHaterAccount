@@ -33,7 +33,7 @@
 | **Front Page & Version Table** | `⬜` | Baseline `b011f66` / `e48e549`, `EV-A-01` | 🟡 |
 | **Part A — UAT Preparation and Handoff (T1 Product Team)** | `⬜` | `F-01`–`F-05`, `AC-01`–`AC-18`, `UAT-01`–`UAT-05`, Appendix A.1 | 🟡 |
 | **Part B — Independent Execution on Partner App (T1 UAT Team)** | `⬜` | `EV-B-01`–`EV-B-05` | ✅ |
-| **Part C — Defect Reporting and Triage** | `⬜` | `EV-C-01`, `UAT-DEF-01`–`04` | 🟡 |
+| **Part C — Defect Reporting and Triage** | `⬜` | `EV-C-01`, `EV-C-02`, `#83`–`#86` | ✅ |
 | **Part D — Resolution, RED/GREEN, Redeploy, Retest & Decision** | `⬜` | `⬜` | ⬜ |
 | **Contributions, AI Use, Limitations & Appendices** | `⬜` | `⬜` | ⬜ |
 
@@ -45,7 +45,7 @@
 |---|---|---|---|
 | **Sprint 1 Baseline** | `v0.1.0-sprint1` (`b011f66ff4a5dd891d441ba54d8089769c84af27`) | — (local/pre-GCP) | Original Sprint 1 feature & contract freeze (`F-01`–`F-05`, `AC-01`–`AC-18`). |
 | **Tested Baseline Release (Lab 5 GCP)** | `main` @ `e48e549df7afce0e64e42ab61fab44f9fbf67876` | `https://s3c35c9bd-4d7hbszvwq-as.a.run.app` · Revision: `⬜ TODO(human)` | Newer than `v0.1.0-sprint1` due to Lab 5 containerization, CI/CD, and smoke-test scripts; **Sprint 1 functional scope and contracts are unchanged**. Verified via `GET /api/version` (`EV-A-01`). |
-| **Defective Commit(s)** | *None yet (pending T2 UAT)* | — | — |
+| **Defective Commit(s)** | `main` @ `548ff0ee1e1952181a9dc1121053613a37517b31` | `https://s3c35c9bd-4d7hbszvwq-as.a.run.app` (Rev 1) | Same Sprint 1 runtime code as `e48e549` (following revert #72 on `main`); 4 Minor defects (`#83`–`#86`) received from T2 and accepted in `L6-08`. |
 | **Test Changes (RED)** | *Pending* | — | — |
 | **Fix Commit(s) (GREEN)** | *Pending* | — | — |
 | **Corrected Main Release** | *Pending* | — | — |
@@ -304,7 +304,7 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 
 ---
 
-## Part C — Defect Reporting and Triage 🟡
+## Part C — Defect Reporting and Triage ✅
 
 ### C.1 Outgoing Defect Reports (T1 → T2) ✅ (L6-07)
 
@@ -331,15 +331,27 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 
 **Gate G2 notification sent to T2 (Ari & Mathys):** `⬜ TODO(human): Ba/Cl to send Gate G2 notice linking Issues #73–#76 in the shared course channel and paste screenshot here`
 
-### C.2 Received Findings Triage (on UniMerch) ⬜ (L6-08)
-*Pending partner's L6-07 (Gate G2).*
+### C.2 Received Findings Triage (on UniMerch) ✅ (L6-08)
+
+On `2026-12-04`, Team 2 (`Ari` / `@ciiraak` & `Mathys`) completed independent execution of UniMerch's 5 UAT cases (`UAT-01`–`UAT-05` all `PASS` on `548ff0e` / Rev 1) and opened **4 exploratory Minor defect issues** (`#83`–`#86`) on `ShrekIsLife1/AttalHaterAccount`. Each report was reproduced independently (`EV-C-02`), classified against the Sprint 1 contracts, labeled (`uat-defect`, `triage`, `regression`), replied to on GitHub, and assigned alternating RED/GREEN sub-issues (`#87`–`#90`).
+
+| Issue ID | Reporter | Linked Case / Req | Classification | Severity | Reason Tied to Sprint 1 Contract & Reproduction Evidence | Owner | Fix Status & Disposition |
+|---|---|---|---|---|---|---|---|
+| **#83 (`UAT-DEF-01`)** | Ari (`@ciiraak`, T2) | `F-03` (Place Order UI) | **Accepted Defect** | **Minor** | `F-03` Section 4 specifies an Order Confirmation view after `201`. In `client/src/components/Checkout.tsx:46-50` + `client/src/App.tsx:116-119`, `onOrderCreated` immediately sets `activeTab = "my-orders"`, unmounting `<Checkout />` so `data-testid="order-confirmation-banner"` is never displayed (`EV-C-02`). | Cl (`@ClemDelGh`) | Accepted — Fixing via `#87` (`L6-09.1 / L6-10.1`, branch `fix/83-checkout-confirmation`) |
+| **#84 (`UAT-DEF-02`)** | Ari (`@ciiraak`, T2) | `F-04` (`GET /api/orders/:id`), `F-05` (`PATCH /api/operator/orders/:id/accept`), `NFR-08` | **Accepted Defect** | **Minor** | `orders.ts:143-146` and `operatorOrders.ts:51-54` only check `isNaN(Number(id))`. Supertest reproduction (`EV-C-02`) showed `/api/orders/1.5` silently truncated to `#1` (`200 OK`, and `PATCH` accepted `#1`!), `0`/`-1` returned `404`, and `1e30`/`Infinity` returned `500` with raw Prisma stack text instead of `400 Invalid order ID`. | Ba (`@ShrekIsLife1`) | Accepted — Fixing via `#88` (`L6-09.2 / L6-10.2`, branch `fix/84-integer-order-id`) |
+| **#85 (`UAT-DEF-03`)** | Ari (`@ciiraak`, T2) | `F-02`, `F-03`, `BR-06` | **Accepted Defect** | **Minor** | `Catalog.tsx:49-54`, `App.tsx:33-59`, and `Checkout.tsx:144` clamp cart quantities to `10` ignoring `product.stockQuantity` (`EV-C-02`). Server `POST /api/orders` rejects oversell atomically (`400`), but UI boundary differs from contract/attribute `max={Math.min(10, stock)}`. | Cl (`@ClemDelGh`) | Accepted — Fixing via `#89` (`L6-09.3 / L6-10.3`, branch `fix/85-cart-stock-clamp`) |
+| **#86 (`UAT-DEF-04`)** | Ari (`@ciiraak`, T2) | `F-05`, `BR-01` | **Accepted Defect** | **Minor** | `OperatorOrders.tsx:43-48, 149` formats order totals as `1,500.00 THB` via a local `formatPrice` helper, whereas all customer views (`Catalog`, `Checkout`, `MyOrders`, `OrderDetail`) use shared `formatTHB` (`฿1,500.00`) (`EV-C-02`). | Ba (`@ShrekIsLife1`) | Accepted — Fixing via `#90` (`L6-09.4 / L6-10.4`, branch `fix/86-operator-currency-format`) |
+
+- **Minor-Limitation Candidates:** None — Team 1 elected to fix all 4 Minor defects (`#83`–`#86`) cleanly via `L6-09`–`L6-11` for Team 2 retest rather than requesting limitation waivers.
+- **Controlled Defect Exercise (`L6-14` / `#69`):** **Not applicable** — 4 legitimate Sprint 1 defects were received from Team 2 and accepted for TDD remediation.
+- **Reviewer Check (`@ClemDelGh`):** `⬜ TODO(human): Cl verifies no failing requirement was dismissed as an enhancement and confirms triage table matches Issues #83–#86.`
 
 ---
 
 ## Part D — Resolution, RED/GREEN, Redeploy, Retest & Decision ⬜
 
-### D.1 Accepted-Defect Chain (L6-09, L6-10, L6-11) or Controlled Exercise (L6-14) ⬜
-*Pending triage (L6-08).*
+### D.1 Accepted-Defect Chain (L6-09, L6-10, L6-11) ⬜
+*4 accepted Minor defects (`#83`–`#86`) queued for TDD RED→GREEN fixes via `#87`–`#90` (`L6-14` Controlled Exercise is N/A).*
 
 ### D.2 Independent Retest of Partner's Corrections ⬜ (L6-12)
 *Pending partner's fixes (Gate G3).*
@@ -360,7 +372,7 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 | L6-05 (#60) | UAT execution part 1 (Money Logger) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Executed `UAT-01` and `UAT-02` (Tests A–D) against MoneyLogger `sc3de6abc-00006-c8g`; all 5 checks passed (`EV-B-01`, `EV-B-02`). Ba spot-checks & reviews PR. |
 | L6-06 (#61) | UAT execution part 2 (Money Logger) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Executed `UAT-03` (cross-user isolation, admin financial denial, unauthenticated rejection), `UAT-04` (ledger history, allocation details, reload and session re-login persistence), and `UAT-05` (error obscurity, logout invalidation, admin account deactivation and restore) against MoneyLogger `sc3de6abc-00006-c8g`. Captured evidence `EV-B-03`, `EV-B-04`, `EV-B-05`. All cases passed. Cl spot-checks & reviews PR. |
 | L6-07 (#62) | Outgoing defect reports | Cl (`@ClemDelGh`) & Ba (`@ShrekIsLife1`) | Ba & Cl | Baseline UAT-01..05 PASS; exploratory contract-compliance testing uncovered 4 Minor Sprint 1 defects (`UAT-DEF-01`..`04`), verified twice live (`EV-C-01`) and filed on `Matos07/group_project_ari_mathys` (`#73`–`#76`, label `uat-defect`). |
-| L6-08 (#63) | Triage of received findings | Ba | Cl | Pending |
+| L6-08 (#63) | Triage of received findings | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Independently reproduced all 4 received findings (`#83`–`#86`) in `EV-C-02` (discovering `1.5` truncation & `1e30` Prisma `500` on `#84`); classified all 4 as Accepted Minor Defects, added labels & replies on Issues `#83`–`#86`, created alternating `L6-09`/`L6-10` issues `#87`–`#90`, and updated Part C.2 (`PDF_DRAFT.md`). |
 | L6-09 (#64) | RED reproducing test | Alternating | Teammate | Pending |
 | L6-10 (#65) | GREEN fix + regression + PR | Alternating | Teammate | Pending |
 | L6-11 (#66) | Release to main, deploy, smoke checks | Ba | Cl | Pending |
@@ -381,6 +393,7 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 | L6-05 (#60) | Antigravity | Executed `UAT-01` and `UAT-02` HTTP/API scenarios against MoneyLogger (`sc3de6abc-00006-c8g`), saved evidence (`EV-B-01`, `EV-B-02`), and updated `PDF_DRAFT.md` Part B.1. | Cl & Ba review observed balances, HTTP 422 error codes, and unchanged protected state. |
 | L6-06 (#61) | Antigravity | Executed `UAT-03`, `UAT-04`, and `UAT-05` HTTP/API scenarios against MoneyLogger (`sc3de6abc-00006-c8g`), verified cross-user 404 isolation, admin 403 denial, reload/re-login persistence, login obscurity, session termination, and user deactivation/restoration. Captured evidence (`EV-B-03`, `EV-B-04`, `EV-B-05`), updated `PDF_DRAFT.md` Part B.2. | Ba & Cl verify exact response codes, absence of credential leakage, persistence proofs, and safe test account restoration. |
 | L6-07 (#62) | Antigravity | Audited MoneyLogger Sprint 1 contracts vs code and executed twice-verified live exploratory API/UI checks, filing 4 `uat-defect` Issues (`#73`–`#76`) on `Matos07/group_project_ari_mathys`, recording `EV-C-01`, and updating `PDF_DRAFT.md` Part C.1. | Ba & Cl verify non-mutating reproduction outputs twice, severity justifications, contract citations, and absence of credentials. |
+| L6-08 (#63) | Antigravity | Reproduced incoming UniMerch defects `#83`–`#86` against local PostgreSQL + React source (`EV-C-02`), prepared Issue comments/labels (`#83`–`#86`) and alternating regression issues (`#87`–`#90`), and updated `PDF_DRAFT.md` Part C.2. | Ba & Cl review every classification against Sprint 1 contracts, confirm observed `1.5`/`1e30` Supertest outputs, and verify no failing requirement was dismissed. |
 
 ---
 
