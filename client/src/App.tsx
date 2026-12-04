@@ -7,7 +7,7 @@ import { Checkout } from "./components/Checkout.js";
 import { MyOrders } from "./components/MyOrders.js";
 import { OrderDetail } from "./components/OrderDetail.js";
 import { OperatorOrders } from "./components/OperatorOrders.js";
-import { Product, CartItem, Order } from "./api.js";
+import { Product, CartItem } from "./api.js";
 
 const AppContent: React.FC = () => {
   const { user, loading } = useAuth();
@@ -113,10 +113,6 @@ const AppContent: React.FC = () => {
                 onRemoveItem={handleRemoveItem}
                 onClearCart={handleClearCart}
                 onBackToCatalog={() => setActiveTab("catalog")}
-                onOrderCreated={(order: Order) => {
-                  setSelectedOrderId(order.id);
-                  setActiveTab("my-orders");
-                }}
               />
             )}
 
