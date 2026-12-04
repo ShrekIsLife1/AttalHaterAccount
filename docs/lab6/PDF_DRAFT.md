@@ -33,7 +33,7 @@
 | **Front Page & Version Table** | `⬜` | Baseline `b011f66` / `e48e549`, `EV-A-01` | 🟡 |
 | **Part A — UAT Preparation and Handoff (T1 Product Team)** | `⬜` | `F-01`–`F-05`, `AC-01`–`AC-18`, `UAT-01`–`UAT-05`, Appendix A.1 | 🟡 |
 | **Part B — Independent Execution on Partner App (T1 UAT Team)** | `⬜` | `EV-B-01`–`EV-B-05` | ✅ |
-| **Part C — Defect Reporting and Triage** | `⬜` | `⬜` | ⬜ |
+| **Part C — Defect Reporting and Triage** | `⬜` | `EV-C-01`, `UAT-DEF-01`–`04` | 🟡 |
 | **Part D — Resolution, RED/GREEN, Redeploy, Retest & Decision** | `⬜` | `⬜` | ⬜ |
 | **Contributions, AI Use, Limitations & Appendices** | `⬜` | `⬜` | ⬜ |
 
@@ -304,32 +304,32 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 
 ---
 
-## Part C — Defect Reporting and Triage ⬜
+## Part C — Defect Reporting and Triage 🟡
 
 ### C.1 Outgoing Defect Reports (T1 → T2) ✅ (L6-07)
 
-**Finding:** No defects found. All 8 UAT checks (5 cases × sub-tests) returned PASS.
+**Summary:** While all 5 baseline UAT suite scenarios (`UAT-01` through `UAT-05`) passed (`EV-B-01`–`EV-B-05`), follow-up exploratory & contract-compliance testing against MoneyLogger's Sprint 1 SRS/contracts (`v0.1.0-sprint1` / `5398aff` / Cloud Run revision `sc3de6abc-00006-c8g`) uncovered **4 Minor defects** violating specified Sprint 1 input validation, error-state (`NFR-10`), and date-rule (`BR-09`) requirements. All 4 defects were reproduced twice independently on `2026-12-04 (UTC+7)` (`EV-C-01`) and filed individually on the partner repository (`Matos07/group_project_ari_mathys`) with label `uat-defect`.
 
-**Formal "No Findings" Statement:**
-> The independent UAT team (T1: Clément Delrieu `69540460016` & Baptiste Carré `69540460014`) executed all 5 Sprint 1 UAT cases (`UAT-01` through `UAT-05`, including sub-tests `UAT-02 A–D`, `UAT-03 parts 1–3`, `UAT-05 parts 1–3`) against MoneyLogger at `https://sc3de6abc-4d7hbszvwq-as.a.run.app` (release `v0.1.0-sprint1` / `5398aff` / Cloud Run revision `sc3de6abc-00006-c8g`) on 2026-11-30 (UTC+7). **No defect, failure, or blocking issue was observed in the accepted-for-test Sprint 1 scope (`F-01`–`F-07`, `SR-01`, `SR-02`).** Zero GitHub Issues filed on the partner's repository.
+#### Outgoing Defect Table (All Marked Defect Against Specified Behavior)
 
-**Execution Summary (All Passed):**
+| Local Defect ID | Partner GitHub Issue | Reporter (T1) | Tested Version | Linked Req / Spec | Classification & Severity (Justification) | Reproduction Summary & Expected vs. Actual Result | Partner Status | Evidence |
+|---|---|---|---|---|---|---|---|---|
+| **UAT-DEF-01** | `Matos07/group_project_ari_mathys#73` | Ba & Cl (T1) | `5398aff` / `sc3de6abc-00006-c8g` | `BR-09`, `F-04`, `F-05`, `F-06`, `F-07` | **Defect against specified behavior** · **Minor** (interactive date pickers limit normal users, but API callers can bypass `BR-09` calendar integrity) | **Steps:** `POST /api/transactions/payment` (`user2` Wallet) with `"transactionDate": "2026-02-30"`, and `GET /api/summary/income-expense?fromDate=2026-02-30` (`user1`). **Expected:** `400 INVALID_DATE`. **Actual:** Payment skipped date validation and returned `422 OVERDRAFT_DISALLOWED`; Summary returned `200 OK` (JS `Date.parse("2026-02-30")` overflows to March 2). | Open (pending T2 triage `L6-08`) | `EV-C-01` (`EV-C-01_outgoing-defects-repro.txt`) |
+| **UAT-DEF-02** | `Matos07/group_project_ari_mathys#74` | Ba & Cl (T1) | `5398aff` / `sc3de6abc-00006-c8g` | `F-05`, `F-06`, `D-15`, `NFR-08` | **Defect against specified behavior** · **Minor** (`NFR-08` masks stack trace & DB stays clean, but returns unhandled `500` instead of `400` on malformed API input) | **Steps:** Call `POST /api/transactions/payment` and `POST /api/transactions/receipt` with `"allocations": [null]`. **Expected:** `400 INVALID_INPUT`. **Actual:** Unhandled `TypeError` in `transactions.ts` (`a.targetAccountId`), returning `HTTP 500 INTERNAL_SERVER_ERROR`. | Open (pending T2 triage `L6-08`) | `EV-C-01` (`EV-C-01_outgoing-defects-repro.txt`) |
+| **UAT-DEF-03** | `Matos07/group_project_ari_mathys#75` | Ba & Cl (T1) | `5398aff` / `sc3de6abc-00006-c8g` | `NFR-10`, `F-07` (`FR-22`) | **Defect against specified behavior** · **Minor** (valid ranges work and DB is unharmed, but inverted date filters silently leave stale totals on screen with no error alert) | **Steps:** On `/overview`, filter Period Summary with `From Date = 2026-12-10`, `To Date = 2026-12-01`. **Expected:** Visible UI validation/error banner matching `400 INVALID_DATE_RANGE`. **Actual:** API returns `HTTP 400 INVALID_DATE_RANGE`, but `fetchSummary()` (`overviewHtml.ts:956`) executes `if (!res.ok) return;` and shows zero error feedback. | Open (pending T2 triage `L6-08`) | `EV-C-01` (`EV-C-01_outgoing-defects-repro.txt`) |
+| **UAT-DEF-04** | `Matos07/group_project_ari_mathys#76` | Ba & Cl (T1) | `5398aff` / `sc3de6abc-00006-c8g` | `BR-09`, `F-04` (`FR-11`) | **Defect against specified behavior** · **Minor** (`UAT-01` uses today and `BR-12` limits to 1 per account, but future-dated opening balances are not rejected) | **Steps:** Inspect `/overview` `openOpeningBalanceModal()` (no `max = today`), and call `POST /api/transactions/opening-balance` with `"date": "2099-01-01"` on `user1` Bank Account (or any uninitialized account locally). **Expected:** `422 FUTURE_DATE_DISALLOWED`. **Actual:** Route omits `dateStr > today` check (returned `OPENING_BALANCE_EXISTS` on initialized Bank; returns `201 Created` on uninitialized account). | Open (pending T2 triage `L6-08`) | `EV-C-01` (`EV-C-01_outgoing-defects-repro.txt`) |
+
+#### Baseline Suite Execution Summary (`UAT-01`–`UAT-05`)
 
 | Case ID | Category | Outcome | Evidence |
 |---|---|---|---|
 | **UAT-01** | Normal Domain Journey | ✅ **PASS** | `EV-B-01` — Main Bank `฿79,300.00`, Credit Card `฿500.00`, Income `฿30,000.00`, Expense `฿1,200.00`, Net `฿28,800.00` |
-| **UAT-02 A** (Overdraft) | Business Rule / Boundary | ✅ **PASS** | `EV-B-02` — `HTTP 422 OVERDRAFT_DISALLOWED`; balances unchanged |
-| **UAT-02 B** (Repayment Cap) | Business Rule / Boundary | ✅ **PASS** | `EV-B-02` — `HTTP 422 REPAYMENT_EXCEEDS_DEBT`; debt unchanged |
-| **UAT-02 C** (Allocation Mismatch) | Business Rule / Boundary | ✅ **PASS** | `EV-B-02` — `HTTP 422 ALLOCATION_SUM_MISMATCH`; no transaction created |
-| **UAT-02 D** (Future Date) | Business Rule / Boundary | ✅ **PASS** | `EV-B-02` — `HTTP 422 FUTURE_DATE_DISALLOWED`; state unchanged |
-| **UAT-03** (Cross-User, Admin, Unauth) | Forbidden Role / Ownership | ✅ **PASS** | `EV-B-03` — 404/403/401 respectively, zero data leaked |
-| **UAT-04** (History, Allocations, Persistence) | State / History / Persistence | ✅ **PASS** | `EV-B-04` — Full match before/after re-login; Cloud SQL durability confirmed |
-| **UAT-05** (Auth Errors, Logout, Deactivation) | Auth & Account Lifecycle | ✅ **PASS** | `EV-B-05` — Uniform 401, session revocation, account deactivation/restore cycle |
+| **UAT-02 A–D** | Business Rule / Boundary | ✅ **PASS** | `EV-B-02` — All 4 rule rejections returned `HTTP 422`; balances unchanged |
+| **UAT-03** | Forbidden Role / Ownership | ✅ **PASS** | `EV-B-03` — 404/403/401 respectively, zero data leaked |
+| **UAT-04** | State / History / Persistence | ✅ **PASS** | `EV-B-04` — Full match before/after re-login; Cloud SQL durability confirmed |
+| **UAT-05** | Auth & Account Lifecycle | ✅ **PASS** | `EV-B-05` — Uniform 401, session revocation, account deactivation/restore cycle |
 
-**Gate G2 notification sent to T2 (Ari & Mathys):** `⬜ TODO(human): Cl to send the message below (or equivalent) in the shared course channel and paste screenshot here`
-
-> *Message template to send to T2:*
-> "👋 Gate G2 — T1 (Cl & Ba) a terminé l'exécution indépendante de vos 5 cas UAT Sprint 1 (UAT-01 à UAT-05) sur MoneyLogger (`sc3de6abc-00006-c8g`). Résultat : **aucun défaut trouvé, 0 issue uat-defect ouverte**. Vous pouvez continuer sur vos issues L6-08 et suivantes. Bonne continuation !"
+**Gate G2 notification sent to T2 (Ari & Mathys):** `⬜ TODO(human): Ba/Cl to send Gate G2 notice linking Issues #73–#76 in the shared course channel and paste screenshot here`
 
 ### C.2 Received Findings Triage (on UniMerch) ⬜ (L6-08)
 *Pending partner's L6-07 (Gate G2).*
@@ -359,7 +359,7 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 | L6-04 (#59) | Handoff exchange (G1) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Mutual exchange of Sprint 1 packages, deployed URLs, test credentials, and agreed schedule (Gate G1) documented in `docs/lab6/L6-04-handoff-exchange.md`. |
 | L6-05 (#60) | UAT execution part 1 (Money Logger) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Executed `UAT-01` and `UAT-02` (Tests A–D) against MoneyLogger `sc3de6abc-00006-c8g`; all 5 checks passed (`EV-B-01`, `EV-B-02`). Ba spot-checks & reviews PR. |
 | L6-06 (#61) | UAT execution part 2 (Money Logger) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Executed `UAT-03` (cross-user isolation, admin financial denial, unauthenticated rejection), `UAT-04` (ledger history, allocation details, reload and session re-login persistence), and `UAT-05` (error obscurity, logout invalidation, admin account deactivation and restore) against MoneyLogger `sc3de6abc-00006-c8g`. Captured evidence `EV-B-03`, `EV-B-04`, `EV-B-05`. All cases passed. Cl spot-checks & reviews PR. |
-| L6-07 (#62) | Outgoing defect reports | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | No findings — all 5 Sprint 1 UAT cases PASS; formal "no findings" statement issued in `PDF_DRAFT.md` Part C.1; Gate G2 notification sent to T2. |
+| L6-07 (#62) | Outgoing defect reports | Cl (`@ClemDelGh`) & Ba (`@ShrekIsLife1`) | Ba & Cl | Baseline UAT-01..05 PASS; exploratory contract-compliance testing uncovered 4 Minor Sprint 1 defects (`UAT-DEF-01`..`04`), verified twice live (`EV-C-01`) and filed on `Matos07/group_project_ari_mathys` (`#73`–`#76`, label `uat-defect`). |
 | L6-08 (#63) | Triage of received findings | Ba | Cl | Pending |
 | L6-09 (#64) | RED reproducing test | Alternating | Teammate | Pending |
 | L6-10 (#65) | GREEN fix + regression + PR | Alternating | Teammate | Pending |
@@ -380,6 +380,7 @@ Full handoff instructions are maintained in `docs/lab6/handoff.md`.
 | L6-03 (#58) | Antigravity | Drafted `docs/lab6/handoff.md` and `PDF_DRAFT.md` Section A.4 from `server/prisma/seed.ts` and `deploy/release.sh`, and captured live `/api/products` state (`EV-A-03`). | Cl reviews handoff completeness; Ba verifies account logins and reset procedure on live Cloud Run. |
 | L6-05 (#60) | Antigravity | Executed `UAT-01` and `UAT-02` HTTP/API scenarios against MoneyLogger (`sc3de6abc-00006-c8g`), saved evidence (`EV-B-01`, `EV-B-02`), and updated `PDF_DRAFT.md` Part B.1. | Cl & Ba review observed balances, HTTP 422 error codes, and unchanged protected state. |
 | L6-06 (#61) | Antigravity | Executed `UAT-03`, `UAT-04`, and `UAT-05` HTTP/API scenarios against MoneyLogger (`sc3de6abc-00006-c8g`), verified cross-user 404 isolation, admin 403 denial, reload/re-login persistence, login obscurity, session termination, and user deactivation/restoration. Captured evidence (`EV-B-03`, `EV-B-04`, `EV-B-05`), updated `PDF_DRAFT.md` Part B.2. | Ba & Cl verify exact response codes, absence of credential leakage, persistence proofs, and safe test account restoration. |
+| L6-07 (#62) | Antigravity | Audited MoneyLogger Sprint 1 contracts vs code and executed twice-verified live exploratory API/UI checks, filing 4 `uat-defect` Issues (`#73`–`#76`) on `Matos07/group_project_ari_mathys`, recording `EV-C-01`, and updating `PDF_DRAFT.md` Part C.1. | Ba & Cl verify non-mutating reproduction outputs twice, severity justifications, contract citations, and absence of credentials. |
 
 ---
 

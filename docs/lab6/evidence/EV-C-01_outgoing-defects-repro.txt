@@ -1,0 +1,53 @@
+=== Evidence ID: EV-C-01 ===
+Captured at (UTC+7): 2026-12-04 15:46:46 +07:00
+Activity: Exploratory & Specification-Compliance Defect Verification on MoneyLogger (L6-07 Outgoing Reports)
+Tested URL: https://sc3de6abc-4d7hbszvwq-as.a.run.app
+Tested Version: v0.1.0-sprint1 (5398affee8fdbd47302f97ea2fbed41198aaf1dd) / Cloud Run revision sc3de6abc-00006-c8g
+Testers / Reporters: Ba & Cl (T1)
+Method: AUTOMATED HTTP/API probes executed twice independently (Run 1 & Run 2) + live HTML inspection (credentials omitted)
+Partner Issues Filed (label uat-defect):
+- UAT-DEF-01 -> https://github.com/Matos07/group_project_ari_mathys/issues/73
+- UAT-DEF-02 -> https://github.com/Matos07/group_project_ari_mathys/issues/74
+- UAT-DEF-03 -> https://github.com/Matos07/group_project_ari_mathys/issues/75
+- UAT-DEF-04 -> https://github.com/Matos07/group_project_ari_mathys/issues/76
+
+--- UAT-DEF-01: Impossible calendar date "2026-02-30" bypasses BR-09 date validation ---
+Run 1:
+  POST /api/transactions/payment (user2 Wallet [balance 0], transactionDate: "2026-02-30", totalMinor: 100)
+  -> HTTP 422 {"error":{"code":"OVERDRAFT_DISALLOWED","message":"Cash account balance cannot become negative"}}
+Run 2:
+  -> HTTP 422 {"error":{"code":"OVERDRAFT_DISALLOWED","message":"Cash account balance cannot become negative"}}
+Summary query:
+  GET /api/summary/income-expense?fromDate=2026-02-30 (user1)
+  -> HTTP 200 {"incomeMinor":3000000,"incomeFormatted":"฿30,000.00","expenseMinor":120000,"expenseFormatted":"฿1,200.00","netMinor":2880000,"netFormatted":"฿28,800.00"}
+Expected: HTTP 400 INVALID_DATE (both endpoints).
+
+--- UAT-DEF-02: Malformed allocations entry ([null]) triggers unhandled HTTP 500 ---
+Run 1:
+  POST /api/transactions/payment (user2 Wallet, allocations: [null])
+  -> HTTP 500 {"error":{"code":"INTERNAL_SERVER_ERROR","message":"Internal server error"}}
+  POST /api/transactions/receipt (user2 Wallet, allocations: [null])
+  -> HTTP 500 {"error":{"code":"INTERNAL_SERVER_ERROR","message":"Internal server error"}}
+Run 2:
+  POST /api/transactions/payment -> HTTP 500 {"error":{"code":"INTERNAL_SERVER_ERROR","message":"Internal server error"}}
+  POST /api/transactions/receipt -> HTTP 500 {"error":{"code":"INTERNAL_SERVER_ERROR","message":"Internal server error"}}
+Expected: HTTP 400 INVALID_INPUT.
+
+--- UAT-DEF-03: Period Summary UI silently swallows HTTP 400 INVALID_DATE_RANGE ---
+Run 1:
+  GET /api/summary/income-expense?fromDate=2026-12-10&toDate=2026-12-01 (user1)
+  -> HTTP 400 {"error":{"code":"INVALID_DATE_RANGE","message":"fromDate cannot be after toDate"}}
+Run 2:
+  -> HTTP 400 {"error":{"code":"INVALID_DATE_RANGE","message":"fromDate cannot be after toDate"}}
+Live GET /overview HTML verification:
+  fetchSummary() contains `if (!res.ok) return;` -> no error banner/alert displayed when summary fetch returns 400 (violates NFR-10 error-state requirement).
+
+--- UAT-DEF-04: Opening Balance endpoint and modal omit BR-09 future-date validation ---
+Run 1:
+  POST /api/transactions/opening-balance (user1 Main Bank Account, date: "2099-01-01")
+  -> HTTP 422 {"error":{"code":"OPENING_BALANCE_EXISTS","message":"An opening balance has already been recorded for this account"}}
+Run 2:
+  -> HTTP 422 {"error":{"code":"OPENING_BALANCE_EXISTS","message":"An opening balance has already been recorded for this account"}}
+Live GET /overview HTML verification:
+  openOpeningBalanceModal() contains `dateInput.value = new Date().toISOString().slice(0, 10);` without setting `dateInput.max = today` (whereas receipt/payment modals enforce `max = today`).
+  (Confirmed non-mutating: we did not write an immutable future-dated opening balance onto user2's uninitialized accounts on live Cloud SQL.)
