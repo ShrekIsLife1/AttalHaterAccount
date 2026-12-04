@@ -1,0 +1,49 @@
+=== Evidence ID: EV-C-02 ===
+Captured at (UTC+7): 2026-12-04 18:53:20 +07:00
+Activity: Independent Reproduction of Received UAT Findings (#83-#86) for L6-08 Triage
+Tested Baseline: v0.1.0-sprint1 / main 548ff0ee1e1952181a9dc1121053613a37517b31 (lab6-staging 5fcb496)
+Triage Owner / Reviewer: Ba (@ShrekIsLife1) / Cl (@ClemDelGh)
+Reporter: Team 2 — Ari (@ciiraak)
+
+--- Finding #83 (UAT-DEF-01): Checkout order confirmation banner unreachable ---
+Source Verification:
+- client/src/components/Checkout.tsx:45-50:
+    const newOrder = await createOrder(orderPayload);
+    setCreatedOrder(newOrder);
+    onClearCart();
+    if (onOrderCreated) { onOrderCreated(newOrder); }
+- client/src/App.tsx:116-119:
+    onOrderCreated={(order: Order) => {
+      setSelectedOrderId(order.id);
+      setActiveTab("my-orders");
+    }}
+- Result: Switching activeTab to "my-orders" unmounts <Checkout /> immediately, so lines 60-76
+  (`if (createdOrder) { return <div data-testid="checkout-success-view">...`) are never rendered in normal <App /> flow.
+- Classification: Accepted Defect (Minor) -> Linked to #87 (L6-09.1 / L6-10.1, Owner: Cl).
+
+--- Finding #84 (UAT-DEF-02): Non-integer / invalid numeric order IDs on GET /api/orders/:id & PATCH /api/operator/orders/:id/accept ---
+Live Supertest Reproduction (local PostgreSQL 16 + Prisma):
+Command: cd server && npx tsx --input-type=module -e "..." (Supertest requests against src/app.ts)
+Observed Outputs:
+- GET /api/orders/1.5 (customer1) -> HTTP 200 {"order":{"id":1,"customerId":1,"status":"PLACED",...}} (silently truncated 1.5 -> 1 instead of 400 Invalid order ID!)
+- PATCH /api/operator/orders/1.5/accept (operator1) -> HTTP 200 {"order":{"id":1,"status":"ACCEPTED",...}} (accepted Order #1 with fractional ID 1.5!)
+- GET /api/orders/1e30 (customer1) -> HTTP 500 {"error":"Failed to retrieve order: \nInvalid `prisma.order.findUnique()` invocation..."} (raw Prisma error leaked!)
+- GET /api/orders/Infinity (customer1) -> HTTP 500 {"error":"Failed to retrieve order: \nInvalid `prisma.order.findUnique()` invocation..."}
+- GET /api/orders/0 -> HTTP 404 {"error":"Order not found"} (expected 400)
+- GET /api/orders/-1 -> HTTP 404 {"error":"Order not found"} (expected 400)
+Root cause: server/src/routes/orders.ts:143-146 & server/src/routes/operatorOrders.ts:51-54 check only `isNaN(Number(req.params.id))`.
+- Classification: Accepted Defect (Minor) -> Linked to #88 (L6-09.2 / L6-10.2, Owner: Ba).
+
+--- Finding #85 (UAT-DEF-03): Cart quantity controls ignore product.stockQuantity ---
+Source Verification:
+- client/src/components/Catalog.tsx:49-54: `handleQtyChange` computes `Math.max(1, Math.min(10, val))` ignoring `product.stockQuantity`.
+- client/src/App.tsx:33-59: `handleAddToCart` and `handleUpdateQuantity` clamp to `10` ignoring `product.stockQuantity`.
+- client/src/components/Checkout.tsx:144: `+` button uses `disabled={item.quantity >= 10 || isSubmitting}` ignoring `item.product.stockQuantity`.
+- Note: Server POST /api/orders still enforces stockQuantity atomically (no overselling), so client-server boundary validation is inconsistent until submit.
+- Classification: Accepted Defect (Minor) -> Linked to #89 (L6-09.3 / L6-10.3, Owner: Cl).
+
+--- Finding #86 (UAT-DEF-04): Inconsistent currency formatting in OperatorOrders vs. customer views ---
+Source Verification:
+- client/src/components/OperatorOrders.tsx:43-48, 149 uses local `formatPrice(order.totalMinor) + " THB"` (e.g. "1,500.00 THB").
+- client/src/api.ts:59-62 defines shared `formatTHB(minor)` (`฿1,500.00`) used in Catalog.tsx, Checkout.tsx, MyOrders.tsx, OrderDetail.tsx.
+- Classification: Accepted Defect (Minor) -> Linked to #90 (L6-09.4 / L6-10.4, Owner: Ba).
