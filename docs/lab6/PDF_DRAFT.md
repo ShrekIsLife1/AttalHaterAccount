@@ -350,8 +350,18 @@ On `2026-12-04`, Team 2 (`Ari` / `@ciiraak` & `Mathys`) completed independent ex
 
 ## Part D — Resolution, RED/GREEN, Redeploy, Retest & Decision ⬜
 
-### D.1 Accepted-Defect Chain (L6-09, L6-10, L6-11) ⬜
-*4 accepted Minor defects (`#83`–`#86`) queued for TDD RED→GREEN fixes via `#87`–`#90` (`L6-14` Controlled Exercise is N/A).*
+### D.1 Accepted-Defect Chain (L6-09, L6-10, L6-11) 🟡
+All 4 accepted Minor defects (`#83`–`#86`) completed TDD RED→GREEN remediation with full client/server regression suites and builds passing (`EV-D-01`–`EV-D-04`):
+
+| Defect / Sub-Issue | Owner / Reviewer | Branch & PR | RED Commit & Test | GREEN Fix & Regression Verification | Evidence |
+|---|---|---|---|---|---|
+| **#83 (`UAT-DEF-01`)** / `#87` | Cl (`@ClemDelGh`) / Ba (`@ShrekIsLife1`) | `fix/83-checkout-confirmation` · PR #94 | `0263d29` — `WorkflowE2E.test.tsx` (`order-confirmation-banner` unreachable) | Removed `onOrderCreated` tab switch in `client/src/App.tsx` so `<Checkout />` stays mounted and renders `checkout-success-view` + `order-confirmation-banner`. Client `7/7` (`28 passed \| 2 todo`), Server `17/17` (`89 passed \| 1 todo`), both builds exit `0`. | `EV-D-03` |
+| **#84 (`UAT-DEF-02`)** / `#88` | Ba (`@ShrekIsLife1`) / Cl (`@ClemDelGh`) | `fix/84-integer-order-id` · PR #92 (merged) | `64c5b7f` — `order-id-validation.api.test.ts` (`1.5`, `1e30`, `0`, `-1`) | Added strict `parsePositiveIntId` in `server/src/domain/parseId.ts` and applied in `orders.ts` & `operatorOrders.ts` (`400 Invalid order ID`). Full server & client suites + builds pass. | `EV-D-01` |
+| **#85 (`UAT-DEF-03`)** / `#89` | Cl (`@ClemDelGh`) / Ba (`@ShrekIsLife1`) | `fix/85-cart-stock-clamp` · PR #95 | `35aecf7` — `Catalog.test.tsx` & `Checkout.test.tsx` (stock clamp ignored) | Clamped quantity selectors, cart helpers, and Checkout `+` button to `Math.min(10, product.stockQuantity)` across `Catalog.tsx`, `App.tsx`, `Checkout.tsx`. Client `7/7` (`29 passed \| 2 todo`), `tsc && vite build` exit `0`. | `EV-D-04` |
+| **#86 (`UAT-DEF-04`)** / `#90` | Ba (`@ShrekIsLife1`) / Cl (`@ClemDelGh`) | `fix/86-operator-currency-format` · PR #93 (merged) | `061bbaa` — `OperatorOrders.test.tsx` (`1,500.00 THB` vs `฿1,500.00`) | Replaced local `formatPrice` with shared `formatTHB` in `client/src/components/OperatorOrders.tsx`. Client `7/7` (`27 passed \| 2 todo`), Server `16/16` (`87 passed \| 1 todo`), both builds exit `0`. | `EV-D-02` |
+
+- **Controlled Defect Exercise (`L6-14` / `#69`):** **Not applicable** — 4 legitimate Sprint 1 defects (`#83`–`#86`) were received and fixed.
+- **Release & Redeploy (`L6-11` / `#66`):** `⬜ Pending Ba (@ShrekIsLife1) review/merge of PR #94 & PR #95, release merge to main, Cloud Run redeploy, smoke checks, and Gate G3 notice to T2.`
 
 ### D.2 Independent Retest of Partner's Corrections ⬜ (L6-12)
 *Pending partner's fixes (Gate G3).*
@@ -373,12 +383,12 @@ On `2026-12-04`, Team 2 (`Ari` / `@ciiraak` & `Mathys`) completed independent ex
 | L6-06 (#61) | UAT execution part 2 (Money Logger) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Executed `UAT-03` (cross-user isolation, admin financial denial, unauthenticated rejection), `UAT-04` (ledger history, allocation details, reload and session re-login persistence), and `UAT-05` (error obscurity, logout invalidation, admin account deactivation and restore) against MoneyLogger `sc3de6abc-00006-c8g`. Captured evidence `EV-B-03`, `EV-B-04`, `EV-B-05`. All cases passed. Cl spot-checks & reviews PR. |
 | L6-07 (#62) | Outgoing defect reports | Cl (`@ClemDelGh`) & Ba (`@ShrekIsLife1`) | Ba & Cl | Baseline UAT-01..05 PASS; exploratory contract-compliance testing uncovered 4 Minor Sprint 1 defects (`UAT-DEF-01`..`04`), verified twice live (`EV-C-01`) and filed on `Matos07/group_project_ari_mathys` (`#73`–`#76`, label `uat-defect`). |
 | L6-08 (#63) | Triage of received findings | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Independently reproduced all 4 received findings (`#83`–`#86`) in `EV-C-02` (discovering `1.5` truncation & `1e30` Prisma `500` on `#84`); classified all 4 as Accepted Minor Defects, added labels & replies on Issues `#83`–`#86`, created alternating `L6-09`/`L6-10` issues `#87`–`#90`, and updated Part C.2 (`PDF_DRAFT.md`). |
-| L6-09 (#64) | RED reproducing test | Alternating | Teammate | Pending |
-| L6-10 (#65) | GREEN fix + regression + PR | Alternating | Teammate | Pending |
+| L6-09 (#64) | RED reproducing test | Cl (`#83`, `#85`) & Ba (`#84`, `#86`) | Ba / Cl | Alternating failing TDD tests committed first (`0263d29`, `64c5b7f`, `35aecf7`, `061bbaa`) across `EV-D-01`–`EV-D-04`. |
+| L6-10 (#65) | GREEN fix + regression + PR | Cl (`#83`, `#85`) & Ba (`#84`, `#86`) | Ba / Cl | GREEN fixes + full client/server regression suites & builds passing via PR #92 (`#84`), PR #93 (`#86`), PR #94 (`#83`), PR #95 (`#85`); Part D.1 updated. |
 | L6-11 (#66) | Release to main, deploy, smoke checks | Ba | Cl | Pending |
 | L6-12 (#67) | Independent retest of partner corrections | Cl | Ba | Pending |
 | L6-13 (#68) | Final UAT acceptance decision | Ba | Cl | Pending |
-| L6-14 (#69) | Controlled defect exercise (conditional) | Ba | Cl | Pending |
+| L6-14 (#69) | Controlled defect exercise (conditional) | Ba | Cl | Not applicable (4 legitimate Sprint 1 defects received and resolved). |
 | L6-15 (#70) | Contributions, AI use, limitations, final PDF | Cl | Ba | Pending |
 
 ---
@@ -394,6 +404,7 @@ On `2026-12-04`, Team 2 (`Ari` / `@ciiraak` & `Mathys`) completed independent ex
 | L6-06 (#61) | Antigravity | Executed `UAT-03`, `UAT-04`, and `UAT-05` HTTP/API scenarios against MoneyLogger (`sc3de6abc-00006-c8g`), verified cross-user 404 isolation, admin 403 denial, reload/re-login persistence, login obscurity, session termination, and user deactivation/restoration. Captured evidence (`EV-B-03`, `EV-B-04`, `EV-B-05`), updated `PDF_DRAFT.md` Part B.2. | Ba & Cl verify exact response codes, absence of credential leakage, persistence proofs, and safe test account restoration. |
 | L6-07 (#62) | Antigravity | Audited MoneyLogger Sprint 1 contracts vs code and executed twice-verified live exploratory API/UI checks, filing 4 `uat-defect` Issues (`#73`–`#76`) on `Matos07/group_project_ari_mathys`, recording `EV-C-01`, and updating `PDF_DRAFT.md` Part C.1. | Ba & Cl verify non-mutating reproduction outputs twice, severity justifications, contract citations, and absence of credentials. |
 | L6-08 (#63) | Antigravity | Reproduced incoming UniMerch defects `#83`–`#86` against local PostgreSQL + React source (`EV-C-02`), prepared Issue comments/labels (`#83`–`#86`) and alternating regression issues (`#87`–`#90`), and updated `PDF_DRAFT.md` Part C.2. | Ba & Cl review every classification against Sprint 1 contracts, confirm observed `1.5`/`1e30` Supertest outputs, and verify no failing requirement was dismissed. |
+| L6-09 / L6-10 (#64–#65) | Antigravity | Authored RED reproducing tests (`0263d29`, `35aecf7`) and GREEN fixes (`App.tsx`, `Catalog.tsx`, `Checkout.tsx`) for `#83` and `#85`, ran full client/server regression suites & builds, recorded `EV-D-03` & `EV-D-04`, opened PR #94 & PR #95, and updated Part D.1. | Ba reviews PR #94 & PR #95, verifies test outputs & builds, and merges into `lab6-staging`. |
 
 ---
 
