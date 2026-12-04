@@ -117,7 +117,7 @@ describe("Sprint 1 E2E Workflow & User Journeys (AC-19, AC-20 / TEST-24, TEST-25
       expect(api.createOrder).toHaveBeenCalledTimes(1);
     });
 
-    expect(await screen.findByText(/Order #501/i)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Order #501/i })).toBeInTheDocument();
     expect(screen.getByTestId("order-status-badge")).toHaveTextContent("PLACED");
     expect(screen.getByText(/Authoritative Order Total/i)).toBeInTheDocument();
   });
