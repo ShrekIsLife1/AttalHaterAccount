@@ -31,16 +31,17 @@ const AppContent: React.FC = () => {
 
   // Cart operations
   const handleAddToCart = (product: Product, quantity: number) => {
+    const maxQty = Math.max(1, Math.min(10, product.stockQuantity));
     setCart((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
         return prev.map((item) =>
           item.product.id === product.id
-            ? { ...item, quantity: Math.min(10, item.quantity + quantity) }
+            ? { ...item, quantity: Math.min(maxQty, item.quantity + quantity) }
             : item
         );
       }
-      return [...prev, { product, quantity }];
+      return [...prev, { product, quantity: Math.min(maxQty, quantity) }];
     });
   };
 
@@ -50,11 +51,11 @@ const AppContent: React.FC = () => {
       return;
     }
     setCart((prev) =>
-      prev.map((item) =>
-        item.product.id === productId
-          ? { ...item, quantity: Math.min(10, quantity) }
-          : item
-      )
+      prev.map((item) => {
+        if (item.product.id !== productId) return item;
+        const maxQty = Math.max(1, Math.min(10, item.product.stockQuantity));
+        return { ...item, quantity: Math.min(maxQty, quantity) };
+      })
     );
   };
 

@@ -47,14 +47,17 @@ export const Catalog: React.FC<CatalogProps> = ({
   }, []);
 
   const handleQtyChange = (productId: number, val: number) => {
+    const product = products.find((p) => p.id === productId);
+    const maxQty = product ? Math.max(1, Math.min(10, product.stockQuantity)) : 10;
     setQuantities((prev) => ({
       ...prev,
-      [productId]: Math.max(1, Math.min(10, val)),
+      [productId]: Math.max(1, Math.min(maxQty, val)),
     }));
   };
 
   const handleAdd = (product: Product) => {
-    const qty = quantities[product.id] || 1;
+    const maxQty = Math.max(1, Math.min(10, product.stockQuantity));
+    const qty = Math.min(maxQty, quantities[product.id] || 1);
     onAddToCart(product, qty);
     setAddedNotice(`Added ${qty} × ${product.name} to cart.`);
     setTimeout(() => setAddedNotice(null), 3000);
