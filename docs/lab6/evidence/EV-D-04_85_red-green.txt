@@ -1,0 +1,41 @@
+=== Evidence ID: EV-D-04 ===
+Issue Fixed: #85 (UAT-DEF-03) / #89 (L6-09.3 & L6-10.3)
+Branch: fix/85-cart-stock-clamp
+Author / Reviewer: Cl (@ClemDelGh) / Ba (@ShrekIsLife1)
+Test Files:
+- client/tests/sprint-1/Catalog.test.tsx
+- client/tests/sprint-1/Checkout.test.tsx
+Test Names:
+- clamps quantity input to available stockQuantity when stock < 10 (#85 / UAT-DEF-03)
+- disables increment button when cart item quantity reaches available stockQuantity (#85 / UAT-DEF-03)
+
+--- 1. RED Phase (L6-09.3) ---
+RED Commit SHA: 35aecf79f70b9e1ff78df833c2fb748346ffffa4
+Command: cd client && npm test -- --run tests/sprint-1/Catalog.test.tsx tests/sprint-1/Checkout.test.tsx
+Observed RED Output:
+  FAIL tests/sprint-1/Catalog.test.tsx > Product Catalog UI (F-02 / AC-05 / TEST-06) > clamps quantity input to available stockQuantity when stock < 10 (#85 / UAT-DEF-03)
+  AssertionError: expected '8' to be '3'
+  FAIL tests/sprint-1/Checkout.test.tsx > Issue #11: Checkout & Order Submission UI (F-03 / AC-06..AC-10) > disables increment button when cart item quantity reaches available stockQuantity (#85 / UAT-DEF-03)
+  Error: expect(element).toBeDisabled()
+  Test Files  2 failed (2) | Tests  2 failed | 6 passed (8)
+
+--- 2. GREEN Fix (L6-10.3) ---
+Files Changed:
+- Updated client/src/components/Catalog.tsx:
+  - Clamped `handleQtyChange` and `handleAdd` upper bound to `Math.max(1, Math.min(10, product.stockQuantity))`.
+- Updated client/src/App.tsx:
+  - Clamped `handleAddToCart` and `handleUpdateQuantity` upper bound to `Math.max(1, Math.min(10, product.stockQuantity))`.
+- Updated client/src/components/Checkout.tsx:
+  - Updated `+` button `disabled` condition to `item.quantity >= Math.min(10, item.product.stockQuantity) || isSubmitting`.
+
+Command (targeted GREEN): cd client && npm test -- --run tests/sprint-1/Catalog.test.tsx tests/sprint-1/Checkout.test.tsx
+Observed GREEN Output:
+  ✓ tests/sprint-1/Catalog.test.tsx (3)
+  ✓ tests/sprint-1/Checkout.test.tsx (5)
+  Test Files  2 passed (2) | Tests  8 passed (8)
+
+--- 3. Full Regression Suites & Builds ---
+Client Command: cd client && npm test -- --run && npm run build
+  Test Files  7 passed (7)
+  Tests       29 passed | 2 todo (31)       [todos = pre-existing Lab 1 todos in tests/lab-01/App.test.tsx]
+  tsc && vite build exited 0 (dist/ built in 544ms)
