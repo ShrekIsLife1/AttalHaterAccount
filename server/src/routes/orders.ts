@@ -2,6 +2,7 @@ import { Router, Request, Response } from "express";
 import { getPrisma } from "../prisma.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { calculateOrderPricing, OrderValidationError, OrderItemInput } from "../domain/pricing.js";
+import { parsePositiveIntId } from "../domain/parseId.js";
 
 export const ordersRouter = Router();
 const prisma = getPrisma();
@@ -140,8 +141,8 @@ ordersRouter.get(
  */
 ordersRouter.get("/:id", requireAuth, async (req: Request, res: Response) => {
   try {
-    const id = Number(req.params.id);
-    if (isNaN(id)) {
+    const id = parsePositiveIntId(req.params.id);
+    if (id === null) {
       return res.status(400).json({ error: "Invalid order ID" });
     }
 

@@ -1,0 +1,19 @@
+=== Evidence ID: EV-A-01 ===
+Captured at (UTC+7): 2569-11-29 16:01:19 +07
+Type: AUTOMATED (git + live HTTP probes)
+
+$ git rev-parse HEAD
+e48e549df7afce0e64e42ab61fab44f9fbf67876
+
+$ git log -1 --oneline
+e48e549 fix(smoke): cookie-based session auth and update mocks accordingly
+
+$ git show --no-patch --format='%H %ci %s' b011f66
+b011f66ff4a5dd891d441ba54d8089769c84af27 2026-11-22 18:46:16 +0700 docs: issue #15 - final deliverable-1 render, complete F.3-F.5 for all 14 issues, simplified AI-use declaration
+
+$ curl -fsS https://s3c35c9bd-4d7hbszvwq-as.a.run.app/api/version
+{"commit":"e48e549df7afce0e64e42ab61fab44f9fbf67876"}
+$ curl -fsS https://s3c35c9bd-4d7hbszvwq-as.a.run.app/api/ready
+{"status":"ready","db":"connected"}
+$ curl -fsS https://s3c35c9bd-4d7hbszvwq-as.a.run.app/api/health
+{"status":"ok","service":"TokTickIT API"}

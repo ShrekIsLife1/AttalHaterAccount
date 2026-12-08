@@ -1,0 +1,42 @@
+=== Evidence ID: EV-D-02 ===
+Issue Fixed: #86 (UAT-DEF-04) / #90 (L6-09.4 & L6-10.4)
+Branch: fix/86-operator-currency-format
+Author / Reviewer: Ba (@ShrekIsLife1) / Cl (@ClemDelGh)
+Test File: client/tests/sprint-1/OperatorOrders.test.tsx
+Test Name:
+- formats order totals consistently with shared formatTHB helper using ฿ prefix (#86 / UAT-DEF-04)
+
+--- 1. RED Phase (L6-09.4) ---
+RED Commit SHA: 061bbaacfc7f5dbfa536d9b3d2584df485f0193e
+Command: cd client && npm test -- --run tests/sprint-1/OperatorOrders.test.tsx
+Observed RED Output:
+  FAIL tests/sprint-1/OperatorOrders.test.tsx > Issue #12: Operator Orders Queue UI (F-05 / AC-14 / TEST-18) > formats order totals consistently with shared formatTHB helper using ฿ prefix (#86 / UAT-DEF-04)
+  Error: expect(element).toHaveTextContent()
+  Expected element to have text content:
+    ฿1,500.00
+  Received:
+    #301alice@example.comAlice Customer2 itemsUniMerch Hoodie (×2)03:30:00 PM1,500.00 THBAccept
+  Test Files  1 failed (1) | Tests  1 failed | 5 passed (6)
+
+--- 2. GREEN Fix (L6-10.4) ---
+Files Changed:
+- Updated client/src/components/OperatorOrders.tsx:
+  - Imported shared `formatTHB` from `../api.js`.
+  - Removed local `formatPrice` helper.
+  - Replaced `{formatPrice(order.totalMinor)} THB` with `{formatTHB(order.totalMinor)}` so Operator Queue displays `฿1,500.00` identically to Catalog, Checkout, MyOrders, and OrderDetail.
+
+Command (targeted GREEN): cd client && npm test -- --run tests/sprint-1/OperatorOrders.test.tsx
+Observed GREEN Output:
+  ✓ tests/sprint-1/OperatorOrders.test.tsx (6) 485ms
+  Test Files  1 passed (1) | Tests  6 passed (6)
+
+--- 3. Full Regression Suites & Builds ---
+Client Command: cd client && npm test -- --run && npm run build
+  Test Files  7 passed (7)
+  Tests       27 passed | 2 todo (29)       [todos = pre-existing Lab 1 todos in tests/lab-01/App.test.tsx]
+  tsc && vite build exited 0 (dist/ built in 884ms)
+
+Server Command: cd server && npm test -- --run && npm run build
+  Test Files  16 passed | 1 skipped (17)  [skipped file = pre-existing Lab 1 todo in tests/lab-01/categories.test.ts]
+  Tests       87 passed | 1 todo (88)
+  tsc build   exited 0

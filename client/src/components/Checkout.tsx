@@ -141,7 +141,7 @@ export const Checkout: React.FC<CheckoutProps> = ({
                         <button
                           className="btn btn-outline-secondary"
                           type="button"
-                          disabled={item.quantity >= 10 || isSubmitting}
+                          disabled={item.quantity >= Math.min(10, item.product.stockQuantity) || isSubmitting}
                           onClick={() => onUpdateQuantity(item.product.id, item.quantity + 1)}
                         >
                           +

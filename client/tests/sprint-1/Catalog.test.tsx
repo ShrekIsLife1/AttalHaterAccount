@@ -81,4 +81,36 @@ describe("Product Catalog UI (F-02 / AC-05 / TEST-06)", () => {
 
     expect(addToCartMock).toHaveBeenCalledWith(mockProducts[0], 3);
   });
+
+  it("clamps quantity input to available stockQuantity when stock < 10 (#85 / UAT-DEF-03)", async () => {
+    const lowStockProduct: api.Product = {
+      id: 3,
+      name: "Limited Sticker Pack",
+      description: "Low stock item",
+      priceMinor: 5000,
+      stockQuantity: 3,
+      isActive: true,
+    };
+    vi.spyOn(api, "getProducts").mockResolvedValue([lowStockProduct]);
+    const addToCartMock = vi.fn();
+
+    render(
+      <Catalog
+        onAddToCart={addToCartMock}
+        cartItemCount={0}
+        onGoToCheckout={vi.fn()}
+      />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("product-card-3")).toBeInTheDocument();
+    });
+
+    const qtyInput = screen.getByTestId("qty-input-3") as HTMLInputElement;
+    fireEvent.change(qtyInput, { target: { value: "8" } });
+    expect(qtyInput.value).toBe("3");
+
+    fireEvent.click(screen.getByTestId("add-to-cart-3"));
+    expect(addToCartMock).toHaveBeenCalledWith(lowStockProduct, 3);
+  });
 });

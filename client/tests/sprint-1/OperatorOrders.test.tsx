@@ -148,4 +148,21 @@ describe("Issue #12: Operator Orders Queue UI (F-05 / AC-14 / TEST-18)", () => {
 
     expect(screen.getByText(/Network connection error/i)).toBeInTheDocument();
   });
+
+  it("formats order totals consistently with shared formatTHB helper using ฿ prefix (#86 / UAT-DEF-04)", async () => {
+    vi.spyOn(api, "getOperatorOrders" as any).mockResolvedValue(mockIncomingOrders as any);
+
+    render(<OperatorOrders />);
+
+    await waitFor(() => {
+      expect(screen.queryByTestId("operator-orders-loading")).not.toBeInTheDocument();
+    });
+
+    const row301 = screen.getByTestId("order-row-301");
+    const row302 = screen.getByTestId("order-row-302");
+    expect(row301).toHaveTextContent(api.formatTHB(150000)); // "฿1,500.00"
+    expect(row302).toHaveTextContent(api.formatTHB(5000)); // "฿50.00"
+    expect(row301.textContent).not.toContain("THB");
+    expect(row302.textContent).not.toContain("THB");
+  });
 });

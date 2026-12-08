@@ -170,4 +170,33 @@ describe("Issue #11: Checkout & Order Submission UI (F-03 / AC-06..AC-10)", () =
     expect(screen.getByText(/Your cart is currently empty/i)).toBeInTheDocument();
     expect(screen.queryByTestId("submit-order-button")).not.toBeInTheDocument();
   });
+
+  it("disables increment button when cart item quantity reaches available stockQuantity (#85 / UAT-DEF-03)", () => {
+    const lowStockCart: api.CartItem[] = [
+      {
+        product: {
+          id: 3,
+          name: "Limited Sticker Pack",
+          description: "Low stock item",
+          priceMinor: 5000,
+          stockQuantity: 3,
+          isActive: true,
+        },
+        quantity: 3,
+      },
+    ];
+
+    render(
+      <Checkout
+        cart={lowStockCart}
+        onUpdateQuantity={vi.fn()}
+        onRemoveItem={vi.fn()}
+        onClearCart={vi.fn()}
+        onBackToCatalog={vi.fn()}
+      />
+    );
+
+    const plusBtn = screen.getByRole("button", { name: "+" });
+    expect(plusBtn).toBeDisabled();
+  });
 });

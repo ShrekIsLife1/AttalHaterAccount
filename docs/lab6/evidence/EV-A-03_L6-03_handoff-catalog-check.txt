@@ -1,0 +1,64 @@
+=== Evidence ID: EV-A-03 ===
+Captured at (UTC+7): 2026-11-30 14:38:43 +07
+Type: AUTOMATED (live HTTP catalog check)
+Tested URL: https://s3c35c9bd-4d7hbszvwq-as.a.run.app/api/products
+
+$ curl -fsS https://s3c35c9bd-4d7hbszvwq-as.a.run.app/api/products | python3 -m json.tool
+[
+    {
+        "id": 3,
+        "name": "Campus Spiral Notebook A5",
+        "description": "160-page lined spiral notebook with water-resistant cover.",
+        "priceMinor": 8500,
+        "stockQuantity": 40,
+        "isActive": true
+    },
+    {
+        "id": 4,
+        "name": "Ceramic Coffee Mug",
+        "description": "350ml microwave-safe ceramic mug with campus logo.",
+        "priceMinor": 15000,
+        "stockQuantity": 30,
+        "isActive": true
+    },
+    {
+        "id": 6,
+        "name": "Embroidered University Cap",
+        "description": "Adjustable 6-panel cotton twill cap with embroidered monogram.",
+        "priceMinor": 22000,
+        "stockQuantity": 15,
+        "isActive": true
+    },
+    {
+        "id": 5,
+        "name": "Insulated Water Bottle 750ml",
+        "description": "Double-walled stainless steel bottle keeps drinks cold for 24h.",
+        "priceMinor": 35000,
+        "stockQuantity": 20,
+        "isActive": true
+    },
+    {
+        "id": 7,
+        "name": "Metal Ballpoint Pen Set",
+        "description": "Set of 2 engraved metal pens in gift box (temporarily out of stock).",
+        "priceMinor": 12000,
+        "stockQuantity": 0,
+        "isActive": true
+    },
+    {
+        "id": 1,
+        "name": "UniMerch Classic Hoodie",
+        "description": "Warm heavyweight cotton hoodie with embroidered campus crest.",
+        "priceMinor": 59000,
+        "stockQuantity": 25,
+        "isActive": true
+    },
+    {
+        "id": 2,
+        "name": "UniMerch Heritage T-Shirt",
+        "description": "100% organic cotton breathable campus t-shirt.",
+        "priceMinor": 29000,
+        "stockQuantity": 50,
+        "isActive": true
+    }
+]

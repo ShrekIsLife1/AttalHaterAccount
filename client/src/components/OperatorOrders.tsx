@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { getOperatorOrders, acceptOrder, Order } from "../api.js";
+import { getOperatorOrders, acceptOrder, Order, formatTHB } from "../api.js";
 
 export const OperatorOrders: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -38,13 +38,6 @@ export const OperatorOrders: React.FC = () => {
     } finally {
       setAcceptingId(null);
     }
-  };
-
-  const formatPrice = (minor: number) => {
-    return (minor / 100).toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
   };
 
   const formatDate = (isoString: string) => {
@@ -146,7 +139,7 @@ export const OperatorOrders: React.FC = () => {
                       </small>
                     </td>
                     <td className="text-muted small">{formatDate(order.createdAt)}</td>
-                    <td className="text-end fw-bold">{formatPrice(order.totalMinor)} THB</td>
+                    <td className="text-end fw-bold">{formatTHB(order.totalMinor)}</td>
                     <td className="text-center">
                       <button
                         className="btn btn-sm btn-success px-3"

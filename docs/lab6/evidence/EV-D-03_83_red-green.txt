@@ -1,0 +1,39 @@
+=== Evidence ID: EV-D-03 ===
+Issue Fixed: #83 (UAT-DEF-01) / #87 (L6-09.1 & L6-10.1)
+Branch: fix/83-checkout-confirmation
+Author / Reviewer: Cl (@ClemDelGh) / Ba (@ShrekIsLife1)
+Test File: client/tests/sprint-1/WorkflowE2E.test.tsx
+Test Name:
+- displays Checkout order confirmation banner after placing an order in App (#83 / UAT-DEF-01)
+
+--- 1. RED Phase (L6-09.1) ---
+RED Commit SHA: 0263d2985907b0f71f68f09c754c540f10e770da
+Command: cd client && npm test -- --run tests/sprint-1/WorkflowE2E.test.tsx
+Observed RED Output:
+  FAIL tests/sprint-1/WorkflowE2E.test.tsx > Sprint 1 E2E Workflow & User Journeys (AC-19, AC-20 / TEST-24, TEST-25, TEST-26) > displays Checkout order confirmation banner after placing an order in App (#83 / UAT-DEF-01)
+  TestingLibraryElementError: Unable to find an element by: [data-testid="order-confirmation-banner"]
+  Test Files  1 failed (1) | Tests  1 failed | 3 passed (4)
+
+--- 2. GREEN Fix (L6-10.1) ---
+Files Changed:
+- Updated client/src/App.tsx:
+  - Removed the `onOrderCreated` callback prop on `<Checkout />` that immediately switched `activeTab` to `"my-orders"`, keeping `<Checkout />` mounted after order creation so `data-testid="checkout-success-view"`, `data-testid="order-confirmation-banner"`, and `<OrderDetail />` remain visible.
+  - Removed unused `Order` type import from `client/src/App.tsx`.
+- Updated client/tests/sprint-1/WorkflowE2E.test.tsx:
+  - Disambiguated `TEST-24` order heading query (`findByRole("heading", { name: /Order #501/i })`) since both the confirmation banner and OrderDetail heading now display `#501`.
+
+Command (targeted GREEN): cd client && npm test -- --run tests/sprint-1/WorkflowE2E.test.tsx
+Observed GREEN Output:
+  ✓ tests/sprint-1/WorkflowE2E.test.tsx (4)
+  Test Files  1 passed (1) | Tests  4 passed (4)
+
+--- 3. Full Regression Suites & Builds ---
+Client Command: cd client && npm test -- --run && npm run build
+  Test Files  7 passed (7)
+  Tests       28 passed | 2 todo (30)       [todos = pre-existing Lab 1 todos in tests/lab-01/App.test.tsx]
+  tsc && vite build exited 0 (dist/ built in 571ms)
+
+Server Command: cd server && npm test -- --run && npm run build
+  Test Files  17 passed | 1 skipped (18)  [skipped file = pre-existing Lab 1 todo in tests/lab-01/categories.test.ts]
+  Tests       89 passed | 1 todo (90)
+  tsc build   exited 0
