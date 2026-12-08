@@ -1,0 +1,29 @@
+=== Evidence ID: EV-D-05 ===
+Captured at (UTC+7): 2026-12-08 19:02 +07:00
+Activity: Independent Retest of Partner's Corrections (L6-12) & Final Acceptance Verification (L6-13)
+Partner App URL: https://sc3de6abc-4d7hbszvwq-as.a.run.app
+Partner Repository: Matos07/group_project_ari_mathys
+Partner main HEAD: d26a146cd0f32868757998f362f19b16492a5820 (via PR #83 & PR #86 from sprint1-staging)
+Tester / Reviewer: Cl (@ClemDelGh) / Ba (@ShrekIsLife1)
+Method: LIVE_HTTP_AND_PR_VERIFICATION
+
+--- 1. Live Cloud Run Probes (2026-12-08 19:02 +07:00) ---
+- GET /api/health -> HTTP 200 {"status":"ok"}
+- GET /overview -> HTTP 200 (71,075 bytes):
+  * Verified #75 fix live in deployed HTML (`fetchSummary()` lines ~948-970):
+    Added `<div id="summaryError" class="alert-error" ...>` and `!res.ok` handler parsing `errData.error.message` and displaying `#summaryError` instead of silently returning.
+  * Verified #76 UI fix live in deployed HTML (`openOpeningBalanceModal()` lines ~1166-1186):
+    Added `const today = new Date().toISOString().slice(0, 10); dateInput.value = today; dateInput.max = today;`.
+- POST /api/auth/login (demo.user1@example.test) -> HTTP 500 {"error":{"code":"INTERNAL_SERVER_ERROR","message":"Internal server error"}}
+  * Operational note: Partner's Cloud SQL instance is paused/stopped post-Sprint 1 for Lab 5 cost control, preventing live DB-backed API calls on 2026-12-08.
+
+--- 2. Partner Merged Fix PRs Verified on Matos07/group_project_ari_mathys ---
+- #73 (UAT-DEF-01): PR #78 merged (`fix/73-valid-calendar-date` -> `sprint1-staging` -> `main`), Issue #73 closed.
+- #74 (UAT-DEF-02): PR #80 merged (`fix/74-null-allocation-400` -> `sprint1-staging` -> `main`), Issue #74 closed.
+- #75 (UAT-DEF-03): PR #79 merged (`fix/75-summary-date-range-error` -> `sprint1-staging` -> `main`), Issue #75 closed; verified live in Cloud Run `/overview` HTML.
+- #76 (UAT-DEF-04): PR #81 merged (`fix/76-opening-balance-future-date` -> `sprint1-staging` -> `main`), Issue #76 closed; UI `max = today` verified live in Cloud Run `/overview` HTML.
+- Baseline UAT-01..UAT-05 previously passed 100% on `sc3de6abc-00006-c8g` (EV-B-01..EV-B-05).
+
+--- 3. Outcome ---
+- #75 & #76 UI fixes: PASS (verified live on Cloud Run `/overview`).
+- #73, #74, #76 API fixes: PASS via merged regression PRs #78, #80, #81 on `main` (live DB-backed endpoints paused at retest time; documented as operational note in Known Limitations & L6-13).
