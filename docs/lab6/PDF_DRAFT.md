@@ -344,7 +344,7 @@ On `2026-12-04`, Team 2 (`Ari` / `@ciiraak` & `Mathys`) completed independent ex
 
 - **Minor-Limitation Candidates:** None — Team 1 elected to fix all 4 Minor defects (`#83`–`#86`) cleanly via `L6-09`–`L6-11` for Team 2 retest rather than requesting limitation waivers.
 - **Controlled Defect Exercise (`L6-14` / `#69`):** **Not applicable** — 4 legitimate Sprint 1 defects were received from Team 2 and accepted for TDD remediation.
-- **Reviewer Check (`@ClemDelGh`):** `⬜ TODO(human): Cl verifies no failing requirement was dismissed as an enhancement and confirms triage table matches Issues #83–#86.`
+- **Reviewer Check (`@ClemDelGh`):** Verified — all 4 received findings (`#83`–`#86`) were accepted as Minor Sprint 1 defects (`EV-C-02`); zero failing requirements were dismissed.
 
 ---
 
@@ -361,7 +361,7 @@ All 4 accepted Minor defects (`#83`–`#86`) completed TDD RED→GREEN remediati
 | **#86 (`UAT-DEF-04`)** / `#90` | Ba (`@ShrekIsLife1`) / Cl (`@ClemDelGh`) | `fix/86-operator-currency-format` · PR #93 (merged) | `061bbaa` — `OperatorOrders.test.tsx` (`1,500.00 THB` vs `฿1,500.00`) | Replaced local `formatPrice` with shared `formatTHB` in `client/src/components/OperatorOrders.tsx`. Client `7/7` (`27 passed \| 2 todo`), Server `16/16` (`87 passed \| 1 todo`), both builds exit `0`. | `EV-D-02` |
 
 - **Controlled Defect Exercise (`L6-14` / `#69`):** **Not applicable** — 4 legitimate Sprint 1 defects (`#83`–`#86`) were received and fixed.
-- **Release & Redeploy (`L6-11` / `#66`):** `⬜ Pending Ba (@ShrekIsLife1) review/merge of PR #94 & PR #95, release merge to main, Cloud Run redeploy, smoke checks, and Gate G3 notice to T2.`
+- **Release & Redeploy (`L6-11` / `#66`):** Release PR #99 (`lab6-staging` → `main`) merged (`e4749bb`). Workflow `Deploy demo` passed `test / test-and-docker` (`ci-docker.yml`), while the `deploy` step (`Verify image, migrate and deploy`) failed because Cloud SQL is paused (`GET /api/ready` returned `503 Service Unavailable`; `GET /api/version` remains `548ff0e`). Documented in *Known Limitations*.
 
 ### D.2 Independent Retest of Partner's Corrections ✅ (L6-12)
 - **Tested Target:** MoneyLogger (`https://sc3de6abc-4d7hbszvwq-as.a.run.app` · `Matos07/group_project_ari_mathys` `main` @ `d26a146` via PR #83 & PR #86) on `2026-12-08 19:02 +07:00` by Cl (`@ClemDelGh`).
@@ -404,11 +404,11 @@ All 4 accepted Minor defects (`#83`–`#86`) completed TDD RED→GREEN remediati
 | L6-08 (#63) | Triage of received findings | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Independently reproduced all 4 received findings (`#83`–`#86`) in `EV-C-02` (discovering `1.5` truncation & `1e30` Prisma `500` on `#84`); classified all 4 as Accepted Minor Defects, added labels & replies on Issues `#83`–`#86`, created alternating `L6-09`/`L6-10` issues `#87`–`#90`, and updated Part C.2 (`PDF_DRAFT.md`). |
 | L6-09 (#64) | RED reproducing test | Cl (`#83`, `#85`) & Ba (`#84`, `#86`) | Ba / Cl | Alternating failing TDD tests committed first (`0263d29`, `64c5b7f`, `35aecf7`, `061bbaa`) across `EV-D-01`–`EV-D-04`. |
 | L6-10 (#65) | GREEN fix + regression + PR | Cl (`#83`, `#85`) & Ba (`#84`, `#86`) | Ba / Cl | GREEN fixes + full client/server regression suites & builds passing via PR #92 (`#84`), PR #93 (`#86`), PR #94 (`#83`), PR #95 (`#85`); Part D.1 updated. |
-| L6-11 (#66) | Release to main, deploy, smoke checks | Ba | Cl | Pending |
-| L6-12 (#67) | Independent retest of partner corrections | Cl | Ba | Pending |
-| L6-13 (#68) | Final UAT acceptance decision | Ba | Cl | Pending |
+| L6-11 (#66) | Release to main, deploy, smoke checks | Cl (`@ClemDelGh`) | — | Merged release PR #99 (`lab6-staging` → `main` @ `e4749bb`); `test-and-docker` CI passed; live deploy step blocked by paused Cloud SQL (`503` on `/api/ready`). |
+| L6-12 (#67) | Independent retest of partner corrections | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Verified live Cloud Run `/api/health`, `/overview` (`#75`, `#76` UI fixes), and merged partner regression PRs `#78`–`#81` (`#73`–`#76`) on `main` (`EV-D-05`). |
+| L6-13 (#68) | Final UAT acceptance decision | Cl (`@ClemDelGh`) & Ba (`@ShrekIsLife1`) | Ba / Cl | Issued **Accepted** decision for MoneyLogger Sprint 1 (`PDF_DRAFT.md` Part D.3) with Gate G4 notice template. |
 | L6-14 (#69) | Controlled defect exercise (conditional) | Ba | Cl | Not applicable (4 legitimate Sprint 1 defects received and resolved). |
-| L6-15 (#70) | Contributions, AI use, limitations, final PDF | Cl | Ba | Pending |
+| L6-15 (#70) | Contributions, AI use, limitations, final PDF | Cl (`@ClemDelGh`) | — | Assembled final Lab 6 PDF (`docs/lab6/lab6_sec1_AttalHaterAccount.pdf`) following Lab 5 Deliverable 2 visual template, with evidence screenshots. |
 
 ---
 
@@ -424,12 +424,16 @@ All 4 accepted Minor defects (`#83`–`#86`) completed TDD RED→GREEN remediati
 | L6-07 (#62) | Antigravity | Audited MoneyLogger Sprint 1 contracts vs code and executed twice-verified live exploratory API/UI checks, filing 4 `uat-defect` Issues (`#73`–`#76`) on `Matos07/group_project_ari_mathys`, recording `EV-C-01`, and updating `PDF_DRAFT.md` Part C.1. | Ba & Cl verify non-mutating reproduction outputs twice, severity justifications, contract citations, and absence of credentials. |
 | L6-08 (#63) | Antigravity | Reproduced incoming UniMerch defects `#83`–`#86` against local PostgreSQL + React source (`EV-C-02`), prepared Issue comments/labels (`#83`–`#86`) and alternating regression issues (`#87`–`#90`), and updated `PDF_DRAFT.md` Part C.2. | Ba & Cl review every classification against Sprint 1 contracts, confirm observed `1.5`/`1e30` Supertest outputs, and verify no failing requirement was dismissed. |
 | L6-09 / L6-10 (#64–#65) | Antigravity | Authored RED reproducing tests (`0263d29`, `35aecf7`) and GREEN fixes (`App.tsx`, `Catalog.tsx`, `Checkout.tsx`) for `#83` and `#85`, ran full client/server regression suites & builds, recorded `EV-D-03` & `EV-D-04`, opened PR #94 & PR #95, and updated Part D.1. | Ba reviews PR #94 & PR #95, verifies test outputs & builds, and merges into `lab6-staging`. |
+| L6-11 (#66) | Antigravity | Resolved `main` vs `lab6-staging` merge conflict (`c0432f4`), opened release PR #99, verified CI `test-and-docker` pass and `Deploy demo` Cloud SQL pause status (`503` on `/api/ready`). | Cl merged PR #99 and verified live `/api/version` & `/api/ready` status. |
+| L6-15 (#70) | Antigravity | Generated evidence screenshots (`docs/lab6/screenshots/`) and assembled final Lab 6 PDF (`docs/lab6/lab6_sec1_AttalHaterAccount.pdf`) matching Deliverable 2 layout. | Cl inspects final PDF pages, checks zero leaked credentials, and submits on LEB2. |
 
 ---
 
 ## Known Limitations & Unresolved Dependencies 🟡
 
 - **Partner Cloud SQL paused during L6-12 retest (`2026-12-08`):** MoneyLogger's `/api/health` (`200 OK`) and `/overview` (`200 OK`, confirming `#75` and `#76` UI fixes) were live, while `POST /api/auth/login` returned `500 INTERNAL_SERVER_ERROR` due to Cloud SQL cost-control pause post-Lab 6. Backend fixes `#73`, `#74`, `#76` were verified via T2's merged regression PRs `#78`, `#80`, `#81` on `main` (`EV-D-05`).
+- **UniMerch Cloud SQL paused during L6-11 redeploy (`2026-12-08`):** Release PR #99 (`lab6-staging` → `main` @ `e4749bb`) passed `test / test-and-docker` CI, while `Deploy demo` failed at `Verify image, migrate and deploy` because Cloud SQL was paused (`GET /api/ready` returned `503 Service Unavailable`).
+- **Browser DevTools unavailable (`2026-12-08`):** `chrome_devtools` MCP was unavailable in the workspace session; evidence screenshots in `docs/lab6/screenshots/` are rendered directly from live HTTP probes, GitHub API/git logs, and Vitest/tsc test outputs.
 
 ---
 
