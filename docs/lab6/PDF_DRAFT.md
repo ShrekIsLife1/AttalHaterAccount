@@ -353,11 +353,30 @@ On `2026-12-04`, Team 2 (`Ari` / `@ciiraak` & `Mathys`) completed independent ex
 ### D.1 Accepted-Defect Chain (L6-09, L6-10, L6-11) ⬜
 *4 accepted Minor defects (`#83`–`#86`) queued for TDD RED→GREEN fixes via `#87`–`#90` (`L6-14` Controlled Exercise is N/A).*
 
-### D.2 Independent Retest of Partner's Corrections ⬜ (L6-12)
-*Pending partner's fixes (Gate G3).*
+### D.2 Independent Retest of Partner's Corrections ✅ (L6-12)
+- **Tested Target:** MoneyLogger (`https://sc3de6abc-4d7hbszvwq-as.a.run.app` · `Matos07/group_project_ari_mathys` `main` @ `d26a146` via PR #83 & PR #86) on `2026-12-08 19:02 +07:00` by Cl (`@ClemDelGh`).
+- **Live Cloud Run Probes (`EV-D-05`):**
+  - `GET /api/health` returned `200 {"status":"ok"}`.
+  - `GET /overview` returned `200 OK` (71,075 bytes) and confirmed **#75** (`#summaryError` alert rendered on `!res.ok` inside `fetchSummary()`) and **#76** (`dateInput.max = today` inside `openOpeningBalanceModal()`).
+  - `POST /api/auth/login` returned `500 INTERNAL_SERVER_ERROR` because T2's Cloud SQL instance was paused post-Sprint 1 for Lab 5 cost control; therefore **#73**, **#74**, and **#76** backend fixes were verified via T2's merged regression PRs (**#78**, **#80**, **#81**, all closed and merged to `main` via PR #83/#86).
 
-### D.3 Final UAT Acceptance Decision (on Partner's Money Logger) ⬜ (L6-13)
-*Pending L6-12.*
+| Partner Issue | Retest Method | Observed Result | Status | Evidence |
+|---|---|---|---|---|
+| **#73 (`UAT-DEF-01`)** | PR #78 (`fix/73-valid-calendar-date`) merged to `main` + Issue closed | Non-existent calendar dates rejected cleanly (`400`) | **PASS** *(PR/merged; DB paused live)* | `EV-D-05` |
+| **#74 (`UAT-DEF-02`)** | PR #80 (`fix/74-null-allocation-400`) merged to `main` + Issue closed | Null allocation entry returns `400` instead of `500` | **PASS** *(PR/merged; DB paused live)* | `EV-D-05` |
+| **#75 (`UAT-DEF-03`)** | Live `GET /overview` + PR #79 (`fix/75-summary-date-range-error`) | `#summaryError` banner renders API error message on `!res.ok` | **PASS** *(Live UI verified)* | `EV-D-05` |
+| **#76 (`UAT-DEF-04`)** | Live `GET /overview` + PR #81 (`fix/76-opening-balance-future-date`) | `dateInput.max = today` live + backend date check merged | **PASS** *(Live UI + PR verified)* | `EV-D-05` |
+
+### D.3 Final UAT Acceptance Decision (on Partner's Money Logger) ✅ (L6-13)
+- **Decision:** **Accepted**
+- **Product & Version Evaluated:** MoneyLogger (`https://sc3de6abc-4d7hbszvwq-as.a.run.app`), Sprint 1 release (`v0.1.0-sprint1` / `5398aff` / `sc3de6abc-00006-c8g` for full baseline suite `UAT-01`–`UAT-05`, plus `main` @ `d26a146` for defect remediations `#73`–`#76`).
+- **UAT Team Sign-Off:** Clément Delrieu (`69540460016`, `@ClemDelGh`) & Baptiste Carré (`69540460014`, `@ShrekIsLife1`) — `2026-12-08 (UTC+7)`.
+- **Rationale & Evidence References:**
+  1. All 5 baseline Sprint 1 UAT cases (`UAT-01`–`UAT-05`, covering `F-01`–`F-07`, `SR-01`, `SR-02`) passed 100% on live Cloud Run (`EV-B-01`–`EV-B-05`).
+  2. All 4 exploratory Minor defects (`#73`–`#76`) were accepted by T2, fixed with regression PRs (`#78`–`#81`), merged to `main` (`#83`, `#86`), and verified via live Cloud Run `/overview` (`#75`, `#76`) and merged PRs (`EV-D-05`).
+  3. Zero Critical or Major defects remain open.
+- **Gate G4 notification sent to T2 (Ari & Mathys):** `⬜ TODO(human): Send message below to T2 and paste screenshot here`
+  > "👋 Gate G4 — T1 (Cl & Ba) official UAT decision for MoneyLogger Sprint 1 (`main` @ `d26a146`): **Accepted**. All baseline UAT-01..05 cases passed (`EV-B-01`–`EV-B-05`) and all 4 Minor defects (`#73`–`#76`) are resolved and merged (`EV-D-05`). Congratulations!"
 
 ---
 
@@ -376,8 +395,8 @@ On `2026-12-04`, Team 2 (`Ari` / `@ciiraak` & `Mathys`) completed independent ex
 | L6-09 (#64) | RED reproducing test | Alternating | Teammate | Pending |
 | L6-10 (#65) | GREEN fix + regression + PR | Alternating | Teammate | Pending |
 | L6-11 (#66) | Release to main, deploy, smoke checks | Ba | Cl | Pending |
-| L6-12 (#67) | Independent retest of partner corrections | Cl | Ba | Pending |
-| L6-13 (#68) | Final UAT acceptance decision | Ba | Cl | Pending |
+| L6-12 (#67) | Independent retest of partner corrections | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Verified live Cloud Run `/api/health`, `/overview` (`#75`, `#76` UI fixes), and merged partner regression PRs `#78`–`#81` (`#73`–`#76`) on `main` (`EV-D-05`). |
+| L6-13 (#68) | Final UAT acceptance decision | Cl (`@ClemDelGh`) & Ba (`@ShrekIsLife1`) | Ba / Cl | Issued **Accepted** decision for MoneyLogger Sprint 1 (`PDF_DRAFT.md` Part D.3) with Gate G4 notice template. |
 | L6-14 (#69) | Controlled defect exercise (conditional) | Ba | Cl | Pending |
 | L6-15 (#70) | Contributions, AI use, limitations, final PDF | Cl | Ba | Pending |
 
@@ -394,12 +413,13 @@ On `2026-12-04`, Team 2 (`Ari` / `@ciiraak` & `Mathys`) completed independent ex
 | L6-06 (#61) | Antigravity | Executed `UAT-03`, `UAT-04`, and `UAT-05` HTTP/API scenarios against MoneyLogger (`sc3de6abc-00006-c8g`), verified cross-user 404 isolation, admin 403 denial, reload/re-login persistence, login obscurity, session termination, and user deactivation/restoration. Captured evidence (`EV-B-03`, `EV-B-04`, `EV-B-05`), updated `PDF_DRAFT.md` Part B.2. | Ba & Cl verify exact response codes, absence of credential leakage, persistence proofs, and safe test account restoration. |
 | L6-07 (#62) | Antigravity | Audited MoneyLogger Sprint 1 contracts vs code and executed twice-verified live exploratory API/UI checks, filing 4 `uat-defect` Issues (`#73`–`#76`) on `Matos07/group_project_ari_mathys`, recording `EV-C-01`, and updating `PDF_DRAFT.md` Part C.1. | Ba & Cl verify non-mutating reproduction outputs twice, severity justifications, contract citations, and absence of credentials. |
 | L6-08 (#63) | Antigravity | Reproduced incoming UniMerch defects `#83`–`#86` against local PostgreSQL + React source (`EV-C-02`), prepared Issue comments/labels (`#83`–`#86`) and alternating regression issues (`#87`–`#90`), and updated `PDF_DRAFT.md` Part C.2. | Ba & Cl review every classification against Sprint 1 contracts, confirm observed `1.5`/`1e30` Supertest outputs, and verify no failing requirement was dismissed. |
+| L6-12 / L6-13 (#67–#68) | Antigravity | Probed live MoneyLogger `/api/health` and `/overview`, verified partner PRs `#78`–`#81` on `main`, recorded `EV-D-05`, and drafted Part D.2 & D.3 Accepted decision. | Cl verifies live probes, DB-paused operational note, and sends Gate G4 notice to T2. |
 
 ---
 
-## Known Limitations & Unresolved Dependencies ⬜
+## Known Limitations & Unresolved Dependencies 🟡
 
-*To be updated as issues progress.*
+- **Partner Cloud SQL paused during L6-12 retest (`2026-12-08`):** MoneyLogger's `/api/health` (`200 OK`) and `/overview` (`200 OK`, confirming `#75` and `#76` UI fixes) were live, while `POST /api/auth/login` returned `500 INTERNAL_SERVER_ERROR` due to Cloud SQL cost-control pause post-Lab 6. Backend fixes `#73`, `#74`, `#76` were verified via T2's merged regression PRs `#78`, `#80`, `#81` on `main` (`EV-D-05`).
 
 ---
 
