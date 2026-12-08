@@ -342,8 +342,7 @@ class PdfBuilder:
             page.insert_text((PAGE_W / 2 - 22, PAGE_H - 16), f"Page {p_num} / {total}", fontsize=8.5, color=COL_GRAY)
 
 
-def build_pdf():
-    generate_all_screenshots()
+def build_pass(toc_rows=None):
     b = PdfBuilder()
 
     # PAGE 1: COVER
@@ -359,8 +358,14 @@ def build_pdf():
     p1.insert_text((PAGE_W / 2 - 165, 404), "MoneyLogger URL: https://sc3de6abc-4d7hbszvwq-as.a.run.app", fontsize=9, fontname="heit", color=COL_GRAY)
     p1.insert_text((PAGE_W / 2 - 135, 440), "Final UAT Decision on MoneyLogger: ACCEPTED (2026-12-08)", fontsize=10, fontname="hebo", color=COL_GREEN)
 
-    # PAGE 2: VERSION TABLE & PART A
+    # PAGE 2: CONTENTS TABLE + VERSION TABLE & PART A
     b.new_page()
+    b.subheader("Table of Contents")
+    b.table(
+        ["Section", "Page(s)"],
+        toc_rows or [["0. Version Table, Links & Roles", "2"], ["Part A — UAT Preparation & Handoff", "2"], ["Part B — Independent UAT Execution", "3"], ["Part C — Defect Reporting & Triage", "3"], ["Part D — Resolution, Retest & Decision", "4"], ["Contributions, AI-Use & Limitations", "5"]],
+        [440, 71],
+    )
     b.part_header("0. Version Table, Links & Roles")
     b.link_box([
         ("T1 Repository: ", "https://github.com/ShrekIsLife1/AttalHaterAccount"),
@@ -501,8 +506,22 @@ def build_pdf():
     b.paragraph("3. Browser DevTools MCP unavailable in session: evidence screenshots were rendered directly from live HTTP probes, GitHub API/git logs, and Vitest/tsc outputs.")
 
     b.finalize_headers_footers()
-    b.doc.save(OUTPUT)
-    print(f"Saved {OUTPUT} ({len(b.doc)} pages)")
+    return b
+
+
+def build_pdf():
+    generate_all_screenshots()
+    b1 = build_pass()
+    total_pages = len(b1.doc)
+    entries = b1.toc_entries
+    toc_rows = []
+    for idx, (title, start_p) in enumerate(entries):
+        end_p = entries[idx + 1][1] if idx + 1 < len(entries) else total_pages
+        p_str = f"p. {start_p}" if start_p == end_p else f"pp. {start_p}–{end_p}"
+        toc_rows.append([title, p_str])
+    b2 = build_pass(toc_rows)
+    b2.doc.save(OUTPUT)
+    print(f"Saved {OUTPUT} ({len(b2.doc)} pages)")
 
 
 if __name__ == "__main__":
