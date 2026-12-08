@@ -117,7 +117,7 @@ describe("Sprint 1 E2E Workflow & User Journeys (AC-19, AC-20 / TEST-24, TEST-25
       expect(api.createOrder).toHaveBeenCalledTimes(1);
     });
 
-    expect(await screen.findByText(/Order #501/i)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Order #501/i })).toBeInTheDocument();
     expect(screen.getByTestId("order-status-badge")).toHaveTextContent("PLACED");
     expect(screen.getByText(/Authoritative Order Total/i)).toBeInTheDocument();
   });
@@ -208,5 +208,47 @@ describe("Sprint 1 E2E Workflow & User Journeys (AC-19, AC-20 / TEST-24, TEST-25
     expect(await screen.findByRole("button", { name: /Incoming Orders/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Catalog/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /My Orders/i })).not.toBeInTheDocument();
+  });
+
+  it("displays Checkout order confirmation banner after placing an order in App (#83 / UAT-DEF-01)", async () => {
+    vi.spyOn(api, "getMe").mockResolvedValue(customerUser);
+    vi.spyOn(api, "getProducts").mockResolvedValue(mockProducts);
+
+    const placedOrder: api.Order = {
+      id: 502,
+      customerId: 1,
+      status: "PLACED",
+      totalMinor: 75000,
+      createdAt: new Date().toISOString(),
+      acceptedAt: null,
+      acceptedByOperatorId: null,
+      items: [
+        {
+          id: 1,
+          orderId: 502,
+          productId: 1,
+          quantity: 1,
+          unitPriceAtOrder: 75000,
+          product: mockProducts[0],
+        },
+      ],
+    };
+
+    vi.spyOn(api, "createOrder").mockResolvedValue(placedOrder);
+    vi.spyOn(api, "getOrderById").mockResolvedValue(placedOrder);
+
+    render(<App />);
+
+    expect(await screen.findByText(/UniMerch Hoodie/i)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: /Add to Cart/i })[0]);
+    fireEvent.click(screen.getByRole("button", { name: /View Cart/i }));
+
+    expect(await screen.findByTestId("submit-order-button")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("submit-order-button"));
+
+    const banner = await screen.findByTestId("order-confirmation-banner");
+    expect(banner).toBeInTheDocument();
+    expect(banner).toHaveTextContent(/Order Placed Successfully!/i);
+    expect(screen.getByTestId("checkout-success-view")).toBeInTheDocument();
   });
 });
