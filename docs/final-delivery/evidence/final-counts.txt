@@ -1,4 +1,4 @@
-Commit: b225b0e
-Generated: 2026-12-10T11:40:14.042Z
-server: files 99/100 passed (0 failed), tests 167/168 passed (0 failed, 0 skipped, 1 todo)
-client: files 32/32 passed (0 failed), tests 50/52 passed (0 failed, 0 skipped, 2 todo)
+Commit: f972ec8
+Generated: 2026-12-10T11:43:50.005Z
+server: files 35/35 passed (0 failed, 0 skipped), tests 167/168 passed (0 failed, 0 skipped, 1 todo)
+client: files 16/16 passed (0 failed, 0 skipped), tests 50/52 passed (0 failed, 0 skipped, 2 todo)

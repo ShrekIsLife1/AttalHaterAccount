@@ -2,7 +2,7 @@ NFR-05 Benchmark: POST /api/orders (10-line order creation)
 Runs: 20 | Target: < 1000 ms
 Method: Supertest against Express app + local PostgreSQL
 Node: v20.20.2 | Platform: linux x64
-Median: 6.90 ms
-P95: 8.23 ms
-Max: 9.49 ms
+Median: 6.77 ms
+P95: 8.77 ms
+Max: 10.32 ms
 Result: PASS

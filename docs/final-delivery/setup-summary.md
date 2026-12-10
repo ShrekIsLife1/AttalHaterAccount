@@ -1,0 +1,21 @@
+# UniMerch Setup & Operations Summary
+
+- **Dependencies:** Node.js >= 20, npm >= 10, PostgreSQL 16+, Docker (optional for container build).
+- **Server Env Vars:** `DATABASE_URL`, `PORT`, `SESSION_SECRET`, `CORS_ORIGIN`, `NODE_ENV`, `MAX_QTY_PER_LINE`, `GIT_SHA`, `SEED_PASSWORD`.
+- **Client Env Vars:** `VITE_API_URL`.
+- **Install & Build:**
+  - `cd server && npm ci && npx prisma generate && npm run build`
+  - `cd client && npm ci && npm run build`
+- **Database Migrate & Seed:**
+  - `cd server && npx prisma migrate deploy && npx prisma db seed`
+- **Run Locally:**
+  - Server: `cd server && npm run dev` (or `npm start` after build)
+  - Client: `cd client && npm run dev`
+- **Verify (Tests + Traceability):** `bash scripts/final-verify.sh`
+- **Docker Smoke:**
+  - `docker build -t unimerch-app --build-arg GIT_SHA=$(git rev-parse --short HEAD) .`
+  - `docker run --rm -p 3000:3000 -e DATABASE_URL=... -e SESSION_SECRET=... unimerch-app`
+- **Deploy (Lab 5 Pipeline):** Push/merge to `main` (or run GitHub Actions deploy workflow) -> Cloud Run (`s3c35c9bd-4d7hbszvwq-as.a.run.app`) builds image, runs `prisma migrate deploy`, serves `/api/health`.
+- **Test Accounts (labels & roles only; credentials via private handoff):**
+  - `customer1@example.com`, `customer2@example.com`, `customer3@example.com` (`CUSTOMER`)
+  - `operator1@example.com`, `operator2@example.com` (`OPERATOR`)
