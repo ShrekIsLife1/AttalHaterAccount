@@ -9,6 +9,7 @@ import { authRouter } from "./routes/auth.js";
 import { productsRouter } from "./routes/products.js";
 import { ordersRouter } from "./routes/orders.js";
 import { operatorOrdersRouter } from "./routes/operatorOrders.js";
+import { operatorProductsRouter } from "./routes/operatorProducts.js";
 
 // Initialize Prisma
 void getPrisma();
@@ -28,6 +29,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/products", productsRouter);
 app.use("/api/orders", ordersRouter);
 app.use("/api/operator/orders", operatorOrdersRouter);
+app.use("/api/operator/products", operatorProductsRouter);
 
 // Health check (lightweight, no DB dependency) - TEST-L5-05
 app.get("/api/health", (_req: Request, res: Response) => {

@@ -25,6 +25,17 @@ export interface Product {
   priceMinor: number;
   stockQuantity: number;
   isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  updatedByOperatorId?: number | null;
+}
+
+export interface OperatorProductInput {
+  name?: string;
+  description?: string | null;
+  priceMinor?: number;
+  stockQuantity?: number;
+  isActive?: boolean;
 }
 
 export interface OrderItem {
@@ -224,4 +235,80 @@ export async function acceptOrder(id: number): Promise<Order> {
   }
 
   return data.order;
+}
+
+async function parseOperatorProductResponse(
+  response: Response,
+  fallbackError: string
+): Promise<Product> {
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const fieldDetails =
+      data.fields && typeof data.fields === "object"
+        ? Object.entries(data.fields)
+            .map(([k, v]) => `${k}: ${v}`)
+            .join("; ")
+        : "";
+    const message = fieldDetails
+      ? `${data.error || fallbackError} (${fieldDetails})`
+      : data.error || fallbackError;
+    throw new Error(message);
+  }
+  return data.product;
+}
+
+/**
+ * Fetch all active and inactive products for operators (F-06 / AC-19..AC-24)
+ */
+export async function getOperatorProducts(): Promise<Product[]> {
+  const response = await fetch(`${API_BASE_URL}/api/operator/products`, {
+    method: "GET",
+    credentials: "include"
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to fetch operator catalog");
+  }
+
+  return data.products || [];
+}
+
+/**
+ * Create a new catalog product as operator (F-06 / AC-19, AC-20)
+ */
+export async function createOperatorProduct(
+  payload: Required<Pick<OperatorProductInput, "name" | "priceMinor" | "stockQuantity">> &
+    Partial<Pick<OperatorProductInput, "description" | "isActive">>
+): Promise<Product> {
+  const response = await fetch(`${API_BASE_URL}/api/operator/products`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    credentials: "include",
+    body: JSON.stringify(payload)
+  });
+
+  return parseOperatorProductResponse(response, "Failed to create product");
+}
+
+/**
+ * Update an existing catalog product or toggle active flag (F-06 / AC-21, AC-22)
+ */
+export async function updateOperatorProduct(
+  id: number,
+  payload: OperatorProductInput
+): Promise<Product> {
+  const response = await fetch(`${API_BASE_URL}/api/operator/products/${id}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    credentials: "include",
+    body: JSON.stringify(payload)
+  });
+
+  return parseOperatorProductResponse(response, "Failed to update product");
 }

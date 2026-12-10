@@ -7,6 +7,7 @@ import { Checkout } from "./components/Checkout.js";
 import { MyOrders } from "./components/MyOrders.js";
 import { OrderDetail } from "./components/OrderDetail.js";
 import { OperatorOrders } from "./components/OperatorOrders.js";
+import { OperatorCatalog } from "./components/OperatorCatalog.js";
 import { Product, CartItem } from "./api.js";
 
 const AppContent: React.FC = () => {
@@ -138,7 +139,10 @@ const AppContent: React.FC = () => {
         )}
 
         {user.role === "OPERATOR" && (
-          <OperatorOrders />
+          <div>
+            {activeTab === "incoming-orders" && <OperatorOrders />}
+            {activeTab === "operator-catalog" && <OperatorCatalog />}
+          </div>
         )}
       </main>
     </div>
