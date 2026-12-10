@@ -1,0 +1,20 @@
+
+> toktickit-client@1.0.0 test
+> vitest run --run
+
+
+ RUN  v2.1.9 /home/meownux/Documents/Linux/SWE/Vinted/AttalHaterAccount/client
+
+ ✓ tests/lab-01/App.test.tsx (3 tests | 2 skipped) 30ms
+ ✓ tests/sprint-1/Catalog.test.tsx (3 tests) 76ms
+ ✓ tests/sprint-1/MyOrders.test.tsx (5 tests) 80ms
+ ✓ tests/sprint-1/Checkout.test.tsx (5 tests) 144ms
+ ✓ tests/sprint-1/OperatorOrders.test.tsx (6 tests) 174ms
+ ✓ tests/sprint-1/WorkflowE2E.test.tsx (4 tests) 227ms
+ ✓ tests/sprint-1/Login.test.tsx (6 tests) 475ms
+
+ Test Files  7 passed (7)
+      Tests  30 passed | 2 todo (32)
+   Start at  12:36:27
+   Duration  1.30s (transform 403ms, setup 412ms, collect 1.15s, tests 1.21s, environment 2.59s, prepare 500ms)
+
