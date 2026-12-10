@@ -51,10 +51,14 @@ export interface Order {
   id: number;
   customerId: number;
   status: string;
+  paymentStatus?: string;
   totalMinor: number;
   createdAt: string;
   acceptedAt?: string | null;
   acceptedByOperatorId?: number | null;
+  rejectionReason?: string | null;
+  rejectedAt?: string | null;
+  cancelledAt?: string | null;
   items: OrderItem[];
 }
 
@@ -193,6 +197,40 @@ export async function getOrderById(id: number): Promise<Order> {
     throw new Error(data.error || "Order not found");
   }
 
+  return data.order;
+}
+
+/**
+ * Cancel a PLACED order (Customer owner, F-07)
+ */
+export async function cancelOrder(id: number): Promise<Order> {
+  const response = await fetch(`${API_BASE_URL}/api/orders/${id}/cancel`, {
+    method: "POST",
+    credentials: "include"
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to cancel order");
+  }
+  return data.order;
+}
+
+/**
+ * Reject a PLACED/ACCEPTED order with reason (Operator, F-07)
+ */
+export async function rejectOrder(id: number, reason: string): Promise<Order> {
+  const response = await fetch(`${API_BASE_URL}/api/operator/orders/${id}/reject`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ reason })
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to reject order");
+  }
   return data.order;
 }
 

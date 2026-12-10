@@ -1,41 +1,27 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
-import bcrypt from "bcryptjs";
 import { app } from "../../src/app.js";
 import { getPrisma } from "../../src/prisma.js";
+import { runSeed } from "../../prisma/seed.js";
 
 const prisma = getPrisma();
 
 describe("D2-07: F-07 Order Reject & Cancel with Stock Rollback (AC-25..AC-28)", () => {
-  let customerAId: number;
-  let customerBId: number;
+  const demoPassword = process.env.SEED_PASSWORD || "UniMerch2026!Demo";
   let operatorId: number;
   let prodId1: number;
   let prodId2: number;
   let cookieA: string;
   let cookieB: string;
   let cookieOp: string;
+  const createdOrderIds: number[] = [];
 
   beforeAll(async () => {
-    const hash = await bcrypt.hash("Password123!", 10);
-    const uA = await prisma.user.upsert({
-      where: { email: "f07.custA@example.com" },
-      update: { passwordHash: hash, role: "CUSTOMER", isActive: true },
-      create: { email: "f07.custA@example.com", passwordHash: hash, name: "Cust A", role: "CUSTOMER" },
-    });
-    const uB = await prisma.user.upsert({
-      where: { email: "f07.custB@example.com" },
-      update: { passwordHash: hash, role: "CUSTOMER", isActive: true },
-      create: { email: "f07.custB@example.com", passwordHash: hash, name: "Cust B", role: "CUSTOMER" },
-    });
-    const uOp = await prisma.user.upsert({
-      where: { email: "f07.op@example.com" },
-      update: { passwordHash: hash, role: "OPERATOR", isActive: true },
-      create: { email: "f07.op@example.com", passwordHash: hash, name: "Op F07", role: "OPERATOR" },
-    });
-    customerAId = uA.id;
-    customerBId = uB.id;
-    operatorId = uOp.id;
+    await prisma.$connect();
+    await runSeed();
+
+    const uOp = await prisma.user.findUnique({ where: { email: "operator1@example.com" } });
+    operatorId = uOp!.id;
 
     const p1 = await prisma.product.create({
       data: { name: `F07 Hoodie ${Date.now()}`, priceMinor: 50000, stockQuantity: 10, isActive: true },
@@ -47,16 +33,18 @@ describe("D2-07: F-07 Order Reject & Cancel with Stock Rollback (AC-25..AC-28)",
     prodId2 = p2.id;
 
     const login = async (email: string) => {
-      const res = await request(app).post("/api/auth/login").send({ email, password: "Password123!" });
-      return res.headers["set-cookie"][0].split(";")[0];
+      const res = await request(app).post("/api/auth/login").send({ email, password: demoPassword });
+      expect(res.status).toBe(200);
+      const cookies = res.headers["set-cookie"];
+      return (Array.isArray(cookies) ? cookies[0] : cookies).split(";")[0];
     };
-    cookieA = await login("f07.custA@example.com");
-    cookieB = await login("f07.custB@example.com");
-    cookieOp = await login("f07.op@example.com");
+    cookieA = await login("customer1@example.com");
+    cookieB = await login("customer2@example.com");
+    cookieOp = await login("operator1@example.com");
   });
 
   afterAll(async () => {
-    await prisma.order.deleteMany({ where: { customerId: { in: [customerAId, customerBId] } } });
+    await prisma.orderItem.deleteMany({ where: { productId: { in: [prodId1, prodId2] } } });
     await prisma.product.deleteMany({ where: { id: { in: [prodId1, prodId2] } } });
     await prisma.$disconnect();
   });
