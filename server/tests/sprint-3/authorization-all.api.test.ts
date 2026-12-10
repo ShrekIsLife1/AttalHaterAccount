@@ -32,7 +32,7 @@ describe("FD-05: Table-Driven Authorization Matrix (All Sprint 1-3 Endpoints)", 
     cookieCust2 = await login("customer2@example.com");
     cookieOp = await login("operator1@example.com");
 
-    const prod = await prisma.product.findFirst({ where: { isActive: true } });
+    const prod = await prisma.product.findFirst({ where: { isActive: true, stockQuantity: { gte: 5 } } });
     expect(prod).toBeTruthy();
 
     const o1 = await request(app)
