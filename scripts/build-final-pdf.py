@@ -44,21 +44,40 @@ def build_md(pages=None):
     video = strip_h1(read("docs/final-delivery/video-script.md"))
     checklist = strip_h1(read("docs/final-delivery/SUBMIT_CHECKLIST.md"))
 
-    # Embedded existing screenshots from Deliverable 1 & 2
-    img_arch = os.path.join(ROOT, "docs/deliverable-1/evidence/issue-03_architecture-diagram.png")
-    img_cat = os.path.join(ROOT, "docs/deliverable-1/evidence/demo-02_catalog-ui.png")
-    img_op = os.path.join(ROOT, "docs/deliverable-1/evidence/demo-05_operator-queue-ui.png")
-    img_ci = os.path.join(ROOT, "docs/deliverable-2/evidence/03_ci_passing.png")
+    # Embedded existing screenshots from Deliverable 1 & 2 (2-column grid)
+    ui_shots = [
+        ("Login UI", "docs/deliverable-1/evidence/demo-01_login-ui.png"),
+        ("Customer Catalog UI", "docs/deliverable-1/evidence/demo-02_catalog-ui.png"),
+        ("Checkout Confirmation UI", "docs/deliverable-1/evidence/demo-03_checkout-ui.png"),
+        ("Customer My Orders UI", "docs/deliverable-1/evidence/demo-04_my-orders-ui.png"),
+        ("Operator Queue UI", "docs/deliverable-1/evidence/demo-05_operator-queue-ui.png"),
+        ("Access Guardrails UI", "docs/deliverable-1/evidence/demo-07_access-guardrails-ui.png"),
+        ("Live Cloud Run Probes", "docs/deliverable-2/evidence/08_live_probes.png"),
+        ("Cloud SQL Persistence", "docs/deliverable-2/evidence/11_cloud_persistence.png"),
+    ]
+    gh_shots = [
+        ("GitHub Project Board", "docs/deliverable-1/evidence/issue-15_project-board.png"),
+        ("GitHub Network Graph", "docs/deliverable-2/evidence/01_git_network.png"),
+        ("CI & Docker Merge Gate", "docs/deliverable-2/evidence/03_ci_passing.png"),
+        ("Cloud Run CD Deploy", "docs/deliverable-2/evidence/12_cd_deploy_demo.png"),
+    ]
 
-    imgs_md = ""
-    for title, p in [
-        ("System Architecture", img_arch),
-        ("Customer Catalog UI (Baseline)", img_cat),
-        ("Operator Queue UI (Baseline)", img_op),
-        ("CI & Docker Merge Gate Passing", img_ci),
-    ]:
-        if os.path.exists(p):
-            imgs_md += f"\n**{title}**\n\n![{title}]({p})\n"
+    def gallery_html(items):
+        cells = []
+        for title, rel in items:
+            p = os.path.join(ROOT, rel)
+            if os.path.exists(p):
+                cells.append(f'<td style="width:50%; border:none; padding:4pt;"><div style="font-weight:bold; font-size:8pt; margin-bottom:2pt;">{title}</div><img src="{p}" style="width:100%; border:0.5pt solid #cbd5e0;"/></td>')
+        rows = []
+        for i in range(0, len(cells), 2):
+            pair = cells[i:i+2]
+            if len(pair) == 1:
+                pair.append('<td style="width:50%; border:none;"></td>')
+            rows.append("<tr>" + "".join(pair) + "</tr>")
+        return '<table style="width:100%; border-collapse:collapse;">' + "".join(rows) + "</table>"
+
+    imgs_md = gallery_html(ui_shots)
+    gh_imgs_md = gallery_html(gh_shots)
 
     return f"""<h1 class="title">UniMerch — Final Project Delivery (v1.0.0)</h1>
 
@@ -107,12 +126,15 @@ def build_md(pages=None):
 |---|---|---|
 {chr(10).join("| " + l + " |" for l in tags.splitlines() if l.strip())}
 
-## B.2 Git Contributions (`git shortlog -sn --all`)
+## B.2 GitHub Board, Network & CI/CD Screenshots ✅
+{gh_imgs_md}
+
+## B.3 Git Contributions (`git shortlog -sn --all`)
 ```text
 {shortlog}
 ```
 
-## B.3 AI-Use Declaration ✅
+## B.4 AI-Use Declaration ✅
 | Issue / Scope | AI Tool | Task | Human Verification |
 |---|---|---|---|
 | **Lab 5–6 (`#17`–`#24`, `#83`–`#95`)** | Antigravity | Cloud Run CI/CD, Lab 6 UAT & bugfixes | Cl & Ba verified Vitest & partner re-test |
