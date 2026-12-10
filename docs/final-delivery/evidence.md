@@ -7,3 +7,4 @@
 | `FD-03-R` | NFR-07 error envelope + UI Retry RED | `vitest run error-format ErrorStates` | `d245baa` | [issue-03_red.txt](evidence/issue-03_red.txt) |
 | `FD-03-G` | NFR-07/NFR-05/Retry GREEN (`3` server + `1` client files) | `vitest run error-format performance ErrorStates` | `HEAD` | [issue-03_green.txt](evidence/issue-03_green.txt) |
 | `NFR-05` | 20-run 10-line order latency (Median `6.90ms`, P95 `8.23ms`) | `npx vitest run tests/sprint-3/performance` | `HEAD` | [nfr05-latency.txt](evidence/nfr05-latency.txt) |
+| `FD-05` | All-endpoint AuthZ matrix (36) + full API lifecycle (1): `37/37` passed | `npx vitest run tests/sprint-3/authorization-all tests/sprint-3/lifecycle` | `HEAD` | [issue-05_authz_lifecycle.txt](evidence/issue-05_authz_lifecycle.txt) |
