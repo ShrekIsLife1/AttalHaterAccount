@@ -54,4 +54,42 @@ describe("D2-07: OrderDetail Cancel & Rejection UI (F-07 / AC-29)", () => {
     expect(screen.getByTestId("order-status-badge")).toHaveTextContent("REJECTED");
     expect(screen.getByTestId("order-rejection-reason")).toHaveTextContent("Out of stock in warehouse");
   });
+
+  it("[TEST-48][AC-38] renders Pay (Simulated Counter Payment) only when eligible, supports Fail->Retry, and shows Digital Counter Receipt when PAID", async () => {
+    const eligibleOrder: api.Order = {
+      ...baseOrder,
+      status: "ACCEPTED",
+      paymentStatus: "UNPAID",
+    };
+    const failedOrder: api.Order = {
+      ...eligibleOrder,
+      paymentStatus: "FAILED",
+    };
+    const paidOrder: api.Order = {
+      ...eligibleOrder,
+      paymentStatus: "PAID",
+      paidAt: new Date().toISOString(),
+      paymentReference: "SIM-701-ABCD12",
+    };
+
+    const paySpy = vi
+      .spyOn(api, "payOrder")
+      .mockResolvedValueOnce(failedOrder)
+      .mockResolvedValueOnce(paidOrder);
+
+    const { rerender } = render(<OrderDetail order={{ ...baseOrder, status: "PLACED", paymentStatus: "UNPAID" }} onBack={vi.fn()} />);
+    expect(screen.queryByTestId("pay-order-success-btn")).not.toBeInTheDocument();
+
+    rerender(<OrderDetail order={eligibleOrder} onBack={vi.fn()} />);
+    expect(screen.getByTestId("payment-status-badge")).toHaveTextContent("UNPAID");
+
+    fireEvent.click(screen.getByTestId("pay-order-fail-btn"));
+    await waitFor(() => expect(paySpy).toHaveBeenCalledWith(701, "FAIL"));
+    expect(screen.getByTestId("payment-status-badge")).toHaveTextContent("FAILED");
+
+    fireEvent.click(screen.getByTestId("pay-order-success-btn"));
+    await waitFor(() => expect(paySpy).toHaveBeenCalledWith(701, "SUCCESS"));
+    expect(screen.getByTestId("payment-status-badge")).toHaveTextContent("PAID");
+    expect(screen.getByTestId("digital-counter-receipt")).toHaveTextContent("SIM-701-ABCD12");
+  });
 });

@@ -1,0 +1,133 @@
+
+> unimerch-server@1.0.0 test
+> vitest run --run tests/sprint-2/orders-payment.api.test.ts
+
+
+ RUN  v2.1.9 /home/meownux/Documents/Linux/SWE/Vinted/AttalHaterAccount/server
+
+stdout | tests/sprint-2/orders-payment.api.test.ts > D2-09: F-09 Simulated Payment & Digital Counter Receipt (AC-34..AC-37)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ❯ tests/sprint-2/orders-payment.api.test.ts (4 tests | 4 failed) 375ms
+   × D2-09: F-09 Simulated Payment & Digital Counter Receipt (AC-34..AC-37) > [TEST-44][AC-34] owning customer pays an eligible ACCEPTED order (SUCCESS), persisting PAID, paidAt, paymentReference, and totalMinor 24ms
+     → expected 404 to be 200 // Object.is equality
+   × D2-09: F-09 Simulated Payment & Digital Counter Receipt (AC-34..AC-37) > [TEST-45][AC-35] rejects ineligible states (PLACED/CANCELLED/PAID) with 409, ignores tampered amount/status, and guards concurrent double-pay 8ms
+     → expected 404 to be 409 // Object.is equality
+   × D2-09: F-09 Simulated Payment & Digital Counter Receipt (AC-34..AC-37) > [TEST-46][AC-36] enforces ownership (404), role (403), auth (401), and input validation (400) 16ms
+     → expected 404 to be 403 // Object.is equality
+   × D2-09: F-09 Simulated Payment & Digital Counter Receipt (AC-34..AC-37) > [TEST-47][AC-37] simulated FAIL sets paymentStatus = FAILED without altering order status, and retry SUCCESS transitions to PAID 11ms
+     → expected 404 to be 200 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sprint-2/orders-payment.api.test.ts > D2-09: F-09 Simulated Payment & Digital Counter Receipt (AC-34..AC-37) > [TEST-44][AC-34] owning customer pays an eligible ACCEPTED order (SUCCESS), persisting PAID, paidAt, paymentReference, and totalMinor
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/sprint-2/orders-payment.api.test.ts:61:27
+     59|       .set("Cookie", cookieA)
+     60|       .send({ outcome: "SUCCESS" });
+     61|     expect(payRes.status).toBe(200);
+       |                           ^
+     62|     expect(payRes.body.order.paymentStatus).toBe("PAID");
+     63|     expect(payRes.body.order.paidAt).toBeTruthy();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/sprint-2/orders-payment.api.test.ts > D2-09: F-09 Simulated Payment & Digital Counter Receipt (AC-34..AC-37) > [TEST-45][AC-35] rejects ineligible states (PLACED/CANCELLED/PAID) with 409, ignores tampered amount/status, and guards concurrent double-pay
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ tests/sprint-2/orders-payment.api.test.ts:79:30
+     77|       .set("Cookie", cookieA)
+     78|       .send({ outcome: "SUCCESS" });
+     79|     expect(payPlaced.status).toBe(409);
+       |                              ^
+     80| 
+     81|     // 2. Tampered amount/status ignored + concurrent double-pay -> on…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/sprint-2/orders-payment.api.test.ts > D2-09: F-09 Simulated Payment & Digital Counter Receipt (AC-34..AC-37) > [TEST-46][AC-36] enforces ownership (404), role (403), auth (401), and input validation (400)
+AssertionError: expected 404 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 404
+
+ ❯ tests/sprint-2/orders-payment.api.test.ts:105:129
+    103| 
+    104|     expect((await request(app).post(`/api/orders/${orderId}/pay`).set(…
+    105|     expect((await request(app).post(`/api/orders/${orderId}/pay`).set(…
+       |                                                                                                                                 ^
+    106|     expect((await request(app).post(`/api/orders/${orderId}/pay`).send…
+    107|     expect((await request(app).post(`/api/orders/abc/pay`).set("Cookie…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/sprint-2/orders-payment.api.test.ts > D2-09: F-09 Simulated Payment & Digital Counter Receipt (AC-34..AC-37) > [TEST-47][AC-37] simulated FAIL sets paymentStatus = FAILED without altering order status, and retry SUCCESS transitions to PAID
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/sprint-2/orders-payment.api.test.ts:118:28
+    116|       .set("Cookie", cookieA)
+    117|       .send({ outcome: "FAIL" });
+    118|     expect(failRes.status).toBe(200);
+       |                            ^
+    119|     expect(failRes.body.order.paymentStatus).toBe("FAILED");
+    120|     expect(failRes.body.order.status).toBe("ACCEPTED");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  14:34:43
+   Duration  712ms (transform 72ms, setup 0ms, collect 188ms, tests 375ms, environment 0ms, prepare 34ms)
+
+
+> toktickit-client@1.0.0 test
+> vitest run --run tests/sprint-2/OrderDetail.test.tsx
+
+
+ RUN  v2.1.9 /home/meownux/Documents/Linux/SWE/Vinted/AttalHaterAccount/client
+
+ ❯ tests/sprint-2/OrderDetail.test.tsx (3 tests | 1 failed) 51ms
+   × D2-07: OrderDetail Cancel & Rejection UI (F-07 / AC-29) > [TEST-48][AC-38] renders Pay (Simulated Counter Payment) only when eligible, supports Fail->Retry, and shows Digital Counter Receipt when PAID 3ms
+     → payOrder does not exist
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sprint-2/OrderDetail.test.tsx > D2-07: OrderDetail Cancel & Rejection UI (F-07 / AC-29) > [TEST-48][AC-38] renders Pay (Simulated Counter Payment) only when eligible, supports Fail->Retry, and shows Digital Counter Receipt when PAID
+Error: payOrder does not exist
+ ❯ tests/sprint-2/OrderDetail.test.tsx:76:8
+     74| 
+     75|     const paySpy = vi
+     76|       .spyOn(api, "payOrder")
+       |        ^
+     77|       .mockResolvedValueOnce(failedOrder)
+     78|       .mockResolvedValueOnce(paidOrder);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  14:34:44
+   Duration  675ms (transform 70ms, setup 38ms, collect 98ms, tests 51ms, environment 259ms, prepare 65ms)
+
