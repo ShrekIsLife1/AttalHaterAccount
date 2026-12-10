@@ -200,14 +200,21 @@ p.legend { text-align: center; font-size: 9pt; color: #4a5568; margin-bottom: 10
 table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt 0; font-size: 8pt; }
 th, td { border-bottom: 0.5px solid #cbd5e0; padding: 4pt 5pt; text-align: left; vertical-align: top; word-wrap: break-word; }
 th { border-top: 1px solid #2d3748; border-bottom: 1px solid #2d3748; background-color: #f7fafc; font-weight: bold; }
-pre { background: #f7fafc; border: 0.5px solid #e2e8f0; padding: 6pt; font-family: monospace; font-size: 7.5pt; white-space: pre-wrap; word-wrap: break-word; }
-code { font-family: monospace; font-size: 8pt; background: #edf2f7; padding: 0.5pt 2pt; }
-pre code { background: none; padding: 0; }
+pre { background-color: #f7fafc; color: #1a202c; border: 0.5pt solid #cbd5e0; padding: 6pt; font-family: monospace; font-size: 7.5pt; white-space: pre-wrap; word-wrap: break-word; }
+code { font-family: monospace; font-size: 8pt; color: #1a202c; background-color: #edf2f7; padding: 0.5pt 2pt; }
+pre code { color: #1a202c; background-color: #f7fafc; padding: 0; }
 img { max-width: 100%; height: auto; margin: 4pt 0 8pt 0; border: 0.5px solid #cbd5e0; }
 hr { border: none; border-top: 1px solid #a0aec0; margin: 10pt 0; }
 """
 
 def render(md_text, out_path):
+    # Replace emoji glyphs that fail in Georgia with crisp HTML entities
+    md_text = (md_text
+        .replace("✅", '<span style="color:#16a34a; font-weight:bold;">&#10004;</span>')
+        .replace("🟡", '<span style="color:#d97706; font-weight:bold;">&#9679;</span>')
+        .replace("⬜", '<span style="color:#64748b;">&#9744;</span>')
+        .replace("📸", '[Screenshot]')
+    )
     html_body = markdown.markdown(md_text, extensions=["tables", "fenced_code"])
     html = f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{html_body}</body></html>"
     mediabox = pymupdf.paper_rect("a4")
