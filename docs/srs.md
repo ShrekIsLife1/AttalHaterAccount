@@ -4,7 +4,8 @@
 **Course:** CPE 334 — Introduction to Software Engineering in the Age of AI Agents  
 **Scope:** Full Product Baseline (Sprints 1, 2, and 3)  
 **Authors:** Student Cl (Author) & Student Ba (Reviewer)  
-**Status:** Approved Baseline  
+**Deliverable 2 Revision (`D2-02`):** Ba (`@ShrekIsLife1`, Author) & Cl (`@ClemDelGh`, Reviewer)  
+**Status:** Updated Deliverable 2 Baseline (`2026-12-10` — synced with `docs/change-register.md`)  
 
 ---
 
@@ -37,22 +38,21 @@ A robust web-based ordering application that allows customers to view authoritat
 ## 3. Product Scope and Explicit Exclusions
 
 ### 3.1 In Scope
-- **Sprint 1 (Baseline & Working Slice):**
+- **Sprint 1 (Delivered & Hardened Baseline — `v0.1.0-sprint1` / `e4749bb`):**
   - Session-based authentication with role-based access control (`CUSTOMER`, `OPERATOR`).
   - Read-only product catalog displaying live availability badges and minor-unit prices.
   - Multi-line customer order placement with server-side pricing, inventory validation, and atomic stock decrement.
   - Customer order history ("My Orders") and individual order detail retrieval.
   - Operator incoming order list and atomic order acceptance transition (`PLACED -> ACCEPTED`).
-  - Persistent relational database storage (PostgreSQL via Prisma) and idempotent seed data.
-- **Sprint 2 (Core Expansion):**
+  - Persistent relational database storage (PostgreSQL via Prisma), idempotent seed data, Lab 5 container/cloud probes (`/api/health`, `/api/ready`, `/api/version`), and Lab 6 defect fixes (`#83`–`#86`).
+- **Sprint 2 (Active Expansion — Deliverable 2 Target):**
   - Operator catalog management (create, update, toggle active status, restock).
-  - Order cancellation by customer (while `PLACED`) and rejection by operator with reason.
+  - Order cancellation by customer (while `PLACED`) and rejection by operator with reason (`PLACED` or `ACCEPTED`, restoring stock atomically).
   - Extended order fulfillment lifecycle (`ACCEPTED -> PREPARING -> READY -> COMPLETED`).
-  - Simulated payment transaction and receipt generation.
-- **Sprint 3 (Hardening & Reporting):**
-  - Operator sales and order metrics summary (sales total, orders by status, popular items).
-  - Order filtering by status and date; product search by keyword and category.
-  - Hardened error handling, comprehensive E2E verification, and performance benchmarks.
+  - Simulated payment status (`UNPAID` default, `PAID`, `FAILED`) and digital counter receipt.
+- **Sprint 3 (Analytics Priority & Stretch Hardening):**
+  - **P0 Required (`F-10`):** Operator sales and order metrics summary (revenue in minor units, order counts by status, top-selling items).
+  - **P1 Stretch (`F-11`, `F-12`):** Order/catalog search and filtering, hardened error handling, responsive checks, and latency verification (deferred items tracked in `D2-16` Remaining Work if time-boxed).
 
 ### 3.2 Explicit Exclusions
 - **No Real Payment Gateways:** Integration with live payment gateways (Stripe, PayPal, promptpay banking APIs) is strictly excluded; simulated payment states and synthetic transactions are used.
@@ -74,14 +74,14 @@ A robust web-based ordering application that allows customers to view authoritat
 - **FR-07 (Operator Order Acceptance):** An operator can accept a `PLACED` order. The backend updates the order `status = ACCEPTED`, records `acceptedAt` timestamp, and records `acceptedByOperatorId` referencing the acting operator.
 
 ### 4.2 Sprint 2 Requirements (Core Expansion)
-- **FR-08 (Operator Catalog Management):** An operator can create a new product, edit product metadata (name, description, price in minor units), adjust `stockQuantity`, and toggle product `isActive` status.
-- **FR-09 (Order Cancellation and Rejection):** A customer can cancel their own order while it remains in `PLACED` status (restoring stock). An operator can reject a `PLACED` order with an operator reason note (restoring stock).
-- **FR-10 (Extended Fulfillment Transitions):** An operator can advance an order through sequential statuses: `ACCEPTED -> PREPARING -> READY -> COMPLETED`.
-- **FR-11 (Simulated Payment Processing):** A customer can execute a simulated payment for an accepted order, transitioning payment status from `PENDING` to `PAID` with a generated synthetic transaction reference.
+- **FR-08 (Operator Catalog Management — `F-06`):** An operator can create a new product, edit product metadata (name, description, price in minor units), adjust `stockQuantity`, and toggle product `isActive` status (`FR-08` updates must never alter historical `OrderItem.unitPriceAtOrder`).
+- **FR-09 (Order Cancellation and Rejection — `F-07`):** A customer can cancel their own order while it remains in `PLACED` status (restoring stock atomically). An operator can reject a `PLACED` or `ACCEPTED` order with a non-empty reason note (restoring stock atomically).
+- **FR-10 (Extended Fulfillment Transitions — `F-08`):** An operator can advance an active order through sequential statuses: `ACCEPTED -> PREPARING -> READY -> COMPLETED` with audit timestamps and operator attribution.
+- **FR-11 (Simulated Payment Processing & Counter Receipt — `F-09`):** Newly placed orders start with `paymentStatus = UNPAID`. A customer can execute or retry a simulated payment on their active order (`UNPAID -> PAID` or `UNPAID -> FAILED`, retryable `FAILED -> PAID`), generating a synthetic `paymentReference` and printable digital counter pickup receipt.
 
-### 4.3 Sprint 3 Requirements (Hardening & Reporting)
-- **FR-12 (Sales and Order Analytics):** An operator can view aggregated sales figures: total revenue in minor units, order counts categorized by status, and inventory turnover by item.
-- **FR-13 (Order Search and Filtering):** Users can search and filter orders: customers filter own orders by status and date range; operators filter all orders by customer email, status, and date range.
+### 4.3 Sprint 3 Requirements (Analytics & Stretch Hardening)
+- **FR-12 (Sales and Order Analytics — `F-10`, P0 Required):** An operator can view aggregated sales figures: net revenue in minor units (excluding `CANCELLED`/`REJECTED` orders), order counts categorized by status, and top-selling items by units sold.
+- **FR-13 (Order Search and Filtering — `F-11`, P1 Stretch):** Users can search and filter orders and products: customers search active products and filter own orders by status/date range; operators filter all orders by customer email, status, and date range.
 
 ---
 
@@ -94,7 +94,13 @@ A robust web-based ordering application that allows customers to view authoritat
 - **BR-05 (Customer Ownership & Privacy):** A customer can access only orders where `Order.customerId` matches their own authenticated user ID. Any request by Customer A to read or inspect Customer B's order must return HTTP 404 (Not Found) without confirming the existence of the record or leaking private data.
 - **BR-06 (Strict State Transition Lifecycle):** In Sprint 1, the only permitted order state transition is `PLACED -> ACCEPTED` initiated by an operator. Transitioning an order that is already `ACCEPTED` (or in any other status) must be rejected with HTTP 409 (Conflict), leaving database state untouched.
 - **BR-07 (Secure Credential Storage):** Passwords must never be stored in plaintext. Passwords must be hashed using a salted cryptographic hashing algorithm (bcrypt with minimum work factor 10 or argon2) prior to database insertion.
-- **BR-08 (Operator Scope and Role Restrictions):** Only authenticated users with role `OPERATOR` are authorized to list incoming orders or trigger the accept transition. Any request by a `CUSTOMER` to operator endpoints must be rejected with HTTP 403 (Forbidden).
+- **BR-08 (Operator Scope and Role Restrictions):** Only authenticated users with role `OPERATOR` are authorized to list incoming orders, manage catalog items, advance/reject fulfillment, or access store summaries. Any request by a `CUSTOMER` to operator endpoints must be rejected with HTTP 403 (Forbidden).
+- **BR-09 (Catalog CRUD & Soft-Deactivation Integrity — Sprint 2 `F-06`):** Only `OPERATOR` accounts may create or update catalog items (`priceMinor >= 0`, `stockQuantity >= 0` strictly integers). Historical `Product` records referenced by orders are soft-deactivated (`isActive = false`) rather than hard-deleted, and catalog price edits never mutate prior `OrderItem.unitPriceAtOrder` (`BR-04`).
+- **BR-10 (Cancellation & Rejection Preconditions — Sprint 2 `F-07`):** A customer may cancel only their own order (`customerId == session.userId`) while `status = PLACED`. An operator may reject an order only while `status` is `PLACED` or `ACCEPTED` and must supply a non-empty `rejectionReason`. Disallowed transitions return `HTTP 409 Conflict`.
+- **BR-11 (Atomic Inventory Restitution — Sprint 2 `F-07`):** Transitioning an order to `CANCELLED` or `REJECTED` must atomically restore `stockQuantity` for every `OrderItem` in the same `prisma.$transaction`, guaranteeing no double-restoration on repeated requests (`HTTP 409 Conflict`).
+- **BR-12 (Linear Extended Fulfillment Progression — Sprint 2 `F-08`):** Post-acceptance fulfillment follows strictly `PLACED -> ACCEPTED -> PREPARING -> READY -> COMPLETED`. Skipping stages, reversing order, or transitioning terminal orders (`COMPLETED`, `CANCELLED`, `REJECTED`) must fail with `HTTP 409 Conflict`.
+- **BR-13 (Simulated Payment Lifecycle & Receipt Rules — Sprint 2 `F-09`):** Orders initialize with `paymentStatus = UNPAID`. Only the owning customer may trigger simulated payment (`UNPAID -> PAID` or `UNPAID -> FAILED`, retryable `FAILED -> PAID`) on non-cancelled/non-rejected orders. Once `PAID`, cancellation is disallowed (`409`), and a synthetic `paymentReference` / counter receipt is available.
+- **BR-14 (Metrics Consistency & Search Privacy Scoping — Sprint 3 `F-10`/`F-11`):** Aggregated sales metrics compute totals strictly in minor units (`satang`) and exclude `CANCELLED`/`REJECTED` orders from net revenue. Customer product searches exclude inactive items (`isActive = false`) and customer order filters enforce `customerId == session.userId`.
 
 ---
 
@@ -106,8 +112,10 @@ A robust web-based ordering application that allows customers to view authoritat
 | **NFR-02** | **Relational Data Persistence Across Restarts** | All database records (users, products, orders, order items, sessions) persist across application process stops and restarts. | Automated persistence test (`persistence.api.test.ts`) that disconnects, queries data, and verifies state intact. | Sprint 1 |
 | **NFR-03** | **Seed Reproducibility & Idempotence** | Executing the database seed command consecutively does not produce duplicate rows or trigger constraint violations. | Scripted test running `npm run seed && npm run seed` and asserting identical record counts. | Sprint 1 |
 | **NFR-04** | **Fresh Clone Reproducibility** | A developer can clone a fresh repository and execute install, migration, seed, test, and dev server in under 5 minutes following only the `README.md`. | Timed manual and scripted clean-room test on a separate workspace clone. | Sprint 1 |
-| **NFR-05** | **Order Placement Latency** | A valid 10-line order creation request responds with HTTP 201 in under $1000\text{ ms}$ on local developer environment. | Automated benchmark test measuring API round-trip duration under local test database. | Sprint 3 |
-| **NFR-06** | **Responsive User Interface** | Web application layouts adapt cleanly without horizontal scrolling or clipping across screen widths from $375\text{ px}$ (mobile) to $1920\text{ px}$ (desktop). | Visual inspection and automated Playwright responsive viewport assertions. | Sprint 3 |
+| **NFR-05** | **Order Placement Latency** | A valid 10-line order creation request responds with HTTP 201 in under $1000\text{ ms}$ on local developer environment. | Automated benchmark test measuring API round-trip duration under local test database (`server/tests/`). | Sprint 3 |
+| **NFR-06** | **Responsive User Interface** | Web application layouts adapt cleanly without horizontal scrolling or clipping across screen widths from $375\text{ px}$ (mobile) to $1920\text{ px}$ (desktop). | Visual viewport checks and automated Vitest + RTL / Playwright assertions (`[STRETCH P1]`). | Sprint 3 |
+| **NFR-07** | **Uniform Safe Error Envelope & Strict ID Validation** | 100% of error responses return structured `{ "error": string, ... }` JSON without Prisma stack traces, file paths, or enumeration leaks; non-integer or out-of-range route IDs return HTTP 400 (`Invalid ... ID`). | Supertest API boundary & negative tests (`order-id-validation.api.test.ts`, authorization and Sprint 2 state tests). | Sprint 1 / 2 |
+| **NFR-08** | **Additive Migration & Backward-Compatible Schema Safety** | All Prisma migrations in `server/prisma/migrations/` are strictly additive (`CREATE TABLE` / `ADD COLUMN` / enum extension) with zero destructive `DROP TABLE` or `DROP COLUMN`, preserving Sprint 1 data across upgrades. | Automated/CI migration inspection (`grep` check) and persistence tests across schema migrations (`D2-05`). | Sprint 2 |
 
 ---
 
@@ -118,7 +126,7 @@ A robust web-based ordering application that allows customers to view authoritat
 | **Domain Context** | Campus merchandise store (UniMerch): single-store catalog, single fulfillment team, student/staff customers. | Frozen |
 | **User Roles** | Exactly two roles: `CUSTOMER` and `OPERATOR`. Exactly one role per account. Simplifies Sprint 1 RBAC while fulfilling rubric requirements. | Frozen |
 | **Monetary Representation** | All currency values (`priceMinor`, `totalMinor`, `unitPriceAtOrder`) are stored strictly as **integers in minor units** (e.g., satang or cents; 100 minor units = 1 unit). Float arithmetic is strictly prohibited to avoid rounding errors. Currency fixed to THB. | Frozen |
-| **Sprint 1 Order Statuses** | Exactly two statuses in Sprint 1: `PLACED` and `ACCEPTED`. Later sprints introduce `REJECTED`, `CANCELLED`, `PREPARING`, `READY`, `COMPLETED`. | Frozen |
+| **Order & Payment Statuses** | Order lifecycle spans Sprint 1 (`PLACED`, `ACCEPTED`) and Sprint 2 (`CANCELLED`, `REJECTED`, `PREPARING`, `READY`, `COMPLETED`). Simulated payment status uses `UNPAID` (default), `PAID`, `FAILED` (`CR-04`). | Updated (`D2-02`) |
 | **Order Lines & Limits** | 1 to $N$ lines per order. `quantity` between 1 and $\text{MAX\_QTY\_PER\_LINE} = 10$. Duplicate items within one order payload are rejected (HTTP 400). | Frozen |
 | **Inventory Management** | `Product.isActive` (boolean) and `Product.stockQuantity` (integer $\ge 0$). Decremented atomically in the same database transaction as order creation. If stock is insufficient, whole order fails. | Frozen |
 | **Authoritative Pricing** | Server re-queries database for product prices at order creation time. Any client-sent totals or prices are discarded. | Frozen |

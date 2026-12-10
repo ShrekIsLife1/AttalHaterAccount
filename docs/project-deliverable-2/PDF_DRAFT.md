@@ -37,9 +37,26 @@
 See `docs/project-deliverable-2/audit.md` and `docs/project-deliverable-2/evidence/issue-01_baseline_*.txt`.
 
 ### A.2 Continuity Demonstration ⬜ *(D2-16)*
-### A.3 Change / Defect Register ⬜ *(D2-02)*
-### A.4 Approved Baseline Revisions + Rationale ⬜ *(D2-02)*
-### A.5 Status of Lab 5–7 Findings ⬜ *(D2-02)*
+### A.3 Change / Defect Register ✅ *(D2-02)*
+Maintained in `docs/change-register.md` and synchronized across requirements (`EV-02`: `issue-02_requirements-sync-check.txt`). All **4 UniMerch Lab 6 UAT defects** received on `548ff0e` (`#83`–`#86`) completed TDD RED→GREEN remediation and shipped on `main` (`e4749bb`, PR `#99`):
+- **#83 (`UAT-DEF-01` / `#87`, PR `#94`):** Kept `<Checkout />` mounted in `client/src/App.tsx` so `order-confirmation-banner` renders (`F-03`).
+- **#84 (`UAT-DEF-02` / `#88`, PR `#92`):** Enforced strict positive integer IDs (`parsePositiveIntId` in `server/src/domain/parseId.ts`) preventing `1.5` truncation / `1e30` Prisma `500` traces (`F-04`, `F-05`, `NFR-07`).
+- **#85 (`UAT-DEF-03` / `#89`, PR `#95`):** Clamped Catalog/Cart/Checkout quantities to `Math.min(10, stockQuantity)` (`F-02`, `F-03`, `BR-02`).
+- **#86 (`UAT-DEF-04` / `#90`, PR `#93`):** Replaced local `formatPrice` with shared `formatTHB` (`฿`) in `OperatorOrders.tsx` (`F-05`, `BR-01`).
+
+### A.4 Approved Baseline Revisions + Rationale ✅ *(D2-02)*
+Revisions `CR-01`–`CR-06` (`docs/change-register.md` §2) resolve `D2-01` drift without modifying Sprint 1 frozen guarantees:
+1. **`CR-01` Deliverable Folder:** Artifacts stored under `docs/project-deliverable-2/` (avoiding collision with Lab 5's `docs/deliverable-2/`).
+2. **`CR-02` `FR`/`BR` Alignment:** Reconciled `docs/features.md` & `docs/traceability.md` to canonical `docs/srs.md` `FR-01`–`FR-13` and `BR-01`–`BR-08` ordering, plus added Sprint 2/3 Business Rules `BR-09`–`BR-14`.
+3. **`CR-03` New NFRs:** Preserved `NFR-01`–`NFR-06` untouched and added **`NFR-07`** (Uniform Safe Error Envelope & Strict ID Validation) and **`NFR-08`** (Additive Migration & Backward-Compatible Schema Safety).
+4. **`CR-04` Payment Lifecycle (`FR-11` / `F-09`):** Refined payment status from `PENDING -> PAID` to **`UNPAID` (default), `PAID`, `FAILED`** (retryable `FAILED -> PAID`) with synthetic `paymentReference` and digital counter receipt.
+5. **`CR-05` Continuous AC Numbering:** Locked `AC-01`–`AC-18` as Sprint 1 baseline (`TEST-01`–`TEST-26` + Lab 6 tests) and reserved **`AC-19+`** for Sprint 2 (`D2-03`/`D2-04`) and Sprint 3 (`D2-12`).
+6. **`CR-06` Test Stack & Sprint 3 Priority:** Aligned E2E test references to Vitest + Supertest/RTL (no Playwright `e2e/` folder in baseline); prioritized `F-10` as P0 required (`D2-13`) and `F-11`/`F-12` as P1 stretch (`D2-14` / `D2-16`).
+
+### A.5 Status of Lab 5–7 Findings ✅ *(D2-02)*
+- **Lab 5 (`L5-01`–`L5-04`, `#16`–`#25`):** Environment config/secret guards (`seed-config.test.ts`, `config.unit.test.ts`), `/api/health`/`/api/ready`/`/api/version`, unified Docker/WIF/merge-gate CI (`test-and-docker`), and post-deploy smoke checks are all **Resolved** on `e4749bb`. Cloud SQL `s3c35c9bd-pg` pause between demos (`503` on `/api/ready` in `D2-01`) is an expected cost-control procedure (`TEST-L5-50`), resumed in `D2-11` & `D2-15`.
+- **Lab 6 (Incoming `#83`–`#86` & Outgoing `#73`–`#76`):** All 4 UniMerch defects resolved & merged (`e4749bb`); all 4 outgoing MoneyLogger defects retested (`L6-12`, `PR #98`) and **Accepted** (`L6-13`, `PR #100`).
+- **Lab 7:** **Not Applicable / None in Repo** — no separate Lab 7 issue set exists; Lab 5 & Lab 6 learnings flow directly into Deliverable 2.
 
 ---
 
@@ -66,8 +83,10 @@ See `docs/project-deliverable-2/audit.md` and `docs/project-deliverable-2/eviden
 
 ---
 
-## Part D — Updated Requirements and Traceability ⬜
-### D.1 SRS, Feature Inventory & System SDS Summary ⬜ *(D2-02 / D2-15)*
+## Part D — Updated Requirements and Traceability 🟡
+### D.1 SRS, Feature Inventory & System SDS Summary 🟡 *(D2-02 done; SDS & final sync in D2-15)*
+- Updated `docs/srs.md`, `docs/features.md`, `docs/traceability.md`, and `docs/sprints/plan.md` with stable IDs: **`FR-01`–`FR-13`** (including `FR-11` `UNPAID`/`PAID`/`FAILED`), **`BR-01`–`BR-14`**, and **`NFR-01`–`NFR-08`** (`NFR-07` error/ID safety, `NFR-08` additive migrations), with `AC-19+` reserved for Sprint 2 (`D2-04`) and Sprint 3 (`D2-12`).
+- System SDS permission matrix & migration model updates continue in `D2-04`, `D2-05`, and final `D2-15` assembly (`issue-02_requirements-sync-check.txt`).
 ### D.2 Complete Traceability Matrix & Coverage Gaps ⬜ *(D2-15)*
 
 ---
@@ -82,9 +101,11 @@ See `docs/project-deliverable-2/audit.md` and `docs/project-deliverable-2/eviden
 ## Contribution Table 🟡
 | Issue | Title | Author | Reviewer | Notes / PR |
 |---|---|---|---|---|
-| D2-01 | Repo audit, baseline freeze & Deliverable 2 setup | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Audit on `main` (`e4749bb`), created `sprint2-staging`, ran baseline Vitest suites. |
+| D2-01 | Repo audit, baseline freeze & Deliverable 2 setup | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Audit on `main` (`e4749bb`), created `sprint2-staging`, ran baseline Vitest suites; reviewed & merged via PR `#118`. |
+| D2-02 | Change/defect register & requirements refresh | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Created `docs/change-register.md` (Lab 5/6/7 + `CR-01`–`CR-06`); synced `srs.md`, `features.md`, `traceability.md`, `plan.md` (`NFR-07`, `NFR-08`, `FR-11` `UNPAID/PAID/FAILED`, `BR-09`–`BR-14`); updated `PDF_DRAFT.md` Parts A.3–A.5 & D.1. |
 
 ## AI-Use Declaration 🟡
 | Issue | Tool | Task | Human Verification |
 |---|---|---|---|
 | D2-01 | Antigravity | Audited repo docs vs code, created corrected 16-issue Deliverable 2 plan + `PDF_DRAFT.md`, ran baseline tests. | Cl & Ba verify test counts and drift table. |
+| D2-02 | Antigravity | Compiled `docs/change-register.md` from verified Lab 5/6 PRs & `audit.md`, synchronized `FR-01`–`FR-13`, `BR-01`–`BR-14`, `NFR-01`–`NFR-08` across SRS/features/traceability/plan, updated `PDF_DRAFT.md`, and verified ID consistency + regression suites (`issue-02_requirements-sync-check.txt`). | Ba & Cl verify every requirement ID, PR reference, and baseline revision against Sprint 1 & Lab 6 evidence. |

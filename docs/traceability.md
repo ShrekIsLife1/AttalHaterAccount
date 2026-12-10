@@ -3,10 +3,11 @@
 **Project:** UniMerch Campus Store (Theme 4: E-Commerce or Ordering System)  
 **Course:** CPE 334 — Introduction to Software Engineering in the Age of AI Agents  
 **Authors:** Student Ba (Author, Issue #2) & Student Cl (Reviewer)  
-**Status:** Approved Baseline  
+**Deliverable 2 Revision (`D2-02`):** Ba (`@ShrekIsLife1`, Author) & Cl (`@ClemDelGh`, Reviewer)  
+**Status:** Updated Deliverable 2 Baseline (`2026-12-10` — synced with `docs/srs.md` & `docs/change-register.md`)  
 
-> **Active Sprint Scope Note:**  
-> In accordance with the Deliverable 1 requirements, **only Sprint 1 is currently being implemented and verified**. The full 3-sprint matrix below demonstrates comprehensive forward and backward traceability across the entire product vision, but all executable contracts, database migrations, and verification suites for this delivery are strictly confined to Sprint 1 (AC-01 through AC-18).  
+> **Active Scope Note (`D2-02`):**  
+> Sprint 1 Acceptance Criteria (`AC-01`–`AC-18`) and Lab 6 defect regression tests (`#83`–`#86`) are implemented and passing on `main` (`e4749bb`). Canonical requirement IDs (`FR-01`–`FR-13`, `BR-01`–`BR-14`, `NFR-01`–`NFR-08`) are reconciled below with `docs/srs.md`; Sprint 2 (`AC-19+` for `F-06`–`F-09`) and Sprint 3 (`F-10`–`F-12`) concrete test mappings will be filled during `D2-04`..`D2-15`.  
 
 ---
 
@@ -41,19 +42,19 @@
 
 | Req ID | Requirement Statement | Implementing Feature | Target Sprint | Acceptance Criteria | Test Specification / Verification Method | Status |
 |---|---|---|---|---|---|---|
-| **FR-01** | User Authentication (email + password, secure session) | F-01 | Sprint 1 | AC-01, AC-02, AC-18 | `auth.api.test.ts` (Valid/invalid credentials, cookie verification) | Complete (Drafted) |
-| **FR-02** | Session Invalidation / Logout | F-01 | Sprint 1 | AC-04 | `auth.api.test.ts` (Server session deletion, cookie cleared) | Complete (Drafted) |
-| **FR-03** | Role-Based Route Protection (RBAC) | F-01 | Sprint 1 | AC-03, AC-13, AC-17 | `rbac.api.test.ts` (401 unauth, 403 role violation) | Complete (Drafted) |
-| **FR-04** | Browse Active Catalog & Live Stock | F-02 | Sprint 1 | AC-05, AC-18 | `catalog.api.test.ts` (Stock badges, integer satang price) | Complete (Drafted) |
-| **FR-05** | Multi-Line Order Placement & Atomic Decrement | F-03 | Sprint 1 | AC-06, AC-07, AC-08, AC-09 | `orders.api.test.ts` (Atomic placement, stock decrement) | Complete (Drafted) |
-| **FR-06** | Snapshot Historical Item Price | F-03 | Sprint 1 | AC-06, AC-10 | `orders.api.test.ts` (`unitPriceAtOrder` immutability) | Complete (Drafted) |
-| **FR-07** | Customer Order History & Detail View | F-04 | Sprint 1 | AC-11 | `orders-customer.api.test.ts` (List own orders, detail breakdown) | Complete (Drafted) |
-| **FR-08** | Customer Data Isolation | F-04 | Sprint 1 | AC-12 | `orders-isolation.api.test.ts` (HTTP 404 cross-customer query) | Complete (Drafted) |
-| **FR-09** | Operator Incoming Order Queue | F-05 | Sprint 1 | AC-14 | `operator-orders.api.test.ts` (List `PLACED` queue chronologically) | Complete (Drafted) |
-| **FR-10** | Operator Order Acceptance | F-05 | Sprint 1 | AC-15, AC-16 | `operator-orders.api.test.ts` (Transition `PLACED->ACCEPTED`, 409 conflict) | Complete (Drafted) |
-| **FR-11** | Operator Catalog Management | F-06 | Sprint 2 | — | Sprint 2 planned contract tests | Planned (S2) |
-| **FR-12** | Extended Fulfillment & Cancellation | F-07, F-08, F-09 | Sprint 2 | — | Sprint 2 planned contract tests | Planned (S2) |
-| **FR-13** | Reporting Dashboard & Analytics | F-10, F-11 | Sprint 3 | — | Sprint 3 planned benchmark tests | Planned (S3) |
+| **FR-01** | User Authentication (`POST /api/auth/login`) | F-01 | Sprint 1 | AC-01, AC-02, AC-18 | `server/tests/sprint-1/auth.api.test.ts`, `client/tests/sprint-1/Login.test.tsx` | Verified (`v0.1.0-sprint1`) |
+| **FR-02** | Session Invalidation / Logout (`POST /api/auth/logout`) | F-01 | Sprint 1 | AC-03, AC-04 | `server/tests/sprint-1/auth.api.test.ts`, `server/tests/sprint-1/authorization.api.test.ts` | Verified (`v0.1.0-sprint1`) |
+| **FR-03** | Active Catalog Browsing (`GET /api/products`) | F-02 | Sprint 1 | AC-05, AC-18 | `server/tests/sprint-1/catalog.api.test.ts`, `client/tests/sprint-1/Catalog.test.tsx` (#85 clamp) | Verified (`e4749bb`) |
+| **FR-04** | Multi-Line Order Placement & Atomic Decrement (`POST /api/orders`) | F-03 | Sprint 1 | AC-06, AC-07, AC-08, AC-09, AC-10 | `server/tests/sprint-1/orders-create.api.test.ts`, `orders-pricing.unit.test.ts`, `WorkflowE2E.test.tsx` (#83 banner) | Verified (`e4749bb`) |
+| **FR-05** | Customer Order History & Detail View (`GET /api/orders`, `/:id`) | F-04 | Sprint 1 | AC-11, AC-12 | `server/tests/sprint-1/orders-access.api.test.ts`, `order-id-validation.api.test.ts` (#84), `MyOrders.test.tsx` | Verified (`e4749bb`) |
+| **FR-06** | Operator Incoming Order Queue (`GET /api/operator/orders`) | F-05 | Sprint 1 | AC-13, AC-14 | `server/tests/sprint-1/operator-orders.api.test.ts`, `client/tests/sprint-1/OperatorOrders.test.tsx` (#86 `formatTHB`) | Verified (`e4749bb`) |
+| **FR-07** | Operator Order Acceptance (`PATCH /api/operator/orders/:id/accept`) | F-05 | Sprint 1 | AC-15, AC-16, AC-17 | `server/tests/sprint-1/operator-orders.api.test.ts`, `order-id-validation.api.test.ts` (#84), `e2e-workflow.api.test.ts` | Verified (`e4749bb`) |
+| **FR-08** | Operator Catalog Management (create, edit, restock, toggle active) | F-06 | Sprint 2 | Reserved `AC-19+` (`D2-04`) | Planned Sprint 2 (`server/tests/sprint-2/`, `client/tests/sprint-2/`) | Planned (`D2-06`) |
+| **FR-09** | Customer Order Cancellation & Operator Rejection w/ Stock Restore | F-07 | Sprint 2 | Reserved `AC-19+` (`D2-04`) | Planned Sprint 2 (`server/tests/sprint-2/`, `client/tests/sprint-2/`) | Planned (`D2-07`) |
+| **FR-10** | Extended Fulfillment Transitions (`ACCEPTED -> PREPARING -> READY -> COMPLETED`) | F-08 | Sprint 2 | Reserved `AC-19+` (`D2-04`) | Planned Sprint 2 (`server/tests/sprint-2/`, `client/tests/sprint-2/`) | Planned (`D2-08`) |
+| **FR-11** | Simulated Payment (`UNPAID -> PAID / FAILED`, retry) & Counter Receipt | F-09 | Sprint 2 | Reserved `AC-19+` (`D2-04`) | Planned Sprint 2 (`server/tests/sprint-2/`, `client/tests/sprint-2/`) | Planned (`D2-09`) |
+| **FR-12** | Operator Sales & Order Metrics Dashboard (**P0 Required**) | F-10 | Sprint 3 | Reserved (`D2-12`) | Planned Sprint 3 (`server/tests/sprint-3/`, `client/tests/sprint-3/`) | Planned (`D2-13`) |
+| **FR-13** | Order & Catalog Search / Filtering (**P1 Stretch**) | F-11 | Sprint 3 | Reserved (`D2-12`) | Planned Sprint 3 stretch (`D2-14` / `D2-16` backlog if deferred) | Planned (`D2-14`) |
 
 ---
 
@@ -61,14 +62,20 @@
 
 | Rule ID | Rule Statement | Implementing Feature | Target Sprint | Enforcing AC | Verification Mechanism | Status |
 |---|---|---|---|---|---|---|
-| **BR-01** | Monetary Representation (minor units, THB satang, no floats) | F-02, F-03 | Sprint 1 | AC-05, AC-06 | Schema integer type + validation logic in `orders.api.test.ts` | Complete |
-| **BR-02** | Atomic Placement & Stock Decrement (transactional rollback) | F-03 | Sprint 1 | AC-06, AC-08, AC-10 | Prisma `$transaction` integration tests with concurrency simulation | Complete |
-| **BR-03** | Authoritative Server Pricing (ignore client price/total) | F-03 | Sprint 1 | AC-06 | API test sending forged low prices, verifying server ignores them | Complete |
-| **BR-04** | Order Status Lifecycle (`PLACED -> ACCEPTED` in S1; 409 on invalid) | F-05 | Sprint 1 | AC-15, AC-16 | State machine guard in order service; negative tests in `operator-orders.api.test.ts` | Complete |
-| **BR-05** | Customer Order Ownership (access scoped to `session.userId`) | F-04 | Sprint 1 | AC-12 | Route query filter scoped by `userId`; verified by `orders-isolation.api.test.ts` | Complete |
-| **BR-06** | Order Line Constraints ($1 \le \text{qty} \le 10$, no duplicates) | F-03 | Sprint 1 | AC-07, AC-08 | Zod payload schema validation and API rejection test | Complete |
-| **BR-07** | Secure Credential Storage (bcrypt salt $\ge 10$) | F-01 | Sprint 1 | AC-01, AC-18 | DB seed & auth service inspection; no plaintext passwords | Complete |
-| **BR-08** | Operator Scope Restrictions (`OPERATOR` only, 403 on forbidden) | F-01, F-05 | Sprint 1 | AC-13, AC-17 | Role middleware check; tested by `rbac.api.test.ts` | Complete |
+| **BR-01** | Authoritative Server-Side Pricing & Minor-Unit Satang (ignore client prices) | F-02, F-03, F-05, F-09 | Sprint 1 / 2 | AC-05, AC-06 | `orders-pricing.unit.test.ts`, `orders-create.api.test.ts`, `OperatorOrders.test.tsx` (`formatTHB` `#86`) | Verified (`e4749bb`) |
+| **BR-02** | Line Quantity Boundaries ($1 \le \text{qty} \le 10$, positive integer, stock clamp) | F-02, F-03 | Sprint 1 | AC-07, AC-08 | `orders-pricing.unit.test.ts`, `Catalog.test.tsx` & `Checkout.test.tsx` (`#85` stock clamp) | Verified (`e4749bb`) |
+| **BR-03** | Inventory Availability, No Duplicate Lines & Atomic Transaction | F-03 | Sprint 1 | AC-06, AC-08, AC-09, AC-10 | `orders-create.api.test.ts` (`prisma.$transaction` rollback checks) | Verified (`v0.1.0-sprint1`) |
+| **BR-04** | Historical Price Snapshot Immutability (`OrderItem.unitPriceAtOrder`) | F-03, F-06 | Sprint 1 / 2 | AC-06, AC-10 | `orders-create.api.test.ts` + planned `F-06` regression (`D2-06`) | Verified S1 / Planned S2 |
+| **BR-05** | Customer Ownership & Privacy (cross-customer access returns `404`) | F-04 | Sprint 1 | AC-11, AC-12 | `orders-access.api.test.ts`, `authorization.api.test.ts` | Verified (`v0.1.0-sprint1`) |
+| **BR-06** | Strict State Transition Lifecycle (`PLACED -> ACCEPTED` in S1; `409` on invalid) | F-05, F-08 | Sprint 1 / 2 | AC-15, AC-16 | `operator-orders.api.test.ts` + Sprint 2 state machine (`D2-05`) | Verified S1 / Planned S2 |
+| **BR-07** | Secure Credential Storage (`bcrypt` salt $\ge 10$, never exposed) | F-01 | Sprint 1 | AC-01, AC-18 | `auth.api.test.ts`, `persistence.api.test.ts` | Verified (`v0.1.0-sprint1`) |
+| **BR-08** | Operator Scope & Role Restrictions (`OPERATOR` only -> `403` for `CUSTOMER`) | F-01, F-05..F-11 | Sprint 1 / 2 / 3 | AC-13, AC-17 | `authorization.api.test.ts`, `operator-orders.api.test.ts` + `D2-10` matrix | Verified S1 / Planned S2–S3 |
+| **BR-09** | Catalog CRUD Validation & Soft-Deactivation Integrity | F-06 | Sprint 2 | Reserved `AC-19+` | Planned `server/tests/sprint-2/` (`D2-06`) | Planned (`D2-06`) |
+| **BR-10** | Cancellation (`PLACED`) & Rejection (`PLACED`/`ACCEPTED` + non-empty reason) | F-07 | Sprint 2 | Reserved `AC-19+` | Planned `server/tests/sprint-2/` (`D2-07`) | Planned (`D2-07`) |
+| **BR-11** | Atomic Inventory Restitution on `CANCELLED` / `REJECTED` (no double restore) | F-07 | Sprint 2 | Reserved `AC-19+` | Planned `server/tests/sprint-2/` (`D2-07`) | Planned (`D2-07`) |
+| **BR-12** | Linear Extended Fulfillment (`ACCEPTED -> PREPARING -> READY -> COMPLETED`) | F-08 | Sprint 2 | Reserved `AC-19+` | Planned `server/tests/sprint-2/` (`D2-05`, `D2-08`) | Planned (`D2-05`/`08`) |
+| **BR-13** | Simulated Payment Lifecycle (`UNPAID` default, `PAID`, `FAILED`, retry, paid-cancel guard) | F-09 | Sprint 2 | Reserved `AC-19+` | Planned `server/tests/sprint-2/` (`D2-09`) | Planned (`D2-09`) |
+| **BR-14** | Metrics Net Revenue Accuracy & Search/Filter Scoping | F-10, F-11 | Sprint 3 | Reserved (`D2-12`) | Planned `server/tests/sprint-3/` (`D2-13`, `D2-14`) | Planned (`D2-13`/`14`) |
 
 ---
 
@@ -76,21 +83,22 @@
 
 | NFR ID | Requirement Statement | Target Metric | Implementing Feature | Enforcing AC | Verification Method | Status |
 |---|---|---|---|---|---|---|
-| **NFR-01** | Auth & RBAC Enforcement | 100% routes protected; 401 unauth; 403 forbidden; 404 isolated | F-01, F-04, F-05 | AC-01, AC-02, AC-03, AC-12, AC-13, AC-17 | Automated API integration test suite covering all routes | Complete |
-| **NFR-02** | Relational Data Persistence | Data persists across process restart | F-02, F-03, F-04 | AC-10 | Persistence test script (stop server, query Postgres, verify state) | Complete |
-| **NFR-03** | Seed Reproducibility & Idempotence | Consecutive seed executions succeed without duplicate errors | F-01, F-02 | AC-18 | Double-run seed test script asserting identical row counts | Complete |
-| **NFR-04** | Fresh Clone Reproducibility | Install, migrate, seed, test in $< 5\text{ min}$ | F-12 | — | Fresh clone execution verification in isolated environment | Complete |
-| **NFR-05** | Order Placement Latency | 10-line order response in $< 1000\text{ ms}$ | F-03, F-12 | AC-06 | Latency benchmark test measuring round-trip response time | Complete |
-| **NFR-06** | Responsive UI Layout | Adapt cleanly from 375px to 1920px | F-12 | — | Playwright responsive viewport assertions (Sprint 3) | Planned (S3) |
+| **NFR-01** | Auth & RBAC Enforcement | 100% routes protected; 401 unauth; 403 forbidden; 404 isolated | F-01, F-04, F-05..F-11 | AC-01..AC-04, AC-12, AC-13, AC-17 | `auth.api.test.ts`, `authorization.api.test.ts`, `orders-access.api.test.ts` + `D2-10` | Verified S1 |
+| **NFR-02** | Relational Data Persistence | Records persist across process restarts & deployments | F-02..F-09 | AC-10 | `persistence.api.test.ts`, `session-persistence.api.test.ts`, Lab 5 `TEST-L5-43..44` | Verified S1 |
+| **NFR-03** | Seed Reproducibility & Idempotence | Consecutive seed runs succeed with zero duplicates & safe prod secrets | F-01, F-02 | AC-18 | `persistence.api.test.ts`, `seed-config.test.ts` | Verified S1 |
+| **NFR-04** | Fresh Clone Reproducibility | Fresh clone builds, migrates, seeds, and passes tests cleanly | All | — | Docker multi-stage CI (`ci-docker.yml`, `TEST-L5-10..11`) | Verified S1 |
+| **NFR-05** | Order Placement Latency | 10-line order creation responds `< 1000ms` locally | F-03, F-12 | AC-06 | Planned Sprint 3 benchmark test (`D2-14` / Stretch) | Planned S3 |
+| **NFR-06** | Responsive UI Layout | Clean layout across `375px`–`1920px` viewports | F-12 | — | Planned Sprint 3 Vitest/RTL & viewport checks (`D2-14` / Stretch) | Planned S3 |
+| **NFR-07** | Uniform Safe Error Envelope & Strict ID Validation | Uniform `{ error }` JSON, zero stack/DB leaks; malformed IDs return `400` | F-01..F-11 | AC-02, AC-12 + `AC-19+` | `order-id-validation.api.test.ts` (`#84`), `authorization.api.test.ts`, Sprint 2 API tests | Verified S1 (`e4749bb`) / Active S2 |
+| **NFR-08** | Additive Migration & Backward-Compatible Schema Safety | Zero destructive `DROP TABLE`/`DROP COLUMN` in `prisma/migrations/` | F-06..F-09 | Reserved `AC-19+` | `prisma migrate deploy` + migration inspection (`D2-05`, `TEST-L5-45`) | Verified S1 / Active S2 |
 
 ---
 
 ## 3. Forward and Backward Traceability Analysis
 
 ### 3.1 Forward Traceability (Requirements $\rightarrow$ Design $\rightarrow$ Tests)
-- Every requirement in the SRS (`FR-01` through `FR-13`, `BR-01` through `BR-08`, and `NFR-01` through `NFR-06`) is mapped directly to at least one Feature (`F-01` to `F-12`).
-- Every Sprint 1 requirement is mapped to one or more rigorous Acceptance Criteria (`AC-01` to `AC-18`).
-- Every Acceptance Criterion is mapped to a concrete, executable integration or contract test suite.
+- Every requirement in the SRS (`FR-01` through `FR-13`, `BR-01` through `BR-14`, and `NFR-01` through `NFR-08`) maps directly to at least one Feature (`F-01` to `F-12`).
+- Every Sprint 1 requirement (`FR-01`–`FR-07`, `BR-01`–`BR-08`, `NFR-01`–`NFR-04`, `NFR-07`) is mapped to `AC-01`–`AC-18` and real Vitest test files (`e4749bb`). Sprint 2/3 ACs will be linked in `D2-04`, `D2-12`, and `D2-15`.
 - **Forward Orphan Check:** 0 orphaned requirements.
 
 ### 3.2 Backward Traceability (Code & Tests $\rightarrow$ Features $\rightarrow$ Requirements)
@@ -105,7 +113,7 @@
 
 | Requirement Category | Total Identified | Covered in Sprint 1 Baseline | Covered in Sprint 2 Expansion | Covered in Sprint 3 Hardening | Overall Coverage |
 |---|---|---|---|---|---|
-| **Functional Requirements (FR)** | 13 | 10 (77%) | 2 (15%) | 1 (8%) | **100%** |
-| **Business Rules (BR)** | 8 | 8 (100%) | — | — | **100%** |
-| **Non-Functional Requirements (NFR)** | 6 | 4 (67%) | — | 2 (33%) | **100%** |
-| **Acceptance Criteria (AC)** | 18 | 18 (100%) | — | — | **100%** |
+| **Functional Requirements (FR)** | 13 | 7 (`FR-01`–`FR-07`, 54%) | 4 (`FR-08`–`FR-11`, 31%) | 2 (`FR-12` P0, `FR-13` P1, 15%) | **100% Mapped** |
+| **Business Rules (BR)** | 14 | 8 (`BR-01`–`BR-08`, 57%) | 5 (`BR-09`–`BR-13`, 36%) | 1 (`BR-14`, 7%) | **100% Mapped** |
+| **Non-Functional Requirements (NFR)** | 8 | 4 (+`NFR-07` partial, 56%) | 2 (`NFR-07`, `NFR-08`, 25%) | 2 (`NFR-05`, `NFR-06` stretch) | **100% Mapped** |
+| **Acceptance Criteria (AC)** | 18 (+S2/S3 `AC-19+` in `D2-04`/`D2-12`) | 18 (100% Verified) | Pending `D2-04` | Pending `D2-12` | **S1 Complete / S2–S3 Scoped** |
