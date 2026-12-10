@@ -60,10 +60,20 @@ Revisions `CR-01`–`CR-06` (`docs/change-register.md` §2) resolve `D2-01` drif
 
 ---
 
-## Part B — Sprint 2 Contracts and Working Increment ⬜
-### B.1 Contracts (`F-06`–`F-09`) & Data/State Model ⬜ *(D2-03)*
+## Part B — Sprint 2 Contracts and Working Increment 🟡
+### B.1 Contracts (`F-06`–`F-09`) & Data/State Model ✅ *(D2-03)*
+All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive migration model are specified prior to implementation under `docs/sprints/sprint-2/`:
+- **`F-06` (`F-06-catalog-management.md`, `AC-19`–`AC-24`):** `GET/POST /api/operator/products`, `PATCH /api/operator/products/:id`, validation ranges, `409` duplicate `lower(name)`, deactivate-not-delete, historical price snapshot preservation (`BR-04`, `BR-09`).
+- **`F-07` (`F-07-reject-cancel.md`, `AC-25`–`AC-29`):** `POST /api/orders/:id/cancel` (owner, `PLACED` only) & `POST /api/operator/orders/:id/reject` (`PLACED`/`ACCEPTED`, required reason 1–200 chars), atomic `prisma.$transaction` stock restoration + `OrderStatusHistory` + concurrency guard (`BR-10`, `BR-11`).
+- **`F-08` (`F-08-fulfillment.md`, `AC-30`–`AC-33`):** `POST /api/operator/orders/:id/prepare|ready|complete` (`ACCEPTED -> PREPARING -> READY -> COMPLETED`, `COMPLETED` requires `paymentStatus === 'PAID'`), read-only `statusHistory` timeline (`BR-12`).
+- **`F-09` (`F-09-simulated-payment.md`, `AC-34`–`AC-38`):** `POST /api/orders/:id/pay` (`SUCCESS|FAIL`, `UNPAID/FAILED -> PAID/FAILED`), authoritative server total, synthetic `paymentReference`, digital counter pickup receipt (`BR-13`).
+- **`data-and-state-model.md`:** Full 7×7 `(from, to, actor)` transition matrix, Mermaid state diagram, additive Prisma schema + backfill specification (`NFR-08`), and conditional `WHERE status = ...` concurrency rule.
+
 ### B.2 STS & Definition of Done ⬜ *(D2-04)*
-### B.3 History Table (Contract / RED / GREEN / Merge) ⬜
+### B.3 History Table (Contract / RED / GREEN / Merge) 🟡
+| Feature / Scope | Contract Commit | RED Commit | GREEN Commit | Merge PR |
+|---|---|---|---|---|
+| `F-06`–`F-09` & Data/State Model (`D2-03`) | `issue/d2-03-sprint2-contracts` | `⬜` | `⬜` | `⬜` |
 ### B.4 Sprint 2 Feature Completion Table ⬜ *(D2-10 / D2-11)*
 | Feature | AC | Implementation | Executed Verification | Result | Accepted Release |
 |---|---|---|---|---|---|
@@ -103,9 +113,11 @@ Revisions `CR-01`–`CR-06` (`docs/change-register.md` §2) resolve `D2-01` drif
 |---|---|---|---|---|
 | D2-01 | Repo audit, baseline freeze & Deliverable 2 setup | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Audit on `main` (`e4749bb`), created `sprint2-staging`, ran baseline Vitest suites; reviewed & merged via PR `#118`. |
 | D2-02 | Change/defect register & requirements refresh | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Created `docs/change-register.md` (Lab 5/6/7 + `CR-01`–`CR-06`); synced `srs.md`, `features.md`, `traceability.md`, `plan.md` (`NFR-07`, `NFR-08`, `FR-11` `UNPAID/PAID/FAILED`, `BR-09`–`BR-14`); updated `PDF_DRAFT.md` Parts A.3–A.5 & D.1. |
+| D2-03 | Sprint 2 contracts & data/state model (`F-06`–`F-09`) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Authored `F-06`–`F-09` contracts (`AC-19`–`AC-38`) and 7×7 `data-and-state-model.md` under `docs/sprints/sprint-2/`; updated `PDF_DRAFT.md` Part B.1 & B.3. |
 
 ## AI-Use Declaration 🟡
 | Issue | Tool | Task | Human Verification |
 |---|---|---|---|
 | D2-01 | Antigravity | Audited repo docs vs code, created corrected 16-issue Deliverable 2 plan + `PDF_DRAFT.md`, ran baseline tests. | Cl & Ba verify test counts and drift table. |
 | D2-02 | Antigravity | Compiled `docs/change-register.md` from verified Lab 5/6 PRs & `audit.md`, synchronized `FR-01`–`FR-13`, `BR-01`–`BR-14`, `NFR-01`–`NFR-08` across SRS/features/traceability/plan, updated `PDF_DRAFT.md`, and verified ID consistency + regression suites (`issue-02_requirements-sync-check.txt`). | Ba & Cl verify every requirement ID, PR reference, and baseline revision against Sprint 1 & Lab 6 evidence. |
+| D2-03 | Antigravity | Drafted `F-06`–`F-09` contracts (`AC-19`–`AC-38`) and `data-and-state-model.md` aligned with `D2-02` SRS/BRs and updated `PDF_DRAFT.md` Part B.1. | Ba & Cl review every endpoint, error code, transition pair, and AC before implementation starts. |
