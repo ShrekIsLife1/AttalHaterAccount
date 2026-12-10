@@ -53,7 +53,8 @@ operatorOrdersRouter.get("/", async (req: Request, res: Response) => {
 
     return res.status(200).json(orders);
   } catch (err: any) {
-    return res.status(500).json({ error: "Failed to retrieve incoming orders: " + (err?.message || "Internal error") });
+    console.error("[GET /api/operator/orders] Database error:", err);
+    return res.status(500).json({ error: "Failed to retrieve incoming orders" });
   }
 });
 
@@ -136,7 +137,8 @@ operatorOrdersRouter.patch("/:id/accept", async (req: Request, res: Response) =>
 
     return res.status(200).json({ order: updated });
   } catch (err: any) {
-    return res.status(500).json({ error: "Failed to accept order: " + (err?.message || "Internal error") });
+    console.error("[PATCH /api/operator/orders/:id/accept] Database error:", err);
+    return res.status(500).json({ error: "Failed to accept order" });
   }
 });
 
@@ -220,7 +222,8 @@ operatorOrdersRouter.post("/:id/reject", async (req: Request, res: Response) => 
 
     return res.status(200).json({ order: updated });
   } catch (err: any) {
-    return res.status(500).json({ error: "Failed to reject order: " + (err?.message || "Internal error") });
+    console.error("[POST /api/operator/orders/:id/reject] Database error:", err);
+    return res.status(500).json({ error: "Failed to reject order" });
   }
 });
 
@@ -294,9 +297,8 @@ async function handleFulfillmentTransition(
 
     return res.status(200).json({ order: updated });
   } catch (err: any) {
-    return res.status(500).json({
-      error: `Failed to transition order to ${targetStatus}: ` + (err?.message || "Internal error"),
-    });
+    console.error(`[POST /api/operator/orders/:id -> ${targetStatus}] Database error:`, err);
+    return res.status(500).json({ error: `Failed to transition order to ${targetStatus}` });
   }
 }
 
