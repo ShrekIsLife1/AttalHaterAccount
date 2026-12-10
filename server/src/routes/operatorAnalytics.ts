@@ -77,6 +77,7 @@ operatorAnalyticsRouter.get("/", async (req: Request, res: Response) => {
 
     return res.status(200).json({ summary });
   } catch (err: any) {
-    return res.status(500).json({ error: "Failed to compute analytics: " + (err?.message || "Internal error") });
+    console.error("[GET /api/operator/analytics] Error:", err);
+    return res.status(500).json({ error: "Failed to compute analytics" });
   }
 });

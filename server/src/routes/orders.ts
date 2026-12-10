@@ -5,6 +5,7 @@ import { requireAuth, requireRole } from "../middleware/auth.js";
 import { calculateOrderPricing, OrderValidationError, OrderItemInput } from "../domain/pricing.js";
 import { parsePositiveIntId } from "../domain/parseId.js";
 import { canTransition, OrderStatus, PaymentStatus } from "../domain/orderStateMachine.js";
+import { parseOrderListFilters, FilterValidationError } from "../domain/orderFilters.js";
 
 export const ordersRouter = Router();
 const prisma = getPrisma();
@@ -134,8 +135,17 @@ ordersRouter.get(
   requireRole("CUSTOMER"),
   async (req: Request, res: Response) => {
     try {
+      const { status, fromDate, toDate } = parseOrderListFilters(req.query);
+      const where: any = { customerId: req.user!.id };
+      if (status) where.status = status;
+      if (fromDate || toDate) {
+        where.createdAt = {};
+        if (fromDate) where.createdAt.gte = fromDate;
+        if (toDate) where.createdAt.lte = toDate;
+      }
+
       const orders = await prisma.order.findMany({
-        where: { customerId: req.user!.id },
+        where,
         orderBy: { createdAt: "desc" },
         include: {
           items: {
@@ -148,6 +158,9 @@ ordersRouter.get(
 
       return res.status(200).json({ orders });
     } catch (err: any) {
+      if (err instanceof FilterValidationError) {
+        return res.status(400).json({ error: err.message });
+      }
       console.error("[GET /api/orders] Database error:", err);
       return res.status(500).json({ error: "Failed to retrieve orders" });
     }
