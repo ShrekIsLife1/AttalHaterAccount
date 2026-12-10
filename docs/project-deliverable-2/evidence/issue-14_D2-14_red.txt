@@ -1,0 +1,371 @@
+=== D2-14 RED Test Run (F-11 & F-12 / TEST-57..TEST-61) ===
+2026-12-10T08:43:15Z
+--- SERVER RED (search-filter & performance-sla) ---
+
+> unimerch-server@1.0.0 test
+> vitest run --run tests/sprint-3/search-filter.api.test.ts tests/sprint-3/performance-sla.api.test.ts
+
+
+ RUN  v2.1.9 /home/lapulga/Documents/cours/Thailande/SWE/lab duo/AttalHaterAccount/server
+
+stdout | tests/sprint-3/search-filter.api.test.ts > D2-14: F-11 Catalog Search & Order Filtering API (AC-44, AC-45 / TEST-57, TEST-58)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ❯ tests/sprint-3/search-filter.api.test.ts (2 tests | 2 failed) 637ms
+   × D2-14: F-11 Catalog Search & Order Filtering API (AC-44, AC-45 / TEST-57, TEST-58) > [TEST-57][AC-44] filters active products case-insensitively by ?q= and validates length 43ms
+     → expected 200 to be 400 // Object.is equality
+   × D2-14: F-11 Catalog Search & Order Filtering API (AC-44, AC-45 / TEST-57, TEST-58) > [TEST-58][AC-45] filters operator and customer orders safely and rejects invalid filters 54ms
+     → expected false to be true // Object.is equality
+stdout | tests/sprint-3/performance-sla.api.test.ts > D2-14: F-12 Latency SLA & Uniform Error Hardening (AC-47 / TEST-60 / NFR-05, NFR-07)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ❯ tests/sprint-3/performance-sla.api.test.ts (2 tests | 1 failed) 710ms
+   × D2-14: F-12 Latency SLA & Uniform Error Hardening (AC-47 / TEST-60 / NFR-05, NFR-07) > [TEST-60][NFR-07] returns uniform JSON { error } envelopes without stack or Prisma leaks 64ms
+     → expected 200 to be greater than or equal to 400
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 1 passed (4)
+   Start at  15:43:16
+   Duration  2.71s (transform 248ms, setup 0ms, collect 767ms, tests 1.35s, environment 0ms, prepare 113ms)
+
+--- CLIENT RED (SearchFilter & ResponsiveLayout) ---
+
+> toktickit-client@1.0.0 test
+> vitest run --run tests/sprint-3/SearchFilter.test.tsx tests/sprint-3/ResponsiveLayout.test.tsx
+
+
+ RUN  v2.1.9 /home/lapulga/Documents/cours/Thailande/SWE/lab duo/AttalHaterAccount/client
+
+ ❯ tests/sprint-3/SearchFilter.test.tsx (2 tests | 2 failed) 101ms
+   × D2-14: F-11 Search & Filter UI (AC-46 / TEST-59) > [TEST-59][AC-46] searches Catalog with ?q=, shows empty state on no matches, and clears back 81ms
+     → Unable to find an element by: [data-testid="catalog-search-input"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mdata-testid[39m=[32m"customer-catalog-view"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"d-flex justify-content-between align-items-center mb-4"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h2[39m
+            [33mclass[39m=[32m"h4 fw-bold mb-1"[39m
+          [36m>[39m
+            [0mCampus Merchandise Catalog[0m
+          [36m</h2>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-muted small mb-0"[39m
+          [36m>[39m
+            [0mBrowse and order official UniMerch items[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"row g-4"[39m
+        [33mdata-testid[39m=[32m"product-grid"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"col-12 col-md-6 col-lg-4"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"card h-100 shadow-sm border-0 d-flex flex-column"[39m
+            [33mdata-testid[39m=[32m"product-card-1"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"card-body d-flex flex-column"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"d-flex justify-content-between align-items-start mb-2"[39m
+              [36m>[39m
+                [36m<h3[39m
+                  [33mclass[39m=[32m"h6 fw-bold mb-0 text-dark"[39m
+                [36m>[39m
+                  [0mUniMerch Classic Hoodie[0m
+                [36m</h3>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"badge bg-success-subtle text-success border border-success-subtle"[39m
+                  [33mdata-testid[39m=[32m"badge-stock-1"[39m
+                [36m>[39m
+                  [0mIn Stock ([0m
+                  [0m10[0m
+                  [0m)[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"text-muted small flex-grow-1"[39m
+              [36m>[39m
+                [0mHeavyweight cotton[0m
+              [36m</p>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"d-flex justify-content-between align-items-center mt-3 pt-2 border-top"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"fs-5 fw-bold text-primary"[39m
+                  [33mdata-testid[39m=[32m"price-1"[39m
+                [36m>[39m
+                  [0m฿790.00[0m
+                [36m</span>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"d-flex align-items-center gap-2"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33maria-label[39m=[32m"Quantity for UniMerch Classic Hoodie"[39m
+                    [33mclass[39m=[32m"form-control form-control-sm"[39m
+                    [33mdata-testid[39m=[32m"qty-input-1"[39m
+                    [33mmax[39m=[32m"10"[39m
+                    [33mmin[39m=[32m"1"[39m
+                    [33mstyle[39m=[32m"width: 65px;"[39m
+                    [33mtype[39m=[32m"number"[39m
+                    [33mvalue[39m=[32m"1"[39m
+                  [36m/>[39m
+                  [36m<button[39m
+                    [33mclass[39m=[32m"btn btn-sm btn-outline-primary fw-semibold text-nowrap"[39m
+                    [33mdata-testid[39m=[32m"add-to-cart-1"[39m
+                  [36m>[39m
+                    [0mAdd to Cart[0m
+                  [36m</button>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"col-12 col-md-6 col-lg-4"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"card h-100 shadow-sm border-0 d-flex flex-column"[39m
+            [33mdata-testid[39m=[32m"product-card-2"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"card-body d-flex flex-column"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"d-flex justify-content-between align-items-start mb-2"[39m
+              [36m>[39m
+                [36m<h3[39m
+                  [33mclass[39m=[32m"h6 fw-bold mb-0 text-dark"[39m
+                [36m>[39m
+                  [0mUniMerch Tote Bag[0m
+                [36m</h3>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"badge bg-success-subtle text-success border border-success-subtle"[39m
+                  [33mdata-testid[39m=[32m"badge-stock-2"[39m
+                [36m>[39m
+                  [0mIn Stock ([0m
+                  [0m5[0m
+                  [0m)[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"text-muted small flex-grow-1"[39m
+              [36m>[39m
+                [0mCanvas bag[0m
+              [36m</p>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"d-flex justify-content-between align-items-center mt-3 pt-2 border-top"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"fs-5 fw-bold text-primary"[39m
+                  [33mdata-testid[39m=[32m"price-2"[39m
+                [36m>[39m
+                  [0m฿250.00[0m
+                [36m</span>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"d-flex align-items-center gap-2"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33maria-label[39m=[32m"Quantity for UniMerch Tote Bag"[39m
+                    [33mclass[39m=[32m"form-control form-control-sm"[39m
+                    [33mdata-testid[39m=[32m"qty-input-2"[39m
+                    [33mmax[39m=[32m"5"[39m
+                    [33mmin[39m=[32m"1"[39m
+                    [33mstyle[39m=[32m"width: 65px;"[39m
+                    [33mtype[39m=[32m"number"[39m
+                    [33mvalue[39m=[32m"1"[39m
+                  [36m/>[39m
+                  [36m<button[39m
+                    [33mclass[39m=[32m"btn btn-sm btn-outline-primary fw-semibold text-nowrap"[39m
+                    [33mdata-testid[39m=[32m"add-to-cart-2"[39m
+                  [36m>[39m
+                    [0mAdd to Cart[0m
+                  [36m</button>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   × D2-14: F-11 Search & Filter UI (AC-46 / TEST-59) > [TEST-59][AC-46] filters OperatorOrders by status and customer email 19ms
+     → Unable to find an element by: [data-testid="operator-status-filter"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"card shadow-sm p-4"[39m
+      [33mdata-testid[39m=[32m"operator-orders-view"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"d-flex justify-content-between align-items-center mb-3"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h2[39m
+            [33mclass[39m=[32m"h4 fw-bold mb-1"[39m
+          [36m>[39m
+            [0mIncoming Orders Queue[0m
+          [36m</h2>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-muted small mb-0"[39m
+          [36m>[39m
+            [0mReal-time queue of customer orders awaiting operator acceptance and fulfillment.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"btn btn-sm btn-outline-secondary"[39m
+        [36m>[39m
+          [0m↻ Refresh Queue[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"table-responsive"[39m
+      [36m>[39m
+        [36m<table[39m
+          [33mclass[39m=[32m"table table-hover align-middle mb-0"[39m
+        [36m>[39m
+          [36m<thead[39m
+            [33mclass[39m=[32m"table-light"[39m
+          [36m>[39m
+            [36m<tr>[39m
+              [36m<th[39m
+                [33mscope[39m=[32m"col"[39m
+                [33mstyle[39m=[32m"width: 90px;"[39m
+              [36m>[39m
+                [0mOrder[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mCustomer[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mItems[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mStatus[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mPayment[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mPlaced At[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"text-end"[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mTotal[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"text-center"[39m
+                [33mscope[39m=[32m"col"[39m
+                [33mstyle[39m=[32m"width: 210px;"[39m
+              [36m>[39m
+                [0mAction[0m
+              [36m</th>[39m
+            [36m</tr>[39m
+          [36m</thead>[39m
+          [36m<tbody>[39m
+            [36m<tr[39m
+              [33mdata-testid[39m=[32m"order-row-101"[39m
+            [36m>[39m
+              [36m<td[39m
+                [33mclass[39m=[32m"fw-bold text-primary"[39m
+              [36m>[39m
+                [0m#[0m
+                [0m101[0m
+              [36m</td>[39m
+              [36m<td>[39m
+                [36m<div>[39m
+                  [0mCustomer #1[0m
+                [36m</div>[39m
+              [36m</td>[39m
+              [36m<td>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"badge bg-secondary me-1"[39m
+                [36m>[39m
+                  [0m1[0m
+                  [0m items[0m
+                [36m</span>[39m
+                [36m<small[39m
+                  [33mclass[39m=[32m"text-muted"[39m
+                [36m>[39m
+                  [0mItem 1 (×1)[0m
+                [36m</small>[39m
+              [36m</td>[39m
+              [36m<td>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"badge bg-info text-dark"[39m
+                  [33mdata-testid[39m=[32m"operator-order-status-101"[39m
+                [36m>[39m
+                  [0mREADY[0m
+                [36m</span>[39m
+              [36m</td>[39m
+              [36m<td>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"badge bg-success-subtle text-success border border-success-subtle"[39m
+                  [33mdata-testid[39m=[32m"payment-status-badge-101"[39m
+                [36m>[39m
+                  [0mPAID[0m
+                [36m</span>[39m
+              [36m</td>[39m
+              [36m<td[39m
+                [33mclass[39m=[32m"text-muted small"[39m
+              [36m>[39m
+                [0m03:00:00 PM[0m
+              [36m</td>[39m
+              [36m<td[39m
+                [33mclass[39m=[32m"text-end fw-bold"[39m
+              [36m>[39m
+                [0m฿790.00[0m
+              [36m</td>[39m
+              [36m<td[39m
+                [33mclass[39m=[32m"text-center"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"d-flex justify-content-center align-items-center gap-1 flex-wrap"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33mclass[39m=[32m"btn btn-sm btn-success text-nowrap"[39m
+                    [33mdata-testid[39m=[32m"complete-order-btn-101"[39m
+                  [36m>[39m
+                    [0mComplete[0m
+                  [36m</button>[39m
+                [36m</div>[39m
+              [36m</td>[39m
+            [36m</tr>[39m
+          [36m</tbody>[39m
+        [36m</table>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ✓ tests/sprint-3/ResponsiveLayout.test.tsx (3 tests) 147ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 3 passed (5)
+   Start at  15:43:20
+   Duration  1.57s (transform 231ms, setup 131ms, collect 427ms, tests 248ms, environment 859ms, prepare 173ms)
+
