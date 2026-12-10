@@ -22,9 +22,12 @@ model User {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  sessions       Session[]
-  orders         Order[]   @relation("CustomerOrders")
-  acceptedOrders Order[]   @relation("OperatorAcceptedOrders")
+  sessions        Session[]
+  orders          Order[]              @relation("CustomerOrders")
+  acceptedOrders  Order[]              @relation("OperatorAcceptedOrders")
+  rejectedOrders  Order[]              @relation("OperatorRejectedOrders")
+  updatedProducts Product[]            @relation("OperatorUpdatedProducts")
+  statusChanges   OrderStatusHistory[] @relation("UserStatusChanges")
 
   @@map("users")
 }
@@ -43,34 +46,61 @@ model Session {
 }
 
 model Product {
-  id            Int         @id @default(autoincrement())
-  name          String
-  description   String?
-  priceMinor    Int
-  stockQuantity Int
-  isActive      Boolean     @default(true)
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  id                  Int         @id @default(autoincrement())
+  name                String
+  description         String?
+  priceMinor          Int
+  stockQuantity       Int
+  isActive            Boolean     @default(true)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  updatedByOperatorId Int?
 
-  orderItems    OrderItem[]
+  updatedByOperator   User?       @relation("OperatorUpdatedProducts", fields: [updatedByOperatorId], references: [id])
+  orderItems          OrderItem[]
 
   @@map("products")
 }
 
 model Order {
-  id                   Int         @id @default(autoincrement())
+  id                   Int                  @id @default(autoincrement())
   customerId           Int
-  status               String      @default("PLACED")
+  status               String               @default("PLACED")
+  paymentStatus        String               @default("UNPAID")
   totalMinor           Int
-  createdAt            DateTime    @default(now())
+  createdAt            DateTime             @default(now())
   acceptedAt           DateTime?
   acceptedByOperatorId Int?
+  paidAt               DateTime?
+  paymentReference     String?
+  rejectionReason      String?
+  rejectedAt           DateTime?
+  rejectedByOperatorId Int?
+  cancelledAt          DateTime?
 
-  customer             User        @relation("CustomerOrders", fields: [customerId], references: [id])
-  acceptedByOperator   User?       @relation("OperatorAcceptedOrders", fields: [acceptedByOperatorId], references: [id])
+  customer             User                 @relation("CustomerOrders", fields: [customerId], references: [id])
+  acceptedByOperator   User?                @relation("OperatorAcceptedOrders", fields: [acceptedByOperatorId], references: [id])
+  rejectedByOperator   User?                @relation("OperatorRejectedOrders", fields: [rejectedByOperatorId], references: [id])
   items                OrderItem[]
+  statusHistory        OrderStatusHistory[]
 
   @@map("orders")
+}
+
+model OrderStatusHistory {
+  id              Int      @id @default(autoincrement())
+  orderId         Int
+  fromStatus      String?
+  toStatus        String
+  changedByUserId Int
+  reason          String?
+  createdAt       DateTime @default(now())
+
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  changedByUser   User     @relation("UserStatusChanges", fields: [changedByUserId], references: [id])
+
+  @@index([orderId])
+  @@map("order_status_history")
 }
 
 model OrderItem {

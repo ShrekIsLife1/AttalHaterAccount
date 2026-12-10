@@ -78,7 +78,8 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 | Feature / Scope | Contract Commit | RED Commit | GREEN Commit | Merge PR |
 |---|---|---|---|---|
 | `F-06`–`F-09` & Data/State Model (`D2-03`) | `7c39344` (`issue/d2-03-sprint2-contracts`) | — (Spec) | — (Spec) | PR `#120` (`c6535b4`) |
-| Sprint 2 STS, DoD & SDS Permission Matrix (`D2-04`) | `issue/d2-04-sprint2-sts-dod` | — (Spec) | — (Spec) | `⬜` |
+| Sprint 2 STS, DoD & SDS Permission Matrix (`D2-04`) | `750e188` (`issue/d2-04-sprint2-sts-dod`) | — (Spec) | — (Spec) | PR `#121` (`44e72e0`) |
+| Migration & State Machine (`D2-05`) | `7c39344` | `bb8d6e7` | `issue/d2-05-migration-state-machine` | `⬜` |
 ### B.4 Sprint 2 Feature Completion Table ⬜ *(D2-10 / D2-11)*
 | Feature | AC | Implementation | Executed Verification | Result | Accepted Release |
 |---|---|---|---|---|---|
@@ -106,8 +107,11 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 | `AC-36` | `F-09` | `TEST-46`, `TEST-49` | `server/tests/sprint-2/orders-payment.api.test.ts`, `authorization-s2.api.test.ts` | `⬜ Pending D2-09` |
 | `AC-37` | `F-09` | `TEST-47`, `TEST-50` | `server/tests/sprint-2/orders-payment.api.test.ts` | `⬜ Pending D2-09` |
 | `AC-38` | `F-09` | `TEST-48`, `TEST-51` | `client/tests/sprint-2/OrderDetail.test.tsx`, `Sprint2WorkflowE2E.test.tsx` | `⬜ Pending D2-09` |
-*(Migration & Backfill `NFR-08` mapped to `TEST-27` in `server/tests/sprint-2/migration-backfill.api.test.ts` for `D2-05`.)*
-### B.6 TDD RED/GREEN Evidence ⬜
+*(Migration & Backfill `NFR-08` mapped to `TEST-27` in `server/tests/sprint-2/migration-backfill.api.test.ts` — **PASS** in `D2-05`; Pure state machine `TEST-28` in `server/tests/sprint-2/order-state-machine.unit.test.ts` — **PASS** in `D2-05`.)*
+### B.6 TDD RED/GREEN Evidence 🟡
+- **D2-05 (`#105` Migration & State Machine):**
+  - **RED (`bb8d6e7`):** `cd server && npm test -- --run tests/sprint-2/` → `2 failed | 2` (`order-state-machine.unit.test.ts` missing module, `migration-backfill.api.test.ts` missing `paymentStatus` column; saved in `issue-05_D2-05_red.txt`).
+  - **GREEN:** Applied additive migration `20261210000000_sprint2_lifecycle` (`OrderStatusHistory`, `paymentStatus`, `CHECK` constraints, `LOWER(name)` unique index, backfill) and `server/src/domain/orderStateMachine.ts`. Targeted `tests/sprint-2/`: `2 passed (2)`, `4 passed (4)`. Full server: `19 passed | 1 skipped (20)`, `93 passed | 1 todo (94)`; client: `7 passed (7)`, `30 passed | 2 todo (32)`; both `tsc`/`vite` builds exited `0` (`issue-05_D2-05_green.txt`).
 ### B.7 Program Demonstrations & Test Excerpts ⬜ *(D2-16)*
 ### B.8 Issue/PR Chains & Staging Integration ⬜
 
@@ -143,6 +147,7 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 | D2-02 | Change/defect register & requirements refresh | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Created `docs/change-register.md` (Lab 5/6/7 + `CR-01`–`CR-06`); synced `srs.md`, `features.md`, `traceability.md`, `plan.md` (`NFR-07`, `NFR-08`, `FR-11` `UNPAID/PAID/FAILED`, `BR-09`–`BR-14`); updated `PDF_DRAFT.md` Parts A.3–A.5 & D.1. |
 | D2-03 | Sprint 2 contracts & data/state model (`F-06`–`F-09`) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Authored `F-06`–`F-09` contracts (`AC-19`–`AC-38`) and 7×7 `data-and-state-model.md` under `docs/sprints/sprint-2/`; updated `PDF_DRAFT.md` Part B.1 & B.3; reviewed & merged via PR `#120`. |
 | D2-04 | Sprint 2 STS, Definition of Done & SDS permission matrix | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Authored `docs/sprints/sprint-2/sts.md` (`TEST-27`–`TEST-51`), `definition-of-done.md`, updated `docs/system-sds.md` ER/routes/permission matrix, mapped `AC-19`–`AC-38` in `docs/traceability.md`, and updated `PDF_DRAFT.md` Part B.2, B.3, B.5, D.1. |
+| D2-05 | Migration & order state machine (TDD) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Additive migration `20261210000000_sprint2_lifecycle` + backfill + `orderStateMachine.ts` (`TEST-27`, `TEST-28`); RED `bb8d6e7` → GREEN + full regression (`issue-05_D2-05_green.txt`). |
 
 ## AI-Use Declaration 🟡
 | Issue | Tool | Task | Human Verification |
@@ -151,3 +156,4 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 | D2-02 | Antigravity | Compiled `docs/change-register.md` from verified Lab 5/6 PRs & `audit.md`, synchronized `FR-01`–`FR-13`, `BR-01`–`BR-14`, `NFR-01`–`NFR-08` across SRS/features/traceability/plan, updated `PDF_DRAFT.md`, and verified ID consistency + regression suites (`issue-02_requirements-sync-check.txt`). | Ba & Cl verify every requirement ID, PR reference, and baseline revision against Sprint 1 & Lab 6 evidence. |
 | D2-03 | Antigravity | Drafted `F-06`–`F-09` contracts (`AC-19`–`AC-38`) and `data-and-state-model.md` aligned with `D2-02` SRS/BRs and updated `PDF_DRAFT.md` Part B.1. | Ba & Cl review every endpoint, error code, transition pair, and AC before implementation starts. |
 | D2-04 | Antigravity | Authored Sprint 2 `sts.md` (`TEST-27`–`TEST-51`) & `definition-of-done.md`, updated `docs/system-sds.md` permission matrix/ER/endpoints and `docs/traceability.md` `AC-19`–`AC-38` mappings, updated `PDF_DRAFT.md`, and ran automated consistency checks (`issue-04_sts-dod-sds-check.txt`). | Ba & Cl verify 100% `AC-19`–`AC-38` coverage, permission matrix parity with `F-06`–`F-09` contracts, and readiness for `D2-05` TDD. |
+| D2-05 | Antigravity | Wrote RED `TEST-27`/`TEST-28` tests (`bb8d6e7`), additive Prisma migration + backfill (`NFR-08`), and pure `orderStateMachine.ts`, ran full regression & builds (`issue-05_D2-05_green.txt`). | Ba reviews additive SQL, 7×7 transition rules (`BR-12`, `BR-13`), and RED→GREEN commit order. |
