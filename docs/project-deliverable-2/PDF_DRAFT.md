@@ -144,9 +144,21 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 
 ---
 
-## Part C — Sprint 3 Contracts and Progress ⬜
-### C.1 Contracts (`F-10`–`F-12`), STS & DoD ⬜ *(D2-12)*
-### C.2 Sprint 3 Feature Status Table ⬜ *(D2-13 / D2-14)*
+## Part C — Sprint 3 Contracts and Progress 🟡
+### C.1 Contracts (`F-10`–`F-12`), STS & DoD ✅ *(D2-12)*
+- **Feature Contracts (`docs/sprints/sprint-3/`):**
+  - [`F-10-order-sales-summaries.md`](../sprints/sprint-3/F-10-order-sales-summaries.md) (**`P0` Required**, `AC-39`–`AC-43`): Defines `GET /api/operator/analytics` (`?from=&to=` YYYY-MM-DD bounds, `400` on invalid/inverted dates, `401`/`403` RBAC, `netRevenueMinor` in THB satang excluding `CANCELLED`/`REJECTED`, `statusBreakdown`, `paymentBreakdown`, `topProducts`, `dailySummary`) and the `OperatorAnalytics.tsx` dashboard view (`Sales Analytics` nav link for `OPERATOR` only).
+  - [`F-11-order-search-filter.md`](../sprints/sprint-3/F-11-order-search-filter.md) (**`P1` Stretch**, `AC-44`–`AC-46`): Defines optional `?q=` catalog search (max 100 chars, case-insensitive, active products only), customer/operator order status & email filters (`?status=`, `?email=`), and dynamic client filtering preserving bare Sprint 1/2 routes.
+  - [`F-12-hardening.md`](../sprints/sprint-3/F-12-hardening.md) (**`P1` Stretch**, `AC-47`–`AC-48`): Defines `< 1000ms` server response SLA verification (`NFR-05`) and `375px` / `768px` / `1920px` responsive Bootstrap layout checks (`NFR-06`).
+- **Verification Plan & Quality Gate:** Authored [`sts.md`](../sprints/sprint-3/sts.md) mapping **`TEST-52`–`TEST-62`** (`server/tests/sprint-3/` & `client/tests/sprint-3/`) to `AC-39`–`AC-48`, [`definition-of-done.md`](../sprints/sprint-3/definition-of-done.md) enforcing `P0` (`F-10`) before `P1` stretch work and TDD RED→GREEN rules, and [`status.md`](../sprints/sprint-3/status.md) tracking the `D2-12` baseline (`issue-12_sprint3-contracts-check.txt`).
+### C.2 Sprint 3 Feature Status Table 🟡 *(D2-12 baseline; updated in D2-13 / D2-14)*
+| Feature | Priority | Issue | Status | Notes |
+|---|---|---|---|---|
+| **Contracts, STS & DoD (`F-10`–`F-12`)** | `P0` | `D2-12` (`#112`) | **In Review (PR)** | Contracts (`AC-39`–`AC-48`), STS (`TEST-52`–`TEST-62`), DoD & tracker authored. |
+| **`F-10` Operator Order & Sales Metrics Dashboard** | `P0` Required | `D2-13` (`#113`) | **Planned Next** | Assigned to Cl (`@ClemDelGh`); `GET /api/operator/analytics`, `OperatorAnalytics.tsx`, E2E (`TEST-52`–`TEST-56`, `TEST-62`). |
+| **`F-11` Catalog Search & Order Filtering** | `P1` Stretch | `D2-14` (`#114`) | **Planned (Stretch)** | Assigned to Ba (`@ShrekIsLife1`); `?q=` & queue filters (`TEST-57`–`TEST-59`). |
+| **`F-12` Hardening, Responsive & Latency SLA** | `P1` Stretch | `D2-14` (`#114`) | **Planned (Stretch)** | Assigned to Ba (`@ShrekIsLife1`); `<1000ms` & `375/768/1920px` checks (`TEST-60`–`TEST-61`). |
+| **Traceability, RC `v0.3.0-rc1` & Final PDF** | `P0` | `D2-15`, `D2-16` | **Planned** | Sync SRS/features/traceability/SDS, GCP RC deploy & continuity demo. |
 ### C.3 Implemented Workflow Evidence (`F-10`) ⬜ *(D2-13)*
 ### C.4 Remaining-Work Plan (by 13 December) ⬜ *(D2-16)*
 
@@ -180,6 +192,7 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 | D2-08 | `F-08` Fulfillment lifecycle (API + UI, TDD) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Implemented `/prepare`, `/ready`, `/complete` (`PAID` check), active queue `?scope=active`, chronological `statusHistory` timeline, and operator next-action UI; RED `50e8580` → GREEN `f58a82f` (`PR #125`, `560aea1`). |
 | D2-09 | `F-09` Simulated payment status (API + UI, TDD) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Implemented `POST /api/orders/:id/pay` (`SUCCESS|FAIL`), retry flow, Digital Counter Receipt in `OrderDetail.tsx`, and payment badge in `OperatorOrders.tsx`; RED `418b857` → GREEN `13c2111` (`PR #126`, `1a4beaf`). |
 | D2-10 | Security matrix, E2E suites & Sprint 2 completion | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Authored `TEST-49` (`authorization-s2.api.test.ts`), `TEST-50` (`e2e-sprint2.api.test.ts`), `TEST-51` (`Sprint2WorkflowE2E.test.tsx`), hardened `orders.ts` & `operatorOrders.ts` error/ID handling, populated `PDF_DRAFT.md` `B.4`/`B.5`/`B.8`, and captured full regression (`issue-10_D2-10_regression.txt`). |
+| D2-12 | Sprint 3 contracts, STS & DoD (`F-10`–`F-12`) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Authored `F-10`–`F-12` contracts (`AC-39`–`AC-48`), `sts.md` (`TEST-52`–`TEST-62`), `definition-of-done.md`, `status.md` under `docs/sprints/sprint-3/`, and populated `PDF_DRAFT.md` Part C.1–C.2 (`issue-12_sprint3-contracts-check.txt`). |
 
 ## AI-Use Declaration 🟡
 | Issue | Tool | Task | Human Verification |
@@ -194,3 +207,4 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 | D2-08 | Antigravity | Authored RED `TEST-40`–`TEST-43` API/UI tests (`50e8580`), transactional `/prepare`, `/ready`, `/complete` handlers, `OrderStatusHistory` API & read-only timeline UI, single-action operator queue UI, updated `PDF_DRAFT.md`, and ran full regression & builds (`issue-08_D2-08_green.txt`). | Ba verifies conditional `WHERE status` + `paymentStatus = 'PAID'` guards, Sprint 1 queue compatibility, and RED→GREEN commit order. |
 | D2-09 | Antigravity | Wrote RED `TEST-44`–`TEST-48` tests (`418b857`), transactional `POST /api/orders/:id/pay` (`SIM-...`), and Pay simulator + Counter Receipt UI, ran full server suite & builds (`issue-09_D2-09_green.txt`). | Ba reviews double-pay `409` guard, server-total enforcement, and RED→GREEN commit order. |
 | D2-10 | Antigravity | Audited Sprint 2 endpoints for `NFR-01`/`NFR-07` leaks, hardened integer `productId` pre-checks & generic `500` envelopes, authored `TEST-49`–`TEST-51` permission matrix + API/UI E2E tests, ran full suites & builds, and populated `PDF_DRAFT.md` `B.4`–`B.8`. | Ba & Cl verify 100% `AC-19`–`AC-38` (`TEST-27`–`TEST-51`) coverage and release readiness for `D2-11`. |
+| D2-12 | Antigravity | Authored Sprint 3 `F-10`–`F-12` contracts (`AC-39`–`AC-48`), `sts.md` (`TEST-52`–`TEST-62`), `definition-of-done.md`, `status.md`, updated `PDF_DRAFT.md` Part C.1–C.2, and verified ID/link consistency (`issue-12_sprint3-contracts-check.txt`). | Ba & Cl verify `AC-39`–`AC-48` contracts, integer satang analytics rules (`BR-14`), `P0` vs `P1` scope, and readiness for `D2-13` TDD. |
