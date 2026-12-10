@@ -40,15 +40,17 @@ Generated from Vitest JSON results at commit `f972ec8`. Target release tag: `v1.
 # Part B — Process, History & Contributions
 ## Git Contributions (`git shortlog -sn`)
 ```text
-   112	ClemDelGh
+   114	ClemDelGh
     79	ShrekIsLife1
      1	dependabot[bot]
 ```
 
-## AI-Use Declaration Template
+## AI-Use Declaration
 | Issue / Task | AI Tool Used | Scope & Human Verification |
 |---|---|---|
-| ⬜ TODO(human) | Antigravity / Claude | Verified by team review & Vitest suite |
+| Lab 5–6 (`#17`–`#24`, `#83`–`#95`) | Antigravity | Cloud Run CI/CD, Lab 6 UAT & bugfixes; verified by Vitest & partner re-test |
+| Sprint 2 (`D2-01`–`D2-11`) | Antigravity | Contracts, schema migration, F-06..F-09 TDD; verified by team PR reviews & Vitest |
+| Sprint 3 (`D2-12`–`D2-16`, `FD-01`–`FD-10`) | Antigravity | F-10..F-12, AuthZ matrix, verification scripts, QA/evidence packs; verified by `final-verify.sh` (`35/35` server, `16/16` client) |
 
 ---
 # Part C — Engineering Appendix

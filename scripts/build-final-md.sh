@@ -37,10 +37,12 @@ TAG_SHA="$(git -C "$ROOT_DIR" rev-parse --short v1.0.0 2>/dev/null || git -C "$R
   git -C "$ROOT_DIR" shortlog -sn --all
   echo '```'
   echo ""
-  echo "## AI-Use Declaration Template"
+  echo "## AI-Use Declaration"
   echo "| Issue / Task | AI Tool Used | Scope & Human Verification |"
   echo "|---|---|---|"
-  echo "| ⬜ TODO(human) | Antigravity / Claude | Verified by team review & Vitest suite |"
+  echo '| Lab 5–6 (`#17`–`#24`, `#83`–`#95`) | Antigravity | Cloud Run CI/CD, Lab 6 UAT & bugfixes; verified by Vitest & partner re-test |'
+  echo '| Sprint 2 (`D2-01`–`D2-11`) | Antigravity | Contracts, schema migration, F-06..F-09 TDD; verified by team PR reviews & Vitest |'
+  echo '| Sprint 3 (`D2-12`–`D2-16`, `FD-01`–`FD-10`) | Antigravity | F-10..F-12, AuthZ matrix, verification scripts, QA/evidence packs; verified by `final-verify.sh` (`35/35` server, `16/16` client) |'
   echo ""
 
   echo "---"
