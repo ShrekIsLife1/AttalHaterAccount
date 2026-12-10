@@ -96,9 +96,18 @@ export const Catalog: React.FC<CatalogProps> = ({
 
   if (error) {
     return (
-      <div className="alert alert-danger shadow-sm" role="alert" data-testid="catalog-error">
-        <h5>Failed to load catalog</h5>
-        <p className="mb-0">{error}</p>
+      <div className="alert alert-danger shadow-sm d-flex justify-content-between align-items-center" role="alert" data-testid="catalog-error">
+        <div>
+          <h5>Failed to load catalog</h5>
+          <p className="mb-0">{error}</p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-outline-danger btn-sm"
+          onClick={() => loadProducts(activeSearch || undefined)}
+        >
+          Retry
+        </button>
       </div>
     );
   }
