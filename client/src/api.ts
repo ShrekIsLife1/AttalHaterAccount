@@ -430,3 +430,34 @@ export async function updateOperatorProduct(
 
   return parseOperatorProductResponse(response, "Failed to update product");
 }
+
+export interface AnalyticsSummary {
+  totalOrders: number;
+  completedOrders: number;
+  cancelledOrRejectedOrders: number;
+  netRevenueMinor: number;
+  grossActiveRevenueMinor: number;
+  statusBreakdown: Record<string, number>;
+  paymentBreakdown: Record<string, number>;
+  topProducts: { productId: number; name: string; unitsSold: number; revenueMinor: number }[];
+  dailySummary: { date: string; orderCount: number; netRevenueMinor: number }[];
+}
+
+/**
+ * Fetch operator sales & order analytics (Operator, F-10)
+ */
+export async function getOperatorAnalytics(from?: string, to?: string): Promise<AnalyticsSummary> {
+  const params = new URLSearchParams();
+  if (from) params.set("from", from);
+  if (to) params.set("to", to);
+  const qs = params.toString();
+  const response = await fetch(`${API_BASE_URL}/api/operator/analytics${qs ? `?${qs}` : ""}`, {
+    method: "GET",
+    credentials: "include",
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to load analytics");
+  }
+  return data.summary;
+}

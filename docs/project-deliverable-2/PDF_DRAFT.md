@@ -154,12 +154,15 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 ### C.2 Sprint 3 Feature Status Table 🟡 *(D2-12 baseline; updated in D2-13 / D2-14)*
 | Feature | Priority | Issue | Status | Notes |
 |---|---|---|---|---|
-| **Contracts, STS & DoD (`F-10`–`F-12`)** | `P0` | `D2-12` (`#112`) | **In Review (PR)** | Contracts (`AC-39`–`AC-48`), STS (`TEST-52`–`TEST-62`), DoD & tracker authored. |
-| **`F-10` Operator Order & Sales Metrics Dashboard** | `P0` Required | `D2-13` (`#113`) | **Planned Next** | Assigned to Cl (`@ClemDelGh`); `GET /api/operator/analytics`, `OperatorAnalytics.tsx`, E2E (`TEST-52`–`TEST-56`, `TEST-62`). |
+| **Contracts, STS & DoD (`F-10`–`F-12`)** | `P0` | `D2-12` (`#112`) | **Accepted** | Contracts (`AC-39`–`AC-48`), STS (`TEST-52`–`TEST-62`), DoD & tracker merged (`PR #129`). |
+| **`F-10` Operator Order & Sales Metrics Dashboard** | `P0` Required | `D2-13` (`#113`) | **Tested** | Implemented `analytics.ts`, `GET /api/operator/analytics`, `OperatorAnalytics.tsx`; `TEST-52`–`TEST-56` & `TEST-62` pass (`issue-13_D2-13_green.txt`). |
 | **`F-11` Catalog Search & Order Filtering** | `P1` Stretch | `D2-14` (`#114`) | **Planned (Stretch)** | Assigned to Ba (`@ShrekIsLife1`); `?q=` & queue filters (`TEST-57`–`TEST-59`). |
 | **`F-12` Hardening, Responsive & Latency SLA** | `P1` Stretch | `D2-14` (`#114`) | **Planned (Stretch)** | Assigned to Ba (`@ShrekIsLife1`); `<1000ms` & `375/768/1920px` checks (`TEST-60`–`TEST-61`). |
 | **Traceability, RC `v0.3.0-rc1` & Final PDF** | `P0` | `D2-15`, `D2-16` | **Planned** | Sync SRS/features/traceability/SDS, GCP RC deploy & continuity demo. |
-### C.3 Implemented Workflow Evidence (`F-10`) ⬜ *(D2-13)*
+### C.3 Implemented Workflow Evidence (`F-10`) ✅ *(D2-13)*
+- **RED (`13bee4a`):** `server/tests/sprint-3/analytics.unit.test.ts`, `operator-analytics.api.test.ts`, `e2e-sprint3.api.test.ts`, `client/tests/sprint-3/OperatorAnalytics.test.tsx`, `Sprint3AnalyticsE2E.test.tsx` (`issue-13_D2-13_red.txt`).
+- **GREEN:** Implemented pure `computeAnalyticsSummary` + `parseIsoDateBoundary` (`server/src/domain/analytics.ts`), `GET /api/operator/analytics` (`server/src/routes/operatorAnalytics.ts`), `OperatorAnalytics.tsx`, and `Sales Analytics` operator nav (`Navbar.tsx` + `App.tsx`).
+- **Results (`issue-13_D2-13_green.txt`):** Sprint 3 server (`3 passed`, `5 tests`), Sprint 3 client (`2 passed`, `3 tests`), full `server` (`28 passed | 1 skipped (29)`, `124 passed | 1 todo`), full `client` (`13 passed (13)`, `44 passed | 2 todo`), both builds `exit 0`.
 ### C.4 Remaining-Work Plan (by 13 December) ⬜ *(D2-16)*
 
 ---
@@ -192,7 +195,8 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 | D2-08 | `F-08` Fulfillment lifecycle (API + UI, TDD) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Implemented `/prepare`, `/ready`, `/complete` (`PAID` check), active queue `?scope=active`, chronological `statusHistory` timeline, and operator next-action UI; RED `50e8580` → GREEN `f58a82f` (`PR #125`, `560aea1`). |
 | D2-09 | `F-09` Simulated payment status (API + UI, TDD) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Implemented `POST /api/orders/:id/pay` (`SUCCESS|FAIL`), retry flow, Digital Counter Receipt in `OrderDetail.tsx`, and payment badge in `OperatorOrders.tsx`; RED `418b857` → GREEN `13c2111` (`PR #126`, `1a4beaf`). |
 | D2-10 | Security matrix, E2E suites & Sprint 2 completion | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Authored `TEST-49` (`authorization-s2.api.test.ts`), `TEST-50` (`e2e-sprint2.api.test.ts`), `TEST-51` (`Sprint2WorkflowE2E.test.tsx`), hardened `orders.ts` & `operatorOrders.ts` error/ID handling, populated `PDF_DRAFT.md` `B.4`/`B.5`/`B.8`, and captured full regression (`issue-10_D2-10_regression.txt`). |
-| D2-12 | Sprint 3 contracts, STS & DoD (`F-10`–`F-12`) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Authored `F-10`–`F-12` contracts (`AC-39`–`AC-48`), `sts.md` (`TEST-52`–`TEST-62`), `definition-of-done.md`, `status.md` under `docs/sprints/sprint-3/`, and populated `PDF_DRAFT.md` Part C.1–C.2 (`issue-12_sprint3-contracts-check.txt`). |
+| D2-12 | Sprint 3 contracts, STS & DoD (`F-10`–`F-12`) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Authored `F-10`–`F-12` contracts (`AC-39`–`AC-48`), `sts.md` (`TEST-52`–`TEST-62`), `definition-of-done.md`, `status.md` under `docs/sprints/sprint-3/`, and populated `PDF_DRAFT.md` Part C.1–C.2 (`PR #129`). |
+| D2-13 | `F-10` Operator order & sales summaries (TDD) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Implemented `analytics.ts`, `GET /api/operator/analytics`, `OperatorAnalytics.tsx`, `Sales Analytics` nav (`TEST-52`–`TEST-56`, `TEST-62`); RED `13bee4a` → GREEN + full regression (`issue-13_D2-13_green.txt`). |
 
 ## AI-Use Declaration 🟡
 | Issue | Tool | Task | Human Verification |

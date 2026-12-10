@@ -68,6 +68,15 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange }) => {
                     Manage Products
                   </button>
                 </li>
+                <li className="nav-item">
+                  <button
+                    className={`btn nav-link px-3 ${activeTab === "operator-analytics" ? "active fw-bold text-white" : ""}`}
+                    onClick={() => onTabChange("operator-analytics")}
+                    data-testid="nav-operator-analytics"
+                  >
+                    Sales Analytics
+                  </button>
+                </li>
               </>
             )}
           </ul>

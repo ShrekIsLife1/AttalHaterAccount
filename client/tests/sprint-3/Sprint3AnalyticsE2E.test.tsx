@@ -30,6 +30,7 @@ describe("D2-13: Sprint 3 Analytics Navigation & RBAC E2E (AC-42, AC-43 / TEST-5
     });
 
     const { unmount } = render(<App />);
+    await screen.findByTestId("operator-orders-view");
     const navBtn = await screen.findByTestId("nav-operator-analytics");
     fireEvent.click(navBtn);
     expect(await screen.findByTestId("kpi-net-revenue")).toHaveTextContent("฿1,500.00");
