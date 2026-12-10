@@ -56,6 +56,8 @@ export interface Order {
   createdAt: string;
   acceptedAt?: string | null;
   acceptedByOperatorId?: number | null;
+  paidAt?: string | null;
+  paymentReference?: string | null;
   rejectionReason?: string | null;
   rejectedAt?: string | null;
   cancelledAt?: string | null;
@@ -230,6 +232,24 @@ export async function rejectOrder(id: number, reason: string): Promise<Order> {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new Error(data.error || "Failed to reject order");
+  }
+  return data.order;
+}
+
+/**
+ * Trigger simulated payment on an eligible order (Customer owner, F-09)
+ */
+export async function payOrder(id: number, outcome: "SUCCESS" | "FAIL"): Promise<Order> {
+  const response = await fetch(`${API_BASE_URL}/api/orders/${id}/pay`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ outcome })
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to process simulated payment");
   }
   return data.order;
 }

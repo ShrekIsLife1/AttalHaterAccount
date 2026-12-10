@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Order, getOrderById, cancelOrder, formatTHB } from "../api.js";
+import { Order, getOrderById, cancelOrder, payOrder, formatTHB } from "../api.js";
 
 interface OrderDetailProps {
   orderId?: number;
@@ -19,6 +19,7 @@ export const OrderDetail: React.FC<OrderDetailProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [showCancelConfirm, setShowCancelConfirm] = useState<boolean>(false);
   const [cancelling, setCancelling] = useState<boolean>(false);
+  const [paying, setPaying] = useState<boolean>(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -94,6 +95,25 @@ export const OrderDetail: React.FC<OrderDetailProps> = ({
     }
   };
 
+  const handlePayOrder = async (outcome: "SUCCESS" | "FAIL") => {
+    if (!order || paying) return;
+    try {
+      setPaying(true);
+      setActionError(null);
+      const updated = await payOrder(order.id, outcome);
+      setOrder(updated);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to process simulated payment");
+    } finally {
+      setPaying(false);
+    }
+  };
+
+  const paymentStatus = order.paymentStatus || "UNPAID";
+  const isPayEligible =
+    ["ACCEPTED", "PREPARING", "READY"].includes(order.status) &&
+    ["UNPAID", "FAILED"].includes(paymentStatus);
+
   return (
     <div className="card shadow-sm border-0 p-4" data-testid="order-detail-view">
       <div className="d-flex justify-content-between align-items-start mb-4">
@@ -111,6 +131,18 @@ export const OrderDetail: React.FC<OrderDetailProps> = ({
               data-testid="order-status-badge"
             >
               {order.status}
+            </span>
+            <span
+              className={`badge ${
+                paymentStatus === "PAID"
+                  ? "bg-success-subtle text-success border border-success-subtle"
+                  : paymentStatus === "FAILED"
+                  ? "bg-danger-subtle text-danger border border-danger-subtle"
+                  : "bg-warning-subtle text-warning-emphasis border border-warning-subtle"
+              } px-2 py-1`}
+              data-testid="payment-status-badge"
+            >
+              {paymentStatus}
             </span>
           </div>
           <div className="text-muted small">
@@ -219,6 +251,48 @@ export const OrderDetail: React.FC<OrderDetailProps> = ({
           {formatTHB(order.totalMinor)}
         </div>
       </div>
+
+      {isPayEligible && (
+        <div className="mt-4 p-3 border rounded bg-white shadow-sm">
+          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <div className="fw-semibold">Pay (Simulated Counter Payment)</div>
+              <div className="text-muted small">
+                Synthetic payment simulator — amount is authoritative ({formatTHB(order.totalMinor)}). No card details stored.
+              </div>
+            </div>
+            <div className="d-flex gap-2">
+              <button
+                className="btn btn-success btn-sm"
+                onClick={() => handlePayOrder("SUCCESS")}
+                disabled={paying}
+                data-testid="pay-order-success-btn"
+              >
+                {paying ? "Processing..." : "Simulate Pay Success"}
+              </button>
+              <button
+                className="btn btn-outline-danger btn-sm"
+                onClick={() => handlePayOrder("FAIL")}
+                disabled={paying}
+                data-testid="pay-order-fail-btn"
+              >
+                Simulate Failure
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {paymentStatus === "PAID" && (
+        <div className="mt-4 p-3 border border-success rounded bg-success-subtle" data-testid="digital-counter-receipt">
+          <div className="fw-bold text-success mb-1">Digital Counter Pickup Receipt</div>
+          <div className="small">
+            Order <strong>#{order.id}</strong> · Reference: <code>{order.paymentReference || "SIM-PAID"}</code> · Amount:{" "}
+            <strong>{formatTHB(order.totalMinor)}</strong>
+            {order.paidAt ? ` · Paid at: ${new Date(order.paidAt).toLocaleString()}` : ""}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

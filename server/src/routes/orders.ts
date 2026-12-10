@@ -1,4 +1,5 @@
 import { Router, Request, Response } from "express";
+import crypto from "node:crypto";
 import { getPrisma } from "../prisma.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { calculateOrderPricing, OrderValidationError, OrderItemInput } from "../domain/pricing.js";
@@ -244,5 +245,76 @@ ordersRouter.post("/:id/cancel", requireAuth, requireRole("CUSTOMER"), async (re
     return res.status(200).json({ order: updated });
   } catch (err: any) {
     return res.status(500).json({ error: "Failed to cancel order: " + (err?.message || "Internal error") });
+  }
+});
+
+/**
+ * POST /api/orders/:id/pay
+ * Customer triggers simulated counter payment (SUCCESS | FAIL) on an eligible order.
+ * F-09 / AC-34..AC-37
+ */
+ordersRouter.post("/:id/pay", requireAuth, requireRole("CUSTOMER"), async (req: Request, res: Response) => {
+  try {
+    const id = parsePositiveIntId(req.params.id);
+    if (id === null) {
+      return res.status(400).json({ error: "Invalid order ID" });
+    }
+
+    const outcome = req.body?.outcome;
+    if (outcome !== "SUCCESS" && outcome !== "FAIL") {
+      return res.status(400).json({ error: "Invalid payment outcome; expected SUCCESS or FAIL" });
+    }
+
+    const order = await prisma.order.findUnique({ where: { id } });
+    if (!order || order.customerId !== req.user!.id) {
+      return res.status(404).json({ error: "Order not found" });
+    }
+
+    const eligibleStatuses = ["ACCEPTED", "PREPARING", "READY"];
+    const eligiblePayments = ["UNPAID", "FAILED"];
+    if (!eligibleStatuses.includes(order.status) || !eligiblePayments.includes(order.paymentStatus)) {
+      return res.status(409).json({
+        error: `Order is not eligible for payment (status=${order.status}, paymentStatus=${order.paymentStatus})`,
+      });
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const data =
+        outcome === "SUCCESS"
+          ? {
+              paymentStatus: "PAID",
+              paidAt: new Date(),
+              paymentReference: `SIM-${id}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
+            }
+          : {
+              paymentStatus: "FAILED",
+            };
+
+      const result = await tx.order.updateMany({
+        where: {
+          id,
+          status: { in: eligibleStatuses },
+          paymentStatus: { in: eligiblePayments },
+        },
+        data,
+      });
+
+      if (result.count === 0) {
+        return null;
+      }
+
+      return tx.order.findUnique({
+        where: { id },
+        include: { items: { include: { product: true } } },
+      });
+    });
+
+    if (!updated) {
+      return res.status(409).json({ error: "Order payment state changed concurrently" });
+    }
+
+    return res.status(200).json({ order: updated });
+  } catch (err: any) {
+    return res.status(500).json({ error: "Failed to process simulated payment: " + (err?.message || "Internal error") });
   }
 });

@@ -202,7 +202,10 @@ export const OperatorOrders: React.FC = () => {
                       </small>
                     </td>
                     <td className="text-muted small">{formatDate(order.createdAt)}</td>
-                    <td className="text-end fw-bold">{formatTHB(order.totalMinor)}</td>
+                    <td className="text-end fw-bold">
+                      <div>{formatTHB(order.totalMinor)}</div>
+                      <span className="badge bg-light text-dark border">{order.paymentStatus || "UNPAID"}</span>
+                    </td>
                     <td className="text-center">
                       <div className="d-flex justify-content-center gap-1">
                         <button
