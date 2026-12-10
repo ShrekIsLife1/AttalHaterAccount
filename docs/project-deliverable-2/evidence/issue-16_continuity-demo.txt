@@ -1,0 +1,53 @@
+=== D2-16 Sprint 1 Continuity Demo & Live Deployment Check ===
+2026-12-10T09:05:02Z
+--- Git Tags & Release Commits ---
+823c22b72caa49c73f623add8f7050f36f129b00 refs/tags/v0.2.0-sprint2
+--- Main CI runs for v0.2.0-sprint2 ---
+[{"conclusion":"success","databaseId":48504815098,"headSha":"823c22b72caa49c73f623add8f7050f36f129b00","status":"completed","url":"https://github.com/ShrekIsLife1/AttalHaterAccount/actions/runs/48504815098"},{"conclusion":"failure","databaseId":48060243093,"headSha":"e4749bb933685855d7deb8f6bb32cbfce2416b64","status":"completed","url":"https://github.com/ShrekIsLife1/AttalHaterAccount/actions/runs/48060243093"},{"conclusion":"failure","databaseId":48058317691,"headSha":"cf59080a56adff1e764f310de574ebd4fc7041b9","status":"completed","url":"https://github.com/ShrekIsLife1/AttalHaterAccount/actions/runs/48058317691"}]
+--- Live Cloud Run Endpoints ---
+{"status":"ok","service":"TokTickIT API"}
+{"commit":"823c22b72caa49c73f623add8f7050f36f129b00"}
+{"status":"ready","db":"connected"}
+--- Continuity Server E2E (Sprint 1 TEST-24..26) ---
+
+> unimerch-server@1.0.0 test
+> vitest run --run tests/sprint-1/e2e-workflow.api.test.ts
+
+
+ RUN  v2.1.9 /home/lapulga/Documents/cours/Thailande/SWE/lab duo/AttalHaterAccount/server
+
+stdout | tests/sprint-1/e2e-workflow.api.test.ts > E2E Integration & Complete Workflow Journey (AC-19, AC-20 / TEST-24, TEST-25, TEST-26)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/e2e-workflow.api.test.ts > E2E Integration & Complete Workflow Journey (AC-19, AC-20 / TEST-24, TEST-25, TEST-26) > TEST-24: Complete Customer Purchasing Journey (AC-19 / F-01..F-04) > completes full flow: customer login -> browse catalog -> place multi-item order -> verify DB stock decrement -> verify order in My Orders
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/e2e-workflow.api.test.ts > E2E Integration & Complete Workflow Journey (AC-19, AC-20 / TEST-24, TEST-25, TEST-26) > TEST-25: Complete Operator Order Processing Journey (AC-19 / F-05) > completes full flow: customer places order -> operator logs in -> views queue -> accepts order -> order status is ACCEPTED in DB and customer view
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/e2e-workflow.api.test.ts > E2E Integration & Complete Workflow Journey (AC-19, AC-20 / TEST-24, TEST-25, TEST-26) > TEST-26: Access Boundaries & Failure Guard Rails (AC-20 / BR-04, BR-08, NFR-01) > enforces access boundaries: unauthenticated access redirects/401, customer role forbidden from operator queue, out-of-stock atomic rejection
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/sprint-1/e2e-workflow.api.test.ts (3 tests) 945ms
+   ✓ E2E Integration & Complete Workflow Journey (AC-19, AC-20 / TEST-24, TEST-25, TEST-26) > TEST-25: Complete Operator Order Processing Journey (AC-19 / F-05) > completes full flow: customer places order -> operator logs in -> views queue -> accepts order -> order status is ACCEPTED in DB and customer view 336ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  16:05:10
+   Duration  1.75s (transform 232ms, setup 0ms, collect 509ms, tests 945ms, environment 0ms, prepare 70ms)
+
+--- Continuity Client E2E (Sprint 1 TEST-24..26) ---
+
+> toktickit-client@1.0.0 test
+> vitest run --run tests/sprint-1/WorkflowE2E.test.tsx
+
+
+ RUN  v2.1.9 /home/lapulga/Documents/cours/Thailande/SWE/lab duo/AttalHaterAccount/client
+
+ ✓ tests/sprint-1/WorkflowE2E.test.tsx (4 tests) 384ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  16:05:13
+   Duration  2.07s (transform 370ms, setup 86ms, collect 449ms, tests 384ms, environment 424ms, prepare 76ms)
+

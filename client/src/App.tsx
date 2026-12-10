@@ -8,6 +8,7 @@ import { MyOrders } from "./components/MyOrders.js";
 import { OrderDetail } from "./components/OrderDetail.js";
 import { OperatorOrders } from "./components/OperatorOrders.js";
 import { OperatorCatalog } from "./components/OperatorCatalog.js";
+import { OperatorAnalytics } from "./components/OperatorAnalytics.js";
 import { Product, CartItem } from "./api.js";
 
 const AppContent: React.FC = () => {
@@ -142,6 +143,7 @@ const AppContent: React.FC = () => {
           <div>
             {activeTab === "incoming-orders" && <OperatorOrders />}
             {activeTab === "operator-catalog" && <OperatorCatalog />}
+            {activeTab === "operator-analytics" && <OperatorAnalytics />}
           </div>
         )}
       </main>

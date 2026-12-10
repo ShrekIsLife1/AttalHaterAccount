@@ -160,3 +160,6 @@ npm test
 - **Part D — Three-Sprint Roadmap & Plan:** [`docs/sprints/plan.md`](docs/sprints/plan.md)
 - **Part E — Sprint 1 Engineering Contracts & STS:** [`docs/sprints/sprint-1/`](docs/sprints/sprint-1/)
 - **Part F — Living Deliverable Document:** [`docs/deliverable-1/deliverable-1.odt`](docs/deliverable-1/deliverable-1.odt)
+
+### Final Verification Script (`FD-06`)
+Run `bash scripts/final-verify.sh` to build `server` and `client`, execute both Vitest suites sequentially with JSON output (`docs/final-delivery/evidence/{server,client}-results.json`), write `docs/final-delivery/evidence/final-counts.txt`, and generate `docs/final-delivery/traceability-final.md` and `docs/final-delivery/completion-table.md` via `scripts/gen-traceability.mjs` without manual editing.

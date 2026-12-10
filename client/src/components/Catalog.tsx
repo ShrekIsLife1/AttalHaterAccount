@@ -17,15 +17,18 @@ export const Catalog: React.FC<CatalogProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [quantities, setQuantities] = useState<Record<number, number>>({});
   const [addedNotice, setAddedNotice] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeSearch, setActiveSearch] = useState("");
 
-  useEffect(() => {
-    let isMounted = true;
+  const loadProducts = (query?: string, isMountedCheck?: () => boolean) => {
     setLoading(true);
-    getProducts()
+    setError(null);
+    const trimmed = query?.trim();
+    const requestPromise = trimmed ? getProducts(trimmed) : getProducts();
+    requestPromise
       .then((data) => {
-        if (isMounted) {
+        if (!isMountedCheck || isMountedCheck()) {
           setProducts(data);
-          // Initialize quantity selectors to 1
           const initQty: Record<number, number> = {};
           data.forEach((p) => {
             initQty[p.id] = 1;
@@ -35,16 +38,33 @@ export const Catalog: React.FC<CatalogProps> = ({
         }
       })
       .catch((err) => {
-        if (isMounted) {
+        if (!isMountedCheck || isMountedCheck()) {
           setError(err instanceof Error ? err.message : "Failed to load products");
           setLoading(false);
         }
       });
+  };
 
+  useEffect(() => {
+    let isMounted = true;
+    loadProducts(undefined, () => isMounted);
     return () => {
       isMounted = false;
     };
   }, []);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchTerm.trim();
+    setActiveSearch(trimmed);
+    loadProducts(trimmed || undefined);
+  };
+
+  const handleClearSearch = () => {
+    setSearchTerm("");
+    setActiveSearch("");
+    loadProducts();
+  };
 
   const handleQtyChange = (productId: number, val: number) => {
     const product = products.find((p) => p.id === productId);
@@ -76,9 +96,18 @@ export const Catalog: React.FC<CatalogProps> = ({
 
   if (error) {
     return (
-      <div className="alert alert-danger shadow-sm" role="alert" data-testid="catalog-error">
-        <h5>Failed to load catalog</h5>
-        <p className="mb-0">{error}</p>
+      <div className="alert alert-danger shadow-sm d-flex justify-content-between align-items-center" role="alert" data-testid="catalog-error">
+        <div>
+          <h5>Failed to load catalog</h5>
+          <p className="mb-0">{error}</p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-outline-danger btn-sm"
+          onClick={() => loadProducts(activeSearch || undefined)}
+        >
+          Retry
+        </button>
       </div>
     );
   }
@@ -108,9 +137,47 @@ export const Catalog: React.FC<CatalogProps> = ({
         </div>
       )}
 
+      <form
+        onSubmit={handleSearchSubmit}
+        className="row g-2 align-items-center mb-4"
+        data-testid="catalog-search-form"
+      >
+        <div className="col-12 col-sm-7 col-md-5">
+          <input
+            type="text"
+            className="form-control form-control-sm"
+            placeholder="Search products by name or description..."
+            maxLength={100}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            aria-label="Search catalog products"
+            data-testid="catalog-search-input"
+          />
+        </div>
+        <div className="col-auto d-flex gap-2">
+          <button
+            type="submit"
+            className="btn btn-sm btn-outline-primary"
+            data-testid="catalog-search-submit"
+          >
+            Search
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-secondary"
+            onClick={handleClearSearch}
+            data-testid="catalog-search-clear"
+          >
+            Clear
+          </button>
+        </div>
+      </form>
+
       {products.length === 0 ? (
         <div className="card shadow-sm p-4 text-center text-muted" data-testid="catalog-empty">
-          No products currently available in the catalog.
+          {activeSearch
+            ? `No products matching "${activeSearch}".`
+            : "No products currently available in the catalog."}
         </div>
       ) : (
         <div className="row g-4" data-testid="product-grid">

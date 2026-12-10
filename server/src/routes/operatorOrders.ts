@@ -3,6 +3,7 @@ import { getPrisma } from "../prisma.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { parsePositiveIntId } from "../domain/parseId.js";
 import { canTransition, OrderStatus, PaymentStatus } from "../domain/orderStateMachine.js";
+import { parseOrderListFilters, FilterValidationError } from "../domain/orderFilters.js";
 
 export const operatorOrdersRouter = Router();
 const prisma = getPrisma();
@@ -45,14 +46,50 @@ const ACTIVE_QUEUE_STATUSES: OrderStatus[] = [
 operatorOrdersRouter.get("/", async (req: Request, res: Response) => {
   try {
     const includeActive = req.query.scope === "active" || req.query.includeActive === "true";
+    const { status, fromDate, toDate } = parseOrderListFilters(req.query);
+
+    let emailFilter: string | undefined;
+    if (req.query.email !== undefined) {
+      if (typeof req.query.email !== "string") {
+        return res.status(400).json({ error: "Invalid email filter" });
+      }
+      const trimmedEmail = req.query.email.trim();
+      if (trimmedEmail.length > 0) {
+        emailFilter = trimmedEmail;
+      }
+    }
+
+    const where: any = {};
+    if (status) {
+      where.status = status;
+    } else if (includeActive) {
+      where.status = { in: ACTIVE_QUEUE_STATUSES };
+    } else if (!emailFilter && !fromDate && !toDate) {
+      // Preserve Sprint 1 TEST-17 contract for bare GET /api/operator/orders
+      where.status = "PLACED";
+    }
+
+    if (emailFilter) {
+      where.customer = { email: { contains: emailFilter, mode: "insensitive" } };
+    }
+
+    if (fromDate || toDate) {
+      where.createdAt = {};
+      if (fromDate) where.createdAt.gte = fromDate;
+      if (toDate) where.createdAt.lte = toDate;
+    }
+
     const orders = await prisma.order.findMany({
-      where: includeActive ? { status: { in: ACTIVE_QUEUE_STATUSES } } : { status: "PLACED" },
+      where,
       orderBy: { createdAt: "asc" },
       include: ORDER_INCLUDE,
     });
 
     return res.status(200).json(orders);
   } catch (err: any) {
+    if (err instanceof FilterValidationError) {
+      return res.status(400).json({ error: err.message });
+    }
     console.error("[GET /api/operator/orders] Database error:", err);
     return res.status(500).json({ error: "Failed to retrieve incoming orders" });
   }
