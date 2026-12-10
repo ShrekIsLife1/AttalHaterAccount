@@ -169,7 +169,9 @@ describe("Sprint 1 E2E Workflow & User Journeys (AC-19, AC-20 / TEST-24, TEST-25
     });
 
     // 2. Operator dashboard renders incoming orders queue
-    expect(await screen.findByText(/Incoming Orders Queue/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText(/Incoming Orders Queue/i)).toBeInTheDocument();
+    });
     expect(screen.getByText(/#601/i)).toBeInTheDocument();
     expect(screen.getByText("customer1@example.com")).toBeInTheDocument();
 

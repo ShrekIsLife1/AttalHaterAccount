@@ -1,0 +1,17 @@
+=== Deliverable 2 RED Evidence: D2-06 (#106) ===
+Feature: F-06 Operator Catalog & Stock Management (AC-19..AC-24 / TEST-29..TEST-34)
+Branch: issue/d2-06-catalog-management
+Author / Reviewer: Ba (@ShrekIsLife1) / Cl (@ClemDelGh)
+
+--- 1. Server Targeted RED Run ---
+Command: cd server && npm test -- --run tests/sprint-2/operator-products.api.test.ts
+Observed Result:
+  Test Files  1 failed (1)
+       Tests  8 failed (8)
+  (All /api/operator/products endpoints returned 404 before GREEN implementation.)
+
+--- 2. Client Targeted RED Run ---
+Command: cd client && npm test -- --run tests/sprint-2/OperatorCatalog.test.tsx
+Observed Result:
+  Failed Suites 1
+  Error: Failed to resolve import "../../src/components/OperatorCatalog.js" from "tests/sprint-2/OperatorCatalog.test.tsx". Does the file exist?

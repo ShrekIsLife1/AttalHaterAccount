@@ -49,15 +49,26 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange }) => {
             )}
 
             {isOperator && (
-              <li className="nav-item">
-                <button
-                  className={`btn nav-link px-3 ${activeTab === "incoming-orders" ? "active fw-bold text-white" : ""}`}
-                  onClick={() => onTabChange("incoming-orders")}
-                  data-testid="nav-incoming-orders"
-                >
-                  Incoming Orders
-                </button>
-              </li>
+              <>
+                <li className="nav-item">
+                  <button
+                    className={`btn nav-link px-3 ${activeTab === "incoming-orders" ? "active fw-bold text-white" : ""}`}
+                    onClick={() => onTabChange("incoming-orders")}
+                    data-testid="nav-incoming-orders"
+                  >
+                    Incoming Orders
+                  </button>
+                </li>
+                <li className="nav-item">
+                  <button
+                    className={`btn nav-link px-3 ${activeTab === "operator-catalog" ? "active fw-bold text-white" : ""}`}
+                    onClick={() => onTabChange("operator-catalog")}
+                    data-testid="nav-operator-catalog"
+                  >
+                    Manage Products
+                  </button>
+                </li>
+              </>
             )}
           </ul>
 

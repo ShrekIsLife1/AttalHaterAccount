@@ -1,0 +1,306 @@
+
+> unimerch-server@1.0.0 test
+> vitest run --run tests/sprint-2/orders-reject-cancel.api.test.ts
+
+
+ RUN  v2.1.9 /home/meownux/Documents/Linux/SWE/Vinted/AttalHaterAccount/server
+
+ ❯ tests/sprint-2/orders-reject-cancel.api.test.ts (4 tests | 4 skipped) 534ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sprint-2/orders-reject-cancel.api.test.ts > D2-07: F-07 Order Reject & Cancel with Stock Rollback (AC-25..AC-28)
+TypeError: Cannot read properties of undefined (reading '0')
+ ❯ login tests/sprint-2/orders-reject-cancel.api.test.ts:51:38
+     49|     const login = async (email: string) => {
+     50|       const res = await request(app).post("/api/auth/login").send({ em…
+     51|       return res.headers["set-cookie"][0].split(";")[0];
+       |                                      ^
+     52|     };
+     53|     cookieA = await login("f07.custA@example.com");
+ ❯ tests/sprint-2/orders-reject-cancel.api.test.ts:53:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  4 skipped (4)
+   Start at  14:02:57
+   Duration  1.60s (transform 218ms, setup 0ms, collect 655ms, tests 534ms, environment 0ms, prepare 86ms)
+
+
+> toktickit-client@1.0.0 test
+> vitest run --run tests/sprint-2/OrderDetail.test.tsx tests/sprint-2/OperatorOrders.test.tsx
+
+
+ RUN  v2.1.9 /home/meownux/Documents/Linux/SWE/Vinted/AttalHaterAccount/client
+
+ ❯ tests/sprint-2/OperatorOrders.test.tsx (1 test | 1 failed) 19ms
+   × D2-07: OperatorOrders Reject Dialog UI (F-07 / AC-29) > [TEST-39][AC-29] opens reject reason dialog, validates non-empty reason, and calls rejectOrder 15ms
+     → rejectOrder does not exist
+ ❯ tests/sprint-2/OrderDetail.test.tsx (2 tests | 2 failed) 221ms
+   × D2-07: OrderDetail Cancel & Rejection UI (F-07 / AC-29) > [TEST-39][AC-29] shows Cancel Order button with confirmation only on PLACED orders and updates to CANCELLED 16ms
+     → cancelOrder does not exist
+   × D2-07: OrderDetail Cancel & Rejection UI (F-07 / AC-29) > [TEST-39][AC-29] hides Cancel button when ACCEPTED and displays rejectionReason on REJECTED order 202ms
+     → Unable to find an element by: [data-testid="order-rejection-reason"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"card shadow-sm border-0 p-4"[39m
+      [33mdata-testid[39m=[32m"order-detail-view"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"d-flex justify-content-between align-items-start mb-4"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"d-flex align-items-center gap-2 mb-1"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"h4 fw-bold mb-0"[39m
+            [36m>[39m
+              [0mOrder #[0m
+              [0m701[0m
+            [36m</h2>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1"[39m
+              [33mdata-testid[39m=[32m"order-status-badge"[39m
+            [36m>[39m
+              [0mREJECTED[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"text-muted small"[39m
+          [36m>[39m
+            [0mPlaced on: [0m
+            [0m10/12/2026 14:03:03[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"btn btn-outline-secondary btn-sm"[39m
+          [33mdata-testid[39m=[32m"back-button"[39m
+        [36m>[39m
+          [0m← [0m
+          [0mBack to My Orders[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"table-responsive mb-4"[39m
+      [36m>[39m
+        [36m<table[39m
+          [33mclass[39m=[32m"table align-middle"[39m
+          [33mdata-testid[39m=[32m"order-items-table"[39m
+        [36m>[39m
+          [36m<thead[39m
+            [33mclass[39m=[32m"table-light"[39m
+          [36m>[39m
+            [36m<tr>[39m
+              [36m<th[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mProduct Item[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"text-end"[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mUnit Price (at order time)[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"text-center"[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mQuantity[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"text-end"[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mLine Total[0m
+              [36m</th>[39m
+            [36m</tr>[39m
+          [36m</thead>[39m
+          [36m<tbody />[39m
+        [36m</table>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"bg-light p-3 rounded d-flex justify-content-between align-items-center"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"fw-semibold text-dark"[39m
+          [36m>[39m
+            [0mAuthoritative Order Total[0m
+          [36m</span>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"text-muted small"[39m
+          [36m>[39m
+            [0mPersisted in database minor units (satang)[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"fs-4 fw-bold text-primary font-monospace"[39m
+          [33mdata-testid[39m=[32m"order-grand-total"[39m
+        [36m>[39m
+          [0m฿500.00[0m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sprint-2/OperatorOrders.test.tsx > D2-07: OperatorOrders Reject Dialog UI (F-07 / AC-29) > [TEST-39][AC-29] opens reject reason dialog, validates non-empty reason, and calls rejectOrder
+Error: rejectOrder does not exist
+ ❯ tests/sprint-2/OperatorOrders.test.tsx:25:26
+     23|   it("[TEST-39][AC-29] opens reject reason dialog, validates non-empty…
+     24|     vi.spyOn(api, "getOperatorOrders").mockResolvedValue([placedOrder]…
+     25|     const rejectSpy = vi.spyOn(api, "rejectOrder").mockResolvedValue({
+       |                          ^
+     26|       ...placedOrder,
+     27|       status: "REJECTED",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/sprint-2/OrderDetail.test.tsx > D2-07: OrderDetail Cancel & Rejection UI (F-07 / AC-29) > [TEST-39][AC-29] shows Cancel Order button with confirmation only on PLACED orders and updates to CANCELLED
+Error: cancelOrder does not exist
+ ❯ tests/sprint-2/OrderDetail.test.tsx:25:26
+     23|   it("[TEST-39][AC-29] shows Cancel Order button with confirmation onl…
+     24|     const cancelledOrder: api.Order = { ...baseOrder, status: "CANCELL…
+     25|     const cancelSpy = vi.spyOn(api, "cancelOrder").mockResolvedValue(c…
+       |                          ^
+     26| 
+     27|     render(<OrderDetail order={baseOrder} onBack={vi.fn()} />);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/sprint-2/OrderDetail.test.tsx > D2-07: OrderDetail Cancel & Rejection UI (F-07 / AC-29) > [TEST-39][AC-29] hides Cancel button when ACCEPTED and displays rejectionReason on REJECTED order
+TestingLibraryElementError: Unable to find an element by: [data-testid="order-rejection-reason"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"card shadow-sm border-0 p-4"[39m
+      [33mdata-testid[39m=[32m"order-detail-view"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"d-flex justify-content-between align-items-start mb-4"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"d-flex align-items-center gap-2 mb-1"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"h4 fw-bold mb-0"[39m
+            [36m>[39m
+              [0mOrder #[0m
+              [0m701[0m
+            [36m</h2>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1"[39m
+              [33mdata-testid[39m=[32m"order-status-badge"[39m
+            [36m>[39m
+              [0mREJECTED[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"text-muted small"[39m
+          [36m>[39m
+            [0mPlaced on: [0m
+            [0m10/12/2026 14:03:03[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"btn btn-outline-secondary btn-sm"[39m
+          [33mdata-testid[39m=[32m"back-button"[39m
+        [36m>[39m
+          [0m← [0m
+          [0mBack to My Orders[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"table-responsive mb-4"[39m
+      [36m>[39m
+        [36m<table[39m
+          [33mclass[39m=[32m"table align-middle"[39m
+          [33mdata-testid[39m=[32m"order-items-table"[39m
+        [36m>[39m
+          [36m<thead[39m
+            [33mclass[39m=[32m"table-light"[39m
+          [36m>[39m
+            [36m<tr>[39m
+              [36m<th[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mProduct Item[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"text-end"[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mUnit Price (at order time)[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"text-center"[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mQuantity[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"text-end"[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mLine Total[0m
+              [36m</th>[39m
+            [36m</tr>[39m
+          [36m</thead>[39m
+          [36m<tbody />[39m
+        [36m</table>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"bg-light p-3 rounded d-flex justify-content-between align-items-center"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"fw-semibold text-dark"[39m
+          [36m>[39m
+            [0mAuthoritative Order Total[0m
+          [36m</span>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"text-muted small"[39m
+          [36m>[39m
+            [0mPersisted in database minor units (satang)[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"fs-4 fw-bold text-primary font-monospace"[39m
+          [33mdata-testid[39m=[32m"order-grand-total"[39m
+        [36m>[39m
+          [0m฿500.00[0m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/sprint-2/OrderDetail.test.tsx:55:19
+     53|     );
+     54|     expect(screen.getByTestId("order-status-badge")).toHaveTextContent…
+     55|     expect(screen.getByTestId("order-rejection-reason")).toHaveTextCon…
+       |                   ^
+     56|   });
+     57| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+ Test Files  2 failed (2)
+      Tests  3 failed (3)
+   Start at  14:03:00
+   Duration  2.94s (transform 362ms, setup 309ms, collect 813ms, tests 240ms, environment 2.12s, prepare 642ms)
+

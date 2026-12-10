@@ -25,6 +25,17 @@ export interface Product {
   priceMinor: number;
   stockQuantity: number;
   isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  updatedByOperatorId?: number | null;
+}
+
+export interface OperatorProductInput {
+  name?: string;
+  description?: string | null;
+  priceMinor?: number;
+  stockQuantity?: number;
+  isActive?: boolean;
 }
 
 export interface OrderItem {
@@ -36,15 +47,32 @@ export interface OrderItem {
   product?: Product;
 }
 
+export interface OrderStatusHistoryEntry {
+  id: number;
+  orderId: number;
+  fromStatus?: string | null;
+  toStatus: string;
+  changedByUserId: number;
+  reason?: string | null;
+  createdAt: string;
+}
+
 export interface Order {
   id: number;
   customerId: number;
   status: string;
+  paymentStatus?: string;
   totalMinor: number;
   createdAt: string;
   acceptedAt?: string | null;
   acceptedByOperatorId?: number | null;
+  paidAt?: string | null;
+  paymentReference?: string | null;
+  rejectionReason?: string | null;
+  rejectedAt?: string | null;
+  cancelledAt?: string | null;
   items: OrderItem[];
+  statusHistory?: OrderStatusHistoryEntry[];
 }
 
 export interface CartItem {
@@ -186,11 +214,64 @@ export async function getOrderById(id: number): Promise<Order> {
 }
 
 /**
- * Fetch incoming orders queue for operators
- * F-05 / AC-14 / TEST-17
+ * Cancel a PLACED order (Customer owner, F-07)
  */
-export async function getOperatorOrders(): Promise<Order[]> {
-  const response = await fetch(`${API_BASE_URL}/api/operator/orders`, {
+export async function cancelOrder(id: number): Promise<Order> {
+  const response = await fetch(`${API_BASE_URL}/api/orders/${id}/cancel`, {
+    method: "POST",
+    credentials: "include"
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to cancel order");
+  }
+  return data.order;
+}
+
+/**
+ * Reject a PLACED/ACCEPTED order with reason (Operator, F-07)
+ */
+export async function rejectOrder(id: number, reason: string): Promise<Order> {
+  const response = await fetch(`${API_BASE_URL}/api/operator/orders/${id}/reject`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ reason })
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to reject order");
+  }
+  return data.order;
+}
+
+/**
+ * Trigger simulated payment on an eligible order (Customer owner, F-09)
+ */
+export async function payOrder(id: number, outcome: "SUCCESS" | "FAIL"): Promise<Order> {
+  const response = await fetch(`${API_BASE_URL}/api/orders/${id}/pay`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ outcome })
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to process simulated payment");
+  }
+  return data.order;
+}
+
+/**
+ * Fetch incoming/active orders queue for operators
+ * F-05 / F-08 / AC-14, AC-33
+ */
+export async function getOperatorOrders(scope: "incoming" | "active" = "active"): Promise<Order[]> {
+  const query = scope === "active" ? "?scope=active" : "";
+  const response = await fetch(`${API_BASE_URL}/api/operator/orders${query}`, {
     method: "GET",
     credentials: "include"
   });
@@ -202,6 +283,54 @@ export async function getOperatorOrders(): Promise<Order[]> {
   }
 
   return Array.isArray(data) ? data : data.orders || [];
+}
+
+/**
+ * Advance fulfillment ACCEPTED -> PREPARING (Operator, F-08)
+ */
+export async function prepareOrder(id: number): Promise<Order> {
+  const response = await fetch(`${API_BASE_URL}/api/operator/orders/${id}/prepare`, {
+    method: "POST",
+    credentials: "include"
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to mark order as preparing");
+  }
+  return data.order;
+}
+
+/**
+ * Advance fulfillment PREPARING -> READY (Operator, F-08)
+ */
+export async function readyOrder(id: number): Promise<Order> {
+  const response = await fetch(`${API_BASE_URL}/api/operator/orders/${id}/ready`, {
+    method: "POST",
+    credentials: "include"
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to mark order as ready");
+  }
+  return data.order;
+}
+
+/**
+ * Complete fulfillment READY -> COMPLETED (Operator, requires PAID, F-08)
+ */
+export async function completeOrder(id: number): Promise<Order> {
+  const response = await fetch(`${API_BASE_URL}/api/operator/orders/${id}/complete`, {
+    method: "POST",
+    credentials: "include"
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to complete order");
+  }
+  return data.order;
 }
 
 /**
@@ -224,4 +353,80 @@ export async function acceptOrder(id: number): Promise<Order> {
   }
 
   return data.order;
+}
+
+async function parseOperatorProductResponse(
+  response: Response,
+  fallbackError: string
+): Promise<Product> {
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const fieldDetails =
+      data.fields && typeof data.fields === "object"
+        ? Object.entries(data.fields)
+            .map(([k, v]) => `${k}: ${v}`)
+            .join("; ")
+        : "";
+    const message = fieldDetails
+      ? `${data.error || fallbackError} (${fieldDetails})`
+      : data.error || fallbackError;
+    throw new Error(message);
+  }
+  return data.product;
+}
+
+/**
+ * Fetch all active and inactive products for operators (F-06 / AC-19..AC-24)
+ */
+export async function getOperatorProducts(): Promise<Product[]> {
+  const response = await fetch(`${API_BASE_URL}/api/operator/products`, {
+    method: "GET",
+    credentials: "include"
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to fetch operator catalog");
+  }
+
+  return data.products || [];
+}
+
+/**
+ * Create a new catalog product as operator (F-06 / AC-19, AC-20)
+ */
+export async function createOperatorProduct(
+  payload: Required<Pick<OperatorProductInput, "name" | "priceMinor" | "stockQuantity">> &
+    Partial<Pick<OperatorProductInput, "description" | "isActive">>
+): Promise<Product> {
+  const response = await fetch(`${API_BASE_URL}/api/operator/products`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    credentials: "include",
+    body: JSON.stringify(payload)
+  });
+
+  return parseOperatorProductResponse(response, "Failed to create product");
+}
+
+/**
+ * Update an existing catalog product or toggle active flag (F-06 / AC-21, AC-22)
+ */
+export async function updateOperatorProduct(
+  id: number,
+  payload: OperatorProductInput
+): Promise<Product> {
+  const response = await fetch(`${API_BASE_URL}/api/operator/products/${id}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    credentials: "include",
+    body: JSON.stringify(payload)
+  });
+
+  return parseOperatorProductResponse(response, "Failed to update product");
 }
