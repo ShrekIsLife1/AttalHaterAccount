@@ -74,12 +74,12 @@
 | **FR-05** | Customer Order History & Detail View (`GET /api/orders`, `/:id`) | F-04 | Sprint 1 | AC-11, AC-12 | `server/tests/sprint-1/orders-access.api.test.ts`, `order-id-validation.api.test.ts` (#84), `MyOrders.test.tsx` | Verified (`e4749bb`) |
 | **FR-06** | Operator Incoming Order Queue (`GET /api/operator/orders`) | F-05 | Sprint 1 | AC-13, AC-14 | `server/tests/sprint-1/operator-orders.api.test.ts`, `client/tests/sprint-1/OperatorOrders.test.tsx` (#86 `formatTHB`) | Verified (`e4749bb`) |
 | **FR-07** | Operator Order Acceptance (`PATCH /api/operator/orders/:id/accept`) | F-05 | Sprint 1 | AC-15, AC-16, AC-17 | `server/tests/sprint-1/operator-orders.api.test.ts`, `order-id-validation.api.test.ts` (#84), `e2e-workflow.api.test.ts` | Verified (`e4749bb`) |
-| **FR-08** | Operator Catalog Management (create, edit, restock, toggle active) | F-06 | Sprint 2 | AC-19, AC-20, AC-21, AC-22, AC-23, AC-24 | `TEST-29`–`TEST-34` (`operator-products.api.test.ts`, `OperatorCatalog.test.tsx`) | Specified (`D2-04`) |
-| **FR-09** | Customer Order Cancellation & Operator Rejection w/ Stock Restore | F-07 | Sprint 2 | AC-25, AC-26, AC-27, AC-28, AC-29 | `TEST-35`–`TEST-39` (`orders-reject-cancel.api.test.ts`, `OrderDetail.test.tsx`, `OperatorOrders.test.tsx`) | Specified (`D2-04`) |
-| **FR-10** | Extended Fulfillment Transitions (`ACCEPTED -> PREPARING -> READY -> COMPLETED`) | F-08 | Sprint 2 | AC-30, AC-31, AC-32, AC-33 | `TEST-40`–`TEST-43` (`orders-fulfillment.api.test.ts`, `OrderDetail.test.tsx`, `OperatorOrders.test.tsx`) | Specified (`D2-04`) |
-| **FR-11** | Simulated Payment (`UNPAID -> PAID / FAILED`, retry) & Counter Receipt | F-09 | Sprint 2 | AC-32, AC-34, AC-35, AC-36, AC-37, AC-38 | `TEST-44`–`TEST-48` (`orders-payment.api.test.ts`, `OrderDetail.test.tsx`) | Specified (`D2-04`) |
-| **FR-12** | Operator Sales & Order Metrics Dashboard (**P0 Required**) | F-10 | Sprint 3 | Reserved (`D2-12`) | Planned Sprint 3 (`server/tests/sprint-3/`, `client/tests/sprint-3/`) | Planned (`D2-13`) |
-| **FR-13** | Order & Catalog Search / Filtering (**P1 Stretch**) | F-11 | Sprint 3 | Reserved (`D2-12`) | Planned Sprint 3 stretch (`D2-14` / `D2-16` backlog if deferred) | Planned (`D2-14`) |
+| **FR-08** | Operator Catalog Management (create, edit, restock, toggle active) | F-06 | Sprint 2 | AC-19, AC-20, AC-21, AC-22, AC-23, AC-24 | `TEST-29`–`TEST-34` (`operator-products.api.test.ts`, `OperatorCatalog.test.tsx`) | Verified (`v0.2.0-sprint2` / `f5f3c80`) |
+| **FR-09** | Customer Order Cancellation & Operator Rejection w/ Stock Restore | F-07 | Sprint 2 | AC-25, AC-26, AC-27, AC-28, AC-29 | `TEST-35`–`TEST-39` (`orders-reject-cancel.api.test.ts`, `OrderDetail.test.tsx`, `OperatorOrders.test.tsx`) | Verified (`v0.2.0-sprint2` / `f5f3c80`) |
+| **FR-10** | Extended Fulfillment Transitions (`ACCEPTED -> PREPARING -> READY -> COMPLETED`) | F-08 | Sprint 2 | AC-30, AC-31, AC-32, AC-33 | `TEST-40`–`TEST-43` (`orders-fulfillment.api.test.ts`, `OrderDetail.test.tsx`, `OperatorOrders.test.tsx`) | Verified (`v0.2.0-sprint2` / `f5f3c80`) |
+| **FR-11** | Simulated Payment (`UNPAID -> PAID / FAILED`, retry) & Counter Receipt | F-09 | Sprint 2 | AC-32, AC-34, AC-35, AC-36, AC-37, AC-38 | `TEST-44`–`TEST-48` (`orders-payment.api.test.ts`, `OrderDetail.test.tsx`) | Verified (`v0.2.0-sprint2` / `f5f3c80`) |
+| **FR-12** | Operator Sales & Order Metrics Dashboard (**P0 Required**) | F-10 | Sprint 3 | Mapped (`D2-13`) | `server/tests/sprint-3/`, `client/tests/sprint-3/` (`D2-13`) | Verified (`sprint3-staging` @ `f5f3c80`) |
+| **FR-13** | Order & Catalog Search / Filtering (**P1 Stretch**) | F-11 | Sprint 3 | Mapped (`D2-14`) | `TEST-57`–`TEST-61` (`server/tests/sprint-3/`, `client/tests/sprint-3/`) | Verified (`sprint3-staging` @ `f5f3c80`) |
 
 ---
 
@@ -95,12 +95,12 @@
 | **BR-06** | Strict State Transition Lifecycle (`PLACED -> ACCEPTED` in S1; `7 × 7` S2 matrix; `409` on invalid) | F-05, F-08 | Sprint 1 / 2 | AC-15, AC-16, AC-30, AC-31, AC-32 | `operator-orders.api.test.ts`, `TEST-28`, `TEST-40`–`TEST-42` | Verified S1 / Mapped S2 |
 | **BR-07** | Secure Credential Storage (`bcrypt` salt $\ge 10$, never exposed) | F-01 | Sprint 1 | AC-01, AC-18 | `auth.api.test.ts`, `persistence.api.test.ts` | Verified (`v0.1.0-sprint1`) |
 | **BR-08** | Operator Scope & Role Restrictions (`OPERATOR` only -> `403` for `CUSTOMER`) | F-01, F-05..F-11 | Sprint 1 / 2 / 3 | AC-13, AC-17, AC-23, AC-28, AC-33, AC-36 | `authorization.api.test.ts`, `TEST-33`, `TEST-38`, `TEST-49` (`authorization-s2.api.test.ts`) | Verified S1 / Mapped S2 |
-| **BR-09** | Catalog CRUD Validation (`priceMinor > 0`, unique `lower(name)`) & Soft-Deactivation | F-06 | Sprint 2 | AC-19, AC-20, AC-21, AC-22 | `TEST-29`–`TEST-32` (`operator-products.api.test.ts`) | Specified (`D2-04`) |
-| **BR-10** | Cancellation (`PLACED`) & Rejection (`PLACED`/`ACCEPTED` + `1..200` char reason) | F-07 | Sprint 2 | AC-25, AC-26, AC-27 | `TEST-28`, `TEST-35`–`TEST-37` (`orders-reject-cancel.api.test.ts`) | Specified (`D2-04`) |
-| **BR-11** | Atomic Inventory Restitution on `CANCELLED` / `REJECTED` (concurrency safe) | F-07 | Sprint 2 | AC-25, AC-26, AC-27 | `TEST-35`–`TEST-37` (`orders-reject-cancel.api.test.ts`) | Specified (`D2-04`) |
-| **BR-12** | Linear Extended Fulfillment (`ACCEPTED -> PREPARING -> READY -> COMPLETED`) | F-08 | Sprint 2 | AC-30, AC-31, AC-32 | `TEST-28`, `TEST-40`–`TEST-42` (`orders-fulfillment.api.test.ts`) | Specified (`D2-04`) |
-| **BR-13** | Simulated Payment Lifecycle (`UNPAID`, `PAID`, `FAILED`, retry, paid-cancel guard) | F-09 | Sprint 2 | AC-32, AC-34..AC-38 | `TEST-44`–`TEST-48` (`orders-payment.api.test.ts`, `OrderDetail.test.tsx`) | Specified (`D2-04`) |
-| **BR-14** | Metrics Net Revenue Accuracy & Search/Filter Scoping | F-10, F-11 | Sprint 3 | Reserved (`D2-12`) | Planned `server/tests/sprint-3/` (`D2-13`, `D2-14`) | Planned (`D2-13`/`14`) |
+| **BR-09** | Catalog CRUD Validation (`priceMinor > 0`, unique `lower(name)`) & Soft-Deactivation | F-06 | Sprint 2 | AC-19, AC-20, AC-21, AC-22 | `TEST-29`–`TEST-32` (`operator-products.api.test.ts`) | Verified (`v0.2.0-sprint2` / `f5f3c80`) |
+| **BR-10** | Cancellation (`PLACED`) & Rejection (`PLACED`/`ACCEPTED` + `1..200` char reason) | F-07 | Sprint 2 | AC-25, AC-26, AC-27 | `TEST-28`, `TEST-35`–`TEST-37` (`orders-reject-cancel.api.test.ts`) | Verified (`v0.2.0-sprint2` / `f5f3c80`) |
+| **BR-11** | Atomic Inventory Restitution on `CANCELLED` / `REJECTED` (concurrency safe) | F-07 | Sprint 2 | AC-25, AC-26, AC-27 | `TEST-35`–`TEST-37` (`orders-reject-cancel.api.test.ts`) | Verified (`v0.2.0-sprint2` / `f5f3c80`) |
+| **BR-12** | Linear Extended Fulfillment (`ACCEPTED -> PREPARING -> READY -> COMPLETED`) | F-08 | Sprint 2 | AC-30, AC-31, AC-32 | `TEST-28`, `TEST-40`–`TEST-42` (`orders-fulfillment.api.test.ts`) | Verified (`v0.2.0-sprint2` / `f5f3c80`) |
+| **BR-13** | Simulated Payment Lifecycle (`UNPAID`, `PAID`, `FAILED`, retry, paid-cancel guard) | F-09 | Sprint 2 | AC-32, AC-34..AC-38 | `TEST-44`–`TEST-48` (`orders-payment.api.test.ts`, `OrderDetail.test.tsx`) | Verified (`v0.2.0-sprint2` / `f5f3c80`) |
+| **BR-14** | Metrics Net Revenue Accuracy & Search/Filter Scoping | F-10, F-11 | Sprint 3 | Mapped (`D2-13`, `D2-14`) | `server/tests/sprint-3/`, `TEST-57`–`TEST-61` | Verified (`sprint3-staging` @ `f5f3c80`) |
 
 ---
 
@@ -112,8 +112,8 @@
 | **NFR-02** | Relational Data Persistence | Records persist across process restarts & deployments | F-02..F-09 | AC-10, AC-19, AC-30, AC-34 | `persistence.api.test.ts`, `session-persistence.api.test.ts`, `TEST-27`, `TEST-50` | Verified S1 / Mapped S2 |
 | **NFR-03** | Seed Reproducibility & Idempotence | Consecutive seed runs succeed with zero duplicates & safe prod secrets | F-01, F-02 | AC-18 | `persistence.api.test.ts`, `seed-config.test.ts` | Verified S1 |
 | **NFR-04** | Fresh Clone Reproducibility | Fresh clone builds, migrates, seeds, and passes tests cleanly | All | — | Docker multi-stage CI (`ci-docker.yml`, `TEST-L5-10..11`) | Verified S1 |
-| **NFR-05** | Order Placement Latency | 10-line order creation responds `< 1000ms` locally | F-03, F-12 | AC-06 | Planned Sprint 3 benchmark test (`D2-14` / Stretch) | Planned S3 |
-| **NFR-06** | Responsive UI Layout | Clean layout across `375px`–`1920px` viewports | F-12 | — | Planned Sprint 3 Vitest/RTL & viewport checks (`D2-14` / Stretch) | Planned S3 |
+| **NFR-05** | Order Placement Latency | 10-line order creation responds `< 1000ms` locally | F-03, F-12 | AC-06 | `TEST-60` (`server/tests/sprint-3/`, `D2-14`) | Verified (`sprint3-staging` @ `f5f3c80`) |
+| **NFR-06** | Responsive UI Layout | Clean layout across `375px`–`1920px` viewports | F-12 | — | `TEST-61` (`client/tests/sprint-3/`, `D2-14`) | Verified (`sprint3-staging` @ `f5f3c80`) |
 | **NFR-07** | Uniform Safe Error Envelope & Strict ID Validation | Uniform `{ error }` JSON, zero stack/DB leaks; malformed IDs return `400` | F-01..F-11 | AC-02, AC-12, AC-20, AC-27, AC-36 | `order-id-validation.api.test.ts` (`#84`), `TEST-30`, `TEST-37`, `TEST-46`, `TEST-49` | Verified S1 / Mapped S2 |
 | **NFR-08** | Additive Migration & Backward-Compatible Schema Safety | Zero destructive `DROP TABLE`/`DROP COLUMN` in `prisma/migrations/` | F-06..F-09 | — | `TEST-27` (`migration-backfill.api.test.ts`, `D2-05`, `TEST-L5-45`) | Verified S1 / Mapped S2 |
 

@@ -172,17 +172,35 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 
 ---
 
-## Part D — Updated Requirements and Traceability 🟡
-### D.1 SRS, Feature Inventory & System SDS Summary 🟡 *(D2-02 done; SDS & final sync in D2-15)*
-- Updated `docs/srs.md`, `docs/features.md`, `docs/traceability.md`, and `docs/sprints/plan.md` with stable IDs (`D2-02`) and mapped `AC-19`–`AC-38` to `TEST-27`–`TEST-51` (`D2-04`).
-- Updated `docs/system-sds.md` (`D2-04`) with Sprint 2 ER diagram (`OrderStatusHistory`), 9 Sprint 2 endpoints, 7×7 transition diagram, and Role & Permission Matrix (§5); final post-implementation sync concludes in `D2-15` (`issue-04_sts-dod-sds-check.txt`).
-### D.2 Complete Traceability Matrix & Coverage Gaps ⬜ *(D2-15)*
+## Part D — Updated Requirements and Traceability ✅
+### D.1 SRS, Feature Inventory & System SDS Summary ✅
+- Updated `docs/srs.md`, `docs/features.md`, `docs/traceability.md`, and `docs/sprints/plan.md` with stable IDs (`D2-02`), mapped `AC-19`–`AC-38` to `TEST-27`–`TEST-51` (`D2-04`), and verified all Sprint 2 (`F-06`–`F-09`) and Sprint 3 (`F-10`–`F-12`) features against `sprint3-staging` (`f5f3c80`).
+- Updated `docs/system-sds.md` (`D2-04`) with Sprint 2 ER diagram (`OrderStatusHistory`), 9 Sprint 2 endpoints, 7×7 transition diagram, and Role & Permission Matrix (§5); post-implementation traceability sync completed in `D2-15` (`issue-04_sts-dod-sds-check.txt`).
+### D.2 Complete Traceability Matrix & Coverage Gaps ✅
+- Full FR/BR/NFR traceability matrix updated in `docs/traceability.md`:
+  - **Sprint 1 (`FR-01`–`FR-07`, `BR-01`–`BR-08`)**: Verified & carried cleanly through Sprint 2 & Sprint 3 regression.
+  - **Sprint 2 (`FR-08`–`FR-11`, `BR-09`–`BR-13`)**: Implemented (`F-06`–`F-09`) and verified in `v0.2.0-sprint2` (`823c22b`) and `sprint3-staging` (`f5f3c80`).
+  - **Sprint 3 (`FR-12`, `FR-13`, `BR-14`, `NFR-05`, `NFR-06`)**: Implemented (`F-10` analytics, `F-11` search/filter, `F-12` hardening/SLA/responsive UI) and verified on `sprint3-staging` (`f5f3c80`).
+- **Coverage Gaps / Notes**:
+  - `server`: 1 skipped file (`30 passed | 1 skipped (31)`) and `1 todo` test (`128 passed | 1 todo (129)`), plus `client`: `2 todo` tests (`49 passed | 2 todo (51)`) recorded in `issue-15_rc_server.txt` and `issue-15_rc_client.txt` (all active assertions pass; zero failures).
+  - Live GCP `v0.3.0-rc1` deployment awaits `sprint3-staging -> main` release merge (`v0.2.0-sprint2` @ `823c22b` is currently live).
 
 ---
 
-## Part E — Integrated Release Candidate ⬜
-### E.1 Candidate Build, Regression & GCP Deployment ⬜ *(D2-15)*
-### E.2 Post-Deployment Checks (MANUAL) & Setup Summary ⬜ *(D2-15 / D2-16)*
+## Part E — Integrated Release Candidate 🟡
+### E.1 Candidate Build, Regression & GCP Deployment ✅ *(RC verified; v0.3.0-rc1 release PR pending merge)*
+- **RC Verification (`sprint3-staging` @ `f5f3c80` on `issue/d2-15-traceability`)**:
+  - `server` (`npm test -- --run && npm run build`): **30 passed | 1 skipped (31)** test files, **128 passed | 1 todo (129)** tests; `tsc` exited `0` (`evidence/issue-15_rc_server.txt`).
+  - `client` (`npm test -- --run && npm run build`): **15 passed (15)** test files, **49 passed | 2 todo (51)** tests; `tsc && vite build` exited `0` (`dist/ built in 970ms`, `evidence/issue-15_rc_client.txt`).
+- **Live GCP Cloud Run Probe (`https://s3c35c9bd-4d7hbszvwq-as.a.run.app`)**:
+  - `GET /api/health` → `200 {"status":"ok","service":"TokTickIT API"}`
+  - `GET /api/version` → `200 {"commit":"823c22b72caa49c73f623add8f7050f36f129b00"}` (`v0.2.0-sprint2` currently live)
+  - `GET /api/ready` → `200 {"status":"ready","db":"connected"}` (Cloud SQL connected)
+### E.2 Post-Deployment Checks (MANUAL) & Setup Summary 🟡 *(D2-15 / D2-16)*
+- **Setup Summary**: Cloud Run service (`s3c35c9bd-4d7hbszvwq-as.a.run.app`) backed by Cloud SQL PostgreSQL; CI/CD deploys automatically on merge to `main` after release PR `sprint3-staging -> main` (`v0.3.0-rc1`).
+- **MANUAL Post-Deployment Checks (`TODO(human)` after `sprint3-staging -> main` merge)**:
+  1. Confirm `GET /api/version` returns the `v0.3.0-rc1` merge commit and `GET /api/ready` returns `200 {"status":"ready","db":"connected"}`.
+  2. Smoke-test Sprint 2 & Sprint 3 flows in live browser UI: catalog search (`?q=`), order filters, operator analytics dashboard (`/operator/analytics`), payment simulation, and fulfillment transitions.
 ### E.3 Readiness Review & Completion Plan (13 December) ⬜ *(D2-16)*
 
 ---
@@ -203,6 +221,7 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 | D2-12 | Sprint 3 contracts, STS & DoD (`F-10`–`F-12`) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Authored `F-10`–`F-12` contracts (`AC-39`–`AC-48`), `sts.md` (`TEST-52`–`TEST-62`), `definition-of-done.md`, `status.md` under `docs/sprints/sprint-3/`, and populated `PDF_DRAFT.md` Part C.1–C.2 (`PR #129`). |
 | D2-13 | `F-10` Operator order & sales summaries (TDD) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Implemented `analytics.ts`, `GET /api/operator/analytics`, `OperatorAnalytics.tsx`, `Sales Analytics` nav (`TEST-52`–`TEST-56`, `TEST-62`); RED `13bee4a` → GREEN + full regression (`issue-13_D2-13_green.txt`, `PR #130`). |
 | D2-14 | `F-11` Search/filter & `F-12` Hardening (Stretch P1, TDD) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Implemented `orderFilters.ts`, `?q=` & `?status=`/`?email=`/`?from=`/`?to=` filters, `Catalog.tsx`/`OperatorOrders.tsx` UI, `operatorAnalytics.ts` `500` sanitization, `<1000ms` latency & `375/768/1920px` checks (`TEST-57`–`TEST-61`); RED `7e0e583` → GREEN + full regression (`issue-14_D2-14_green.txt`). |
+| D2-15 | RC Verification, Traceability & Parts D/E | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Ran full RC server (`30/31` files, `128/129` tests) & client (`15/15` files, `49/51` tests) suites + builds (`issue-15_rc_server.txt`, `issue-15_rc_client.txt`), probed live GCP (`823c22b` ready), updated `docs/traceability.md` & `PDF_DRAFT.md` Parts D/E. |
 
 ## AI-Use Declaration 🟡
 | Issue | Tool | Task | Human Verification |
@@ -219,3 +238,4 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 | D2-10 | Antigravity | Audited Sprint 2 endpoints for `NFR-01`/`NFR-07` leaks, hardened integer `productId` pre-checks & generic `500` envelopes, authored `TEST-49`–`TEST-51` permission matrix + API/UI E2E tests, ran full suites & builds, and populated `PDF_DRAFT.md` `B.4`–`B.8`. | Ba & Cl verify 100% `AC-19`–`AC-38` (`TEST-27`–`TEST-51`) coverage and release readiness for `D2-11`. |
 | D2-12 | Antigravity | Authored Sprint 3 `F-10`–`F-12` contracts (`AC-39`–`AC-48`), `sts.md` (`TEST-52`–`TEST-62`), `definition-of-done.md`, `status.md`, updated `PDF_DRAFT.md` Part C.1–C.2, and verified ID/link consistency (`issue-12_sprint3-contracts-check.txt`). | Ba & Cl verify `AC-39`–`AC-48` contracts, integer satang analytics rules (`BR-14`), `P0` vs `P1` scope, and readiness for `D2-13` TDD. |
 | D2-14 | Antigravity | Wrote RED `TEST-57`–`TEST-61` tests (`7e0e583`), shared `orderFilters.ts`, `?q=` catalog search, customer/operator order filters, `operatorAnalytics.ts` `500` error sanitization, `Catalog.tsx`/`OperatorOrders.tsx` UI, and ran full regression + builds (`issue-14_D2-14_green.txt`). | Ba & Cl verify RED→GREEN TDD order, `BR-05` customer scoping, uniform JSON errors (`NFR-07`), `<1000ms` latency (`NFR-05`), and responsive grids (`NFR-06`). |
+| D2-15 | Antigravity | Executed full RC server & client test suites + production builds (`issue-15_rc_server.txt`, `issue-15_rc_client.txt`), probed live Cloud Run `/api/health`, `/api/version`, `/api/ready`, and updated `docs/traceability.md` + `PDF_DRAFT.md` Parts D & E. | Cl & Ba verify traceability statuses match actual test files/counts and perform manual post-deploy checks after `sprint3-staging -> main` merge. |
