@@ -1,0 +1,32 @@
+=== Deliverable 2 Evidence: D2-02 (#102) ===
+Branch: issue/d2-02-register-srs
+Author / Reviewer: Ba (@ShrekIsLife1) / Cl (@ClemDelGh)
+Audited Baseline: main @ e4749bb / sprint2-staging @ 429ef3c (PR #118 merged)
+
+--- 1. Files Created / Updated ---
+- Created: docs/change-register.md (Lab 5 L5-01..04, Lab 6 #83-#86 & #73-#76, Lab 7 N/A, Baseline Revisions CR-01..CR-06)
+- Updated: docs/srs.md (FR-08..13 updated; FR-11 UNPAID/PAID/FAILED; added BR-09..14, NFR-07, NFR-08)
+- Updated: docs/features.md (Synced canonical FR/BR/NFR IDs, Lab 6 fixes, F-09 UNPAID/PAID/FAILED, F-10 P0 vs F-11/F-12 Stretch P1, AC-19+ reservation)
+- Updated: docs/traceability.md (Synced FR-01..13, BR-01..14, NFR-01..08, verified real server/client Vitest paths, updated Section 4 summary)
+- Updated: docs/sprints/plan.md (Synced delivered Sprint 1 + Lab 5/6, active Sprint 2 scope, 13 Dec Sprint 3 priorities, Deliverable 2 alignments)
+- Updated: docs/project-deliverable-2/PDF_DRAFT.md (Part A.3, A.4, A.5, Part D.1 partial, Contribution Table, AI-Use Declaration)
+
+--- 2. Automated ID & Reference Verification ---
+Check: All FR-01..FR-13, BR-01..BR-14, NFR-01..NFR-08 present in docs/srs.md
+  Missing in srs.md: []
+Check: All FR-01..FR-13, BR-01..BR-14, NFR-01..NFR-08 present in docs/traceability.md
+  Missing in traceability.md: []
+Check: Legacy "PENDING" payment status removed from srs.md / features.md / traceability.md
+  FR-11 PENDING remaining: False
+  UNPAID/PAID/FAILED present in srs.md: True
+  UNPAID/PAID/FAILED present in features.md: True
+Check: Referenced test file paths in docs/traceability.md exist on disk
+  client/tests/sprint-1/Catalog.test.tsx: OK
+  client/tests/sprint-1/Login.test.tsx: OK
+  client/tests/sprint-1/OperatorOrders.test.tsx: OK
+  server/tests/sprint-1/auth.api.test.ts: OK
+  server/tests/sprint-1/authorization.api.test.ts: OK
+  server/tests/sprint-1/catalog.api.test.ts: OK
+  server/tests/sprint-1/operator-orders.api.test.ts: OK
+  server/tests/sprint-1/orders-access.api.test.ts: OK
+  server/tests/sprint-1/orders-create.api.test.ts: OK
