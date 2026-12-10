@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { getOperatorOrders, acceptOrder, Order, formatTHB } from "../api.js";
+import { getOperatorOrders, acceptOrder, rejectOrder, Order, formatTHB } from "../api.js";
 
 export const OperatorOrders: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -7,6 +7,9 @@ export const OperatorOrders: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [acceptingId, setAcceptingId] = useState<number | null>(null);
+  const [rejectingOrderId, setRejectingOrderId] = useState<number | null>(null);
+  const [rejectReason, setRejectReason] = useState<string>("");
+  const [rejectingBusy, setRejectingBusy] = useState<boolean>(false);
 
   const fetchOrders = async () => {
     try {
@@ -37,6 +40,30 @@ export const OperatorOrders: React.FC = () => {
       setError(err?.message || `Failed to accept order #${orderId}`);
     } finally {
       setAcceptingId(null);
+    }
+  };
+
+  const handleRejectSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rejectingOrderId || rejectingBusy) return;
+    const trimmed = rejectReason.trim();
+    if (!trimmed) {
+      setError("Rejection reason is required.");
+      return;
+    }
+    try {
+      setRejectingBusy(true);
+      setError(null);
+      setSuccessMessage(null);
+      await rejectOrder(rejectingOrderId, trimmed);
+      setOrders((prev) => prev.filter((o) => o.id !== rejectingOrderId));
+      setSuccessMessage(`Order #${rejectingOrderId} rejected.`);
+      setRejectingOrderId(null);
+      setRejectReason("");
+    } catch (err: any) {
+      setError(err?.message || `Failed to reject order #${rejectingOrderId}`);
+    } finally {
+      setRejectingBusy(false);
     }
   };
 
@@ -90,6 +117,42 @@ export const OperatorOrders: React.FC = () => {
         </div>
       )}
 
+      {rejectingOrderId !== null && (
+        <form onSubmit={handleRejectSubmit} className="alert alert-warning p-3 mb-3" role="dialog">
+          <div className="fw-semibold small mb-2">Reject Order #{rejectingOrderId} — Required Reason:</div>
+          <div className="d-flex gap-2">
+            <input
+              type="text"
+              className="form-control form-control-sm"
+              placeholder="Enter rejection reason (1–200 chars)"
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              maxLength={200}
+              data-testid="reject-reason-input"
+            />
+            <button
+              type="submit"
+              className="btn btn-danger btn-sm text-nowrap"
+              disabled={rejectingBusy}
+              data-testid="confirm-reject-btn"
+            >
+              {rejectingBusy ? "Rejecting..." : "Confirm Reject"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-secondary btn-sm"
+              onClick={() => {
+                setRejectingOrderId(null);
+                setRejectReason("");
+              }}
+              disabled={rejectingBusy}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
       {orders.length === 0 ? (
         <div className="text-center py-5" data-testid="operator-orders-empty">
           <div className="display-6 text-muted mb-2">✓</div>
@@ -141,24 +204,38 @@ export const OperatorOrders: React.FC = () => {
                     <td className="text-muted small">{formatDate(order.createdAt)}</td>
                     <td className="text-end fw-bold">{formatTHB(order.totalMinor)}</td>
                     <td className="text-center">
-                      <button
-                        className="btn btn-sm btn-success px-3"
-                        onClick={() => handleAccept(order.id)}
-                        disabled={isAccepting}
-                      >
-                        {isAccepting ? (
-                          <>
-                            <span
-                              className="spinner-border spinner-border-sm me-1"
-                              role="status"
-                              aria-hidden="true"
-                            ></span>
-                            Accepting...
-                          </>
-                        ) : (
-                          "Accept"
-                        )}
-                      </button>
+                      <div className="d-flex justify-content-center gap-1">
+                        <button
+                          className="btn btn-sm btn-success px-3"
+                          onClick={() => handleAccept(order.id)}
+                          disabled={isAccepting || rejectingBusy}
+                        >
+                          {isAccepting ? (
+                            <>
+                              <span
+                                className="spinner-border spinner-border-sm me-1"
+                                role="status"
+                                aria-hidden="true"
+                              ></span>
+                              Accepting...
+                            </>
+                          ) : (
+                            "Accept"
+                          )}
+                        </button>
+                        <button
+                          className="btn btn-sm btn-outline-danger"
+                          onClick={() => {
+                            setRejectingOrderId(order.id);
+                            setRejectReason("");
+                            setError(null);
+                          }}
+                          disabled={isAccepting || rejectingBusy}
+                          data-testid={`reject-order-btn-${order.id}`}
+                        >
+                          Reject
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );

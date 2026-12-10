@@ -1,0 +1,57 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import React from "react";
+import { OrderDetail } from "../../src/components/OrderDetail.js";
+import * as api from "../../src/api.js";
+
+describe("D2-07: OrderDetail Cancel & Rejection UI (F-07 / AC-29)", () => {
+  const baseOrder: api.Order = {
+    id: 701,
+    customerId: 1,
+    status: "PLACED",
+    totalMinor: 50000,
+    createdAt: new Date().toISOString(),
+    acceptedAt: null,
+    acceptedByOperatorId: null,
+    items: [],
+  };
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("[TEST-39][AC-29] shows Cancel Order button with confirmation only on PLACED orders and updates to CANCELLED", async () => {
+    const cancelledOrder: api.Order = { ...baseOrder, status: "CANCELLED" };
+    const cancelSpy = vi.spyOn(api, "cancelOrder").mockResolvedValue(cancelledOrder);
+
+    render(<OrderDetail order={baseOrder} onBack={vi.fn()} />);
+
+    const cancelBtn = screen.getByTestId("cancel-order-button");
+    expect(cancelBtn).toBeInTheDocument();
+    fireEvent.click(cancelBtn);
+
+    const confirmBtn = screen.getByTestId("confirm-cancel-order-button");
+    fireEvent.click(confirmBtn);
+
+    await waitFor(() => {
+      expect(cancelSpy).toHaveBeenCalledWith(701);
+    });
+    expect(screen.getByTestId("order-status-badge")).toHaveTextContent("CANCELLED");
+  });
+
+  it("[TEST-39][AC-29] hides Cancel button when ACCEPTED and displays rejectionReason on REJECTED order", () => {
+    const { rerender } = render(
+      <OrderDetail order={{ ...baseOrder, status: "ACCEPTED" }} onBack={vi.fn()} />
+    );
+    expect(screen.queryByTestId("cancel-order-button")).not.toBeInTheDocument();
+
+    rerender(
+      <OrderDetail
+        order={{ ...baseOrder, status: "REJECTED", rejectionReason: "Out of stock in warehouse" } as any}
+        onBack={vi.fn()}
+      />
+    );
+    expect(screen.getByTestId("order-status-badge")).toHaveTextContent("REJECTED");
+    expect(screen.getByTestId("order-rejection-reason")).toHaveTextContent("Out of stock in warehouse");
+  });
+});

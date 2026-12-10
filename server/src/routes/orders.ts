@@ -3,6 +3,7 @@ import { getPrisma } from "../prisma.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { calculateOrderPricing, OrderValidationError, OrderItemInput } from "../domain/pricing.js";
 import { parsePositiveIntId } from "../domain/parseId.js";
+import { canTransition, OrderStatus, PaymentStatus } from "../domain/orderStateMachine.js";
 
 export const ordersRouter = Router();
 const prisma = getPrisma();
@@ -171,5 +172,77 @@ ordersRouter.get("/:id", requireAuth, async (req: Request, res: Response) => {
     return res.status(200).json({ order });
   } catch (err: any) {
     return res.status(500).json({ error: "Failed to retrieve order: " + (err?.message || "Internal error") });
+  }
+});
+
+/**
+ * POST /api/orders/:id/cancel
+ * Customer cancels their own PLACED order, restoring stock atomically.
+ * F-07 / AC-26, AC-27, AC-28
+ */
+ordersRouter.post("/:id/cancel", requireAuth, requireRole("CUSTOMER"), async (req: Request, res: Response) => {
+  try {
+    const id = parsePositiveIntId(req.params.id);
+    if (id === null) {
+      return res.status(400).json({ error: "Invalid order ID" });
+    }
+
+    const order = await prisma.order.findUnique({
+      where: { id },
+      include: { items: true },
+    });
+
+    if (!order || order.customerId !== req.user!.id) {
+      return res.status(404).json({ error: "Order not found" });
+    }
+
+    const check = canTransition(
+      order.status as OrderStatus,
+      "CANCELLED",
+      "CUSTOMER",
+      order.paymentStatus as PaymentStatus
+    );
+    if (!check.allowed) {
+      return res.status(409).json({ error: check.reason || "Order cannot be cancelled in its current state" });
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const result = await tx.order.updateMany({
+        where: { id, status: "PLACED", paymentStatus: { not: "PAID" } },
+        data: { status: "CANCELLED", cancelledAt: new Date() },
+      });
+      if (result.count === 0) {
+        return null;
+      }
+
+      for (const item of order.items) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: { stockQuantity: { increment: item.quantity } },
+        });
+      }
+
+      await tx.orderStatusHistory.create({
+        data: {
+          orderId: id,
+          fromStatus: "PLACED",
+          toStatus: "CANCELLED",
+          changedByUserId: req.user!.id,
+        },
+      });
+
+      return tx.order.findUnique({
+        where: { id },
+        include: { items: { include: { product: true } } },
+      });
+    });
+
+    if (!updated) {
+      return res.status(409).json({ error: "Order state changed concurrently and cannot be cancelled" });
+    }
+
+    return res.status(200).json({ order: updated });
+  } catch (err: any) {
+    return res.status(500).json({ error: "Failed to cancel order: " + (err?.message || "Internal error") });
   }
 });

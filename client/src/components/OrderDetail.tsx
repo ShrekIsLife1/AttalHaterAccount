@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Order, getOrderById, formatTHB } from "../api.js";
+import { Order, getOrderById, cancelOrder, formatTHB } from "../api.js";
 
 interface OrderDetailProps {
   orderId?: number;
@@ -17,6 +17,9 @@ export const OrderDetail: React.FC<OrderDetailProps> = ({
   const [order, setOrder] = useState<Order | null>(initialOrder || null);
   const [loading, setLoading] = useState<boolean>(!initialOrder && !!orderId);
   const [error, setError] = useState<string | null>(null);
+  const [showCancelConfirm, setShowCancelConfirm] = useState<boolean>(false);
+  const [cancelling, setCancelling] = useState<boolean>(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialOrder) {
@@ -76,6 +79,21 @@ export const OrderDetail: React.FC<OrderDetailProps> = ({
     );
   }
 
+  const handleCancelOrder = async () => {
+    if (!order || cancelling) return;
+    try {
+      setCancelling(true);
+      setActionError(null);
+      const updated = await cancelOrder(order.id);
+      setOrder(updated);
+      setShowCancelConfirm(false);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to cancel order");
+    } finally {
+      setCancelling(false);
+    }
+  };
+
   return (
     <div className="card shadow-sm border-0 p-4" data-testid="order-detail-view">
       <div className="d-flex justify-content-between align-items-start mb-4">
@@ -84,8 +102,10 @@ export const OrderDetail: React.FC<OrderDetailProps> = ({
             <h2 className="h4 fw-bold mb-0">Order #{order.id}</h2>
             <span
               className={`badge ${
-                order.status === "ACCEPTED"
+                order.status === "ACCEPTED" || order.status === "COMPLETED"
                   ? "bg-success-subtle text-success border border-success-subtle"
+                  : order.status === "REJECTED" || order.status === "CANCELLED"
+                  ? "bg-danger-subtle text-danger border border-danger-subtle"
                   : "bg-primary-subtle text-primary border border-primary-subtle"
               } px-2 py-1`}
               data-testid="order-status-badge"
@@ -102,10 +122,57 @@ export const OrderDetail: React.FC<OrderDetailProps> = ({
             </div>
           )}
         </div>
-        <button className="btn btn-outline-secondary btn-sm" onClick={onBack} data-testid="back-button">
-          &larr; {backLabel}
-        </button>
+        <div className="d-flex gap-2">
+          {order.status === "PLACED" && (
+            <button
+              className="btn btn-outline-danger btn-sm"
+              onClick={() => setShowCancelConfirm(true)}
+              disabled={cancelling}
+              data-testid="cancel-order-button"
+            >
+              Cancel Order
+            </button>
+          )}
+          <button className="btn btn-outline-secondary btn-sm" onClick={onBack} data-testid="back-button">
+            &larr; {backLabel}
+          </button>
+        </div>
       </div>
+
+      {actionError && (
+        <div className="alert alert-danger py-2 small mb-3" role="alert">
+          {actionError}
+        </div>
+      )}
+
+      {order.status === "REJECTED" && order.rejectionReason && (
+        <div className="alert alert-danger py-2 small mb-3" role="alert" data-testid="order-rejection-reason">
+          <strong>Rejection Reason:</strong> {order.rejectionReason}
+        </div>
+      )}
+
+      {showCancelConfirm && order.status === "PLACED" && (
+        <div className="alert alert-warning d-flex justify-content-between align-items-center mb-3" role="dialog">
+          <span className="small fw-semibold">Confirm cancelling Order #{order.id}? Stock will be restored.</span>
+          <div className="d-flex gap-2">
+            <button
+              className="btn btn-danger btn-sm"
+              onClick={handleCancelOrder}
+              disabled={cancelling}
+              data-testid="confirm-cancel-order-button"
+            >
+              {cancelling ? "Cancelling..." : "Confirm Cancel"}
+            </button>
+            <button
+              className="btn btn-outline-secondary btn-sm"
+              onClick={() => setShowCancelConfirm(false)}
+              disabled={cancelling}
+            >
+              Keep Order
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="table-responsive mb-4">
         <table className="table align-middle" data-testid="order-items-table">
