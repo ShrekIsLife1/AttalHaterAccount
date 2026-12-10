@@ -67,7 +67,7 @@ def build_md(pages=None):
         for title, rel in items:
             p = os.path.join(ROOT, rel)
             if os.path.exists(p):
-                cells.append(f'<td style="width:50%; border:none; padding:4pt;"><div style="font-weight:bold; font-size:8pt; margin-bottom:2pt;">{title}</div><img src="{p}" style="width:100%; border:0.5pt solid #cbd5e0;"/></td>')
+                cells.append(f'<td style="width:50%; border:none; padding:4pt;"><div style="font-weight:bold; font-size:8pt; margin-bottom:2pt;">{title}</div><img src="{rel}" style="width:100%; border:0.5pt solid #cbd5e0;"/></td>')
         rows = []
         for i in range(0, len(cells), 2):
             pair = cells[i:i+2]
@@ -212,7 +212,7 @@ def render(md_text, out_path):
     html = f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{html_body}</body></html>"
     mediabox = pymupdf.paper_rect("a4")
     where = mediabox + (38, 42, -38, -42)
-    story = pymupdf.Story(html=html)
+    story = pymupdf.Story(html=html, archive=pymupdf.Archive(ROOT))
     writer = pymupdf.DocumentWriter(out_path)
     more = 1
     while more:
