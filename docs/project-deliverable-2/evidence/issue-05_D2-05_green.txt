@@ -1,0 +1,156 @@
+
+> unimerch-server@1.0.0 test
+> vitest run --run tests/sprint-2/
+
+
+ RUN  v2.1.9 /home/meownux/Documents/Linux/SWE/Vinted/AttalHaterAccount/server
+
+ ✓ tests/sprint-2/order-state-machine.unit.test.ts (2 tests) 6ms
+ ✓ tests/sprint-2/migration-backfill.api.test.ts (2 tests) 45ms
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  13:47:09
+   Duration  431ms (transform 33ms, setup 0ms, collect 56ms, tests 50ms, environment 0ms, prepare 85ms)
+
+
+> unimerch-server@1.0.0 test
+> vitest run --run
+
+
+ RUN  v2.1.9 /home/meownux/Documents/Linux/SWE/Vinted/AttalHaterAccount/server
+
+stdout | tests/sprint-1/e2e-workflow.api.test.ts > E2E Integration & Complete Workflow Journey (AC-19, AC-20 / TEST-24, TEST-25, TEST-26)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/e2e-workflow.api.test.ts > E2E Integration & Complete Workflow Journey (AC-19, AC-20 / TEST-24, TEST-25, TEST-26) > TEST-24: Complete Customer Purchasing Journey (AC-19 / F-01..F-04) > completes full flow: customer login -> browse catalog -> place multi-item order -> verify DB stock decrement -> verify order in My Orders
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/e2e-workflow.api.test.ts > E2E Integration & Complete Workflow Journey (AC-19, AC-20 / TEST-24, TEST-25, TEST-26) > TEST-25: Complete Operator Order Processing Journey (AC-19 / F-05) > completes full flow: customer places order -> operator logs in -> views queue -> accepts order -> order status is ACCEPTED in DB and customer view
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/e2e-workflow.api.test.ts > E2E Integration & Complete Workflow Journey (AC-19, AC-20 / TEST-24, TEST-25, TEST-26) > TEST-26: Access Boundaries & Failure Guard Rails (AC-20 / BR-04, BR-08, NFR-01) > enforces access boundaries: unauthenticated access redirects/401, customer role forbidden from operator queue, out-of-stock atomic rejection
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/sprint-1/e2e-workflow.api.test.ts (3 tests) 639ms
+stdout | tests/sprint-1/authorization.api.test.ts > Issue #13: Cross-Cutting Authorization Hardening & Permission Matrix (AC-03, AC-12, AC-13, AC-17 / NFR-01, BR-05, BR-07, BR-08)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/sprint-1/authorization.api.test.ts (18 tests) 501ms
+stdout | tests/sprint-1/operator-orders.api.test.ts > Operator Order Queue & Single-Step Acceptance (F-05 / AC-13..AC-16 / TEST-16, TEST-17, TEST-19, TEST-20)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/operator-orders.api.test.ts > Operator Order Queue & Single-Step Acceptance (F-05 / AC-13..AC-16 / TEST-16, TEST-17, TEST-19, TEST-20) > TEST-16: RBAC Protection on Operator Endpoints (AC-13 / BR-08) > returns HTTP 401 Unauthorized when unauthenticated for GET and PATCH
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/operator-orders.api.test.ts > Operator Order Queue & Single-Step Acceptance (F-05 / AC-13..AC-16 / TEST-16, TEST-17, TEST-19, TEST-20) > TEST-16: RBAC Protection on Operator Endpoints (AC-13 / BR-08) > returns HTTP 403 Forbidden when a CUSTOMER attempts to access GET /api/operator/orders
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/operator-orders.api.test.ts > Operator Order Queue & Single-Step Acceptance (F-05 / AC-13..AC-16 / TEST-16, TEST-17, TEST-19, TEST-20) > TEST-16: RBAC Protection on Operator Endpoints (AC-13 / BR-08) > returns HTTP 403 Forbidden when a CUSTOMER attempts to call PATCH /api/operator/orders/:id/accept
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/operator-orders.api.test.ts > Operator Order Queue & Single-Step Acceptance (F-05 / AC-13..AC-16 / TEST-16, TEST-17, TEST-19, TEST-20) > TEST-16: RBAC Protection on Operator Endpoints (AC-13 / BR-08) > allows authenticated OPERATOR to access GET /api/operator/orders
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/operator-orders.api.test.ts > Operator Order Queue & Single-Step Acceptance (F-05 / AC-13..AC-16 / TEST-16, TEST-17, TEST-19, TEST-20) > TEST-17: Operator Orders Queue Listing (AC-14 / FR-09) > returns only PLACED orders, ordered chronologically (oldest first: createdAt ASC)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/operator-orders.api.test.ts > Operator Order Queue & Single-Step Acceptance (F-05 / AC-13..AC-16 / TEST-16, TEST-17, TEST-19, TEST-20) > TEST-19: Single-Step Acceptance Transition (AC-15 / BR-04 / FR-10) > transitions order status from PLACED to ACCEPTED, records acceptedAt and acceptedByOperatorId
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/operator-orders.api.test.ts > Operator Order Queue & Single-Step Acceptance (F-05 / AC-13..AC-16 / TEST-16, TEST-17, TEST-19, TEST-20) > TEST-20: State Machine Conflict Guard & 404 on Invalid Acceptance (AC-16 / BR-04) > returns HTTP 409 Conflict when attempting to accept an already ACCEPTED order
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/operator-orders.api.test.ts > Operator Order Queue & Single-Step Acceptance (F-05 / AC-13..AC-16 / TEST-16, TEST-17, TEST-19, TEST-20) > TEST-20: State Machine Conflict Guard & 404 on Invalid Acceptance (AC-16 / BR-04) > returns HTTP 404 Not Found when order ID does not exist
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/operator-orders.api.test.ts > Operator Order Queue & Single-Step Acceptance (F-05 / AC-13..AC-16 / TEST-16, TEST-17, TEST-19, TEST-20) > TEST-20: State Machine Conflict Guard & 404 on Invalid Acceptance (AC-16 / BR-04) > returns HTTP 400 Bad Request when order ID is not a valid number
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/sprint-1/operator-orders.api.test.ts (9 tests) 972ms
+stdout | tests/sprint-1/orders-create.api.test.ts > Order Placement API (F-03 / AC-06..AC-10 / TEST-07, TEST-08, TEST-10, TEST-11, TEST-12)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/orders-create.api.test.ts > Order Placement API (F-03 / AC-06..AC-10 / TEST-07, TEST-08, TEST-10, TEST-11, TEST-12) > TEST-07: Valid multi-item order placement & atomic stock decrement (AC-06) > creates an order in PLACED status, snapshots prices, and atomically decrements inventory
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/orders-create.api.test.ts > Order Placement API (F-03 / AC-06..AC-10 / TEST-07, TEST-08, TEST-10, TEST-11, TEST-12) > TEST-08: Authoritative server pricing (AC-07 / BR-03) > ignores client-sent total, price, unitPrice, or customerId and recalculates from DB
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/orders-create.api.test.ts > Order Placement API (F-03 / AC-06..AC-10 / TEST-07, TEST-08, TEST-10, TEST-11, TEST-12) > TEST-10: Order line constraint validation (AC-08 / BR-06) > rejects empty items array with HTTP 400
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/orders-create.api.test.ts > Order Placement API (F-03 / AC-06..AC-10 / TEST-07, TEST-08, TEST-10, TEST-11, TEST-12) > TEST-10: Order line constraint validation (AC-08 / BR-06) > rejects invalid quantities (0, negative, > 10) with HTTP 400
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/orders-create.api.test.ts > Order Placement API (F-03 / AC-06..AC-10 / TEST-07, TEST-08, TEST-10, TEST-11, TEST-12) > TEST-10: Order line constraint validation (AC-08 / BR-06) > rejects duplicate product lines in a single order payload with HTTP 400
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/orders-create.api.test.ts > Order Placement API (F-03 / AC-06..AC-10 / TEST-07, TEST-08, TEST-10, TEST-11, TEST-12) > TEST-11: Rejection on inactive product or stockout with atomic rollback (AC-09) > rejects order containing an inactive product and creates zero order records
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/orders-create.api.test.ts > Order Placement API (F-03 / AC-06..AC-10 / TEST-07, TEST-08, TEST-10, TEST-11, TEST-12) > TEST-11: Rejection on inactive product or stockout with atomic rollback (AC-09) > rejects order when requested quantity exceeds available stock and leaves stock unchanged
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/orders-create.api.test.ts > Order Placement API (F-03 / AC-06..AC-10 / TEST-07, TEST-08, TEST-10, TEST-11, TEST-12) > TEST-12: Price snapshot immutability across catalog price updates (AC-10) > preserves historical unitPriceAtOrder even after product catalog price changes in DB
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/orders-create.api.test.ts > Order Placement API (F-03 / AC-06..AC-10 / TEST-07, TEST-08, TEST-10, TEST-11, TEST-12) > Role & Authentication Restrictions (BR-08 / NFR-01) > returns HTTP 401 when unauthenticated
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/orders-create.api.test.ts > Order Placement API (F-03 / AC-06..AC-10 / TEST-07, TEST-08, TEST-10, TEST-11, TEST-12) > Role & Authentication Restrictions (BR-08 / NFR-01) > returns HTTP 403 when an OPERATOR attempts to place an order
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/sprint-1/orders-create.api.test.ts (10 tests) 995ms
+stdout | tests/sprint-1/auth.api.test.ts > Authentication & Session RBAC (F-01 / AC-01..AC-04, AC-13)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/sprint-1/auth.api.test.ts (12 tests) 579ms
+stdout | tests/sprint-1/orders-access.api.test.ts > Customer Order Access & Ownership Isolation (F-04 / AC-11, AC-12 / TEST-13, TEST-15)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/sprint-1/orders-access.api.test.ts (5 tests) 286ms
+stdout | tests/sprint-1/catalog.api.test.ts > Product Catalog API (F-02 / AC-05 / TEST-05)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/catalog.api.test.ts > Product Catalog API (F-02 / AC-05 / TEST-05) > TEST-05: GET /api/products — active catalog with stock availability (AC-05) > returns HTTP 200 with empty array when no active products exist
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/sprint-1/catalog.api.test.ts (6 tests) 195ms
+ ✓ tests/sprint-1/orders-pricing.unit.test.ts (9 tests) 5ms
+ ✓ tests/lab5/env-example.test.ts (1 test) 10ms
+stdout | tests/sprint-1/order-id-validation.api.test.ts > Issue #84 / L6-09.2: Strict positive integer order ID validation (F-04, F-05)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/sprint-1/order-id-validation.api.test.ts (2 tests) 284ms
+stdout | tests/sprint-1/persistence.api.test.ts > Persistence & Seed Foundation (AC-17 / TEST-21)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/sprint-1/persistence.api.test.ts > Persistence & Seed Foundation (AC-17 / TEST-21) > is idempotent: running seed a second time produces no duplicates or constraint errors
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/sprint-1/persistence.api.test.ts (4 tests) 215ms
+ ✓ tests/lab5/config.unit.test.ts (3 tests) 5ms
+ ✓ tests/sprint-2/order-state-machine.unit.test.ts (2 tests) 5ms
+ ✓ tests/sprint-2/migration-backfill.api.test.ts (2 tests) 41ms
+stdout | tests/lab5/session-persistence.api.test.ts > TEST-L5-08: Session DB Persistence across app restarts (API)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/lab5/session-persistence.api.test.ts (1 test) 194ms
+stdout | tests/lab5/seed-config.test.ts > TEST-L5-09: Safe Production Seed & Idempotency (Unit/API) > seed is idempotent and running twice does not duplicate records
+Seeding completed successfully: 5 users and 8 products upserted.
+
+stdout | tests/lab5/seed-config.test.ts > TEST-L5-09: Safe Production Seed & Idempotency (Unit/API) > seed is idempotent and running twice does not duplicate records
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/lab5/seed-config.test.ts (2 tests) 190ms
+ ✓ tests/lab5/health.api.test.ts (2 tests) 36ms
+ ✓ tests/lab5/version.api.test.ts (1 test) 18ms
+ ✓ tests/lab-01/health.test.ts (1 test) 18ms
+ ↓ tests/lab-01/categories.test.ts (1 test | 1 skipped)
+
+ Test Files  19 passed | 1 skipped (20)
+      Tests  93 passed | 1 todo (94)
+   Start at  13:47:10
+   Duration  9.54s (transform 155ms, setup 0ms, collect 1.67s, tests 5.19s, environment 3ms, prepare 684ms)
+
