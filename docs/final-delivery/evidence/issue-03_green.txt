@@ -1,0 +1,31 @@
+
+ RUN  v2.1.9 /home/meownux/Documents/Linux/SWE/Vinted/AttalHaterAccount/server
+
+stdout | tests/sprint-3/performance-sla.api.test.ts > D2-14: F-12 Latency SLA & Uniform Error Hardening (AC-47 / TEST-60 / NFR-05, NFR-07)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/sprint-3/performance-sla.api.test.ts (2 tests) 335ms
+stdout | tests/sprint-3/performance.api.test.ts > FD-03: NFR-05 10-line Order Creation Latency Benchmark (N=20)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/sprint-3/performance.api.test.ts (1 test) 406ms
+stdout | tests/sprint-3/error-format.api.test.ts > FD-03: NFR-07 Uniform Safe Error Envelope
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/sprint-3/error-format.api.test.ts (1 test) 186ms
+
+ Test Files  3 passed (3)
+      Tests  4 passed (4)
+   Start at  18:25:59
+   Duration  1.71s (transform 83ms, setup 0ms, collect 405ms, tests 927ms, environment 0ms, prepare 90ms)
+
+
+ RUN  v2.1.9 /home/meownux/Documents/Linux/SWE/Vinted/AttalHaterAccount/client
+
+ ✓ tests/sprint-3/ErrorStates.test.tsx (1 test) 65ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:26:01
+   Duration  741ms (transform 72ms, setup 38ms, collect 90ms, tests 65ms, environment 257ms, prepare 83ms)
+

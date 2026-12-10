@@ -11,7 +11,7 @@
 | ID | Gap | Cost | Issue |
 |---|---|---|---|
 | `F-11` | Already implemented & tested (`search-filter.api.test.ts`, `SearchFilter.test.tsx`) | — | FD-02 (skip) |
-| `NFR-07`, `NFR-05`, `NFR-06`, UI retry | Need uniform error-format matrix test, `nfr05-latency.txt`, `nfr06-manual.md`, `ErrorStates.test.tsx` | S | FD-03 |
+| `NFR-07`, `NFR-05`, UI retry | Done in `FD-03` (`d245baa` RED → GREEN); `nfr06-manual.md` ready for human | — | FD-03 (done) |
 | Skipped/todo tests & open defects | 1 skipped server file (`categories.test.ts`), 1 server todo, 2 client todos | S | FD-04 |
 | All-endpoint AuthZ matrix + API lifecycle | Table-driven 401/403/404 matrix for all Sprint 1–3 routes + full lifecycle arithmetic test | M | FD-05 |
 | Verification scripts & matrices | `final-verify.sh` + `gen-traceability.mjs` -> `traceability-final.md` & `completion-table.md` | M | FD-06 |
