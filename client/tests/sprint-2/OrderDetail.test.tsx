@@ -54,4 +54,59 @@ describe("D2-07: OrderDetail Cancel & Rejection UI (F-07 / AC-29)", () => {
     expect(screen.getByTestId("order-status-badge")).toHaveTextContent("REJECTED");
     expect(screen.getByTestId("order-rejection-reason")).toHaveTextContent("Out of stock in warehouse");
   });
+
+  it("[TEST-43][AC-33] renders read-only chronological statusHistory timeline for customer without fulfillment controls", () => {
+    const orderWithHistory: any = {
+      ...baseOrder,
+      status: "READY",
+      paymentStatus: "PAID",
+      statusHistory: [
+        {
+          id: 1,
+          orderId: 701,
+          fromStatus: null,
+          toStatus: "PLACED",
+          changedByUserId: 1,
+          createdAt: "2026-12-10T08:00:00.000Z",
+        },
+        {
+          id: 2,
+          orderId: 701,
+          fromStatus: "PLACED",
+          toStatus: "ACCEPTED",
+          changedByUserId: 4,
+          createdAt: "2026-12-10T08:05:00.000Z",
+        },
+        {
+          id: 3,
+          orderId: 701,
+          fromStatus: "ACCEPTED",
+          toStatus: "PREPARING",
+          changedByUserId: 4,
+          createdAt: "2026-12-10T08:10:00.000Z",
+        },
+        {
+          id: 4,
+          orderId: 701,
+          fromStatus: "PREPARING",
+          toStatus: "READY",
+          changedByUserId: 4,
+          createdAt: "2026-12-10T08:15:00.000Z",
+        },
+      ],
+    };
+
+    render(<OrderDetail order={orderWithHistory} onBack={vi.fn()} />);
+
+    const timeline = screen.getByTestId("order-status-history");
+    expect(timeline).toBeInTheDocument();
+    expect(timeline).toHaveTextContent("PLACED");
+    expect(timeline).toHaveTextContent("ACCEPTED");
+    expect(timeline).toHaveTextContent("PREPARING");
+    expect(timeline).toHaveTextContent("READY");
+
+    expect(screen.queryByRole("button", { name: /Start Preparing/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Mark Ready/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Complete$/i })).not.toBeInTheDocument();
+  });
 });

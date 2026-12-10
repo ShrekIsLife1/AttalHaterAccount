@@ -1,12 +1,21 @@
 import React, { useState, useEffect } from "react";
-import { getOperatorOrders, acceptOrder, rejectOrder, Order, formatTHB } from "../api.js";
+import {
+  getOperatorOrders,
+  acceptOrder,
+  rejectOrder,
+  prepareOrder,
+  readyOrder,
+  completeOrder,
+  Order,
+  formatTHB,
+} from "../api.js";
 
 export const OperatorOrders: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [acceptingId, setAcceptingId] = useState<number | null>(null);
+  const [busyOrderId, setBusyOrderId] = useState<number | null>(null);
   const [rejectingOrderId, setRejectingOrderId] = useState<number | null>(null);
   const [rejectReason, setRejectReason] = useState<string>("");
   const [rejectingBusy, setRejectingBusy] = useState<boolean>(false);
@@ -15,7 +24,7 @@ export const OperatorOrders: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await getOperatorOrders();
+      const data = await getOperatorOrders("active");
       setOrders(data);
     } catch (err: any) {
       setError(err?.message || "Failed to load incoming orders");
@@ -30,7 +39,7 @@ export const OperatorOrders: React.FC = () => {
 
   const handleAccept = async (orderId: number) => {
     try {
-      setAcceptingId(orderId);
+      setBusyOrderId(orderId);
       setError(null);
       setSuccessMessage(null);
       await acceptOrder(orderId);
@@ -39,7 +48,26 @@ export const OperatorOrders: React.FC = () => {
     } catch (err: any) {
       setError(err?.message || `Failed to accept order #${orderId}`);
     } finally {
-      setAcceptingId(null);
+      setBusyOrderId(null);
+    }
+  };
+
+  const handleFulfillmentStep = async (
+    orderId: number,
+    action: (id: number) => Promise<Order>,
+    verb: string
+  ) => {
+    try {
+      setBusyOrderId(orderId);
+      setError(null);
+      setSuccessMessage(null);
+      const updated = await action(orderId);
+      setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)));
+      setSuccessMessage(`Order #${orderId} moved to ${updated.status}.`);
+    } catch (err: any) {
+      setError(err?.message || `Failed to ${verb} order #${orderId}`);
+    } finally {
+      setBusyOrderId(null);
     }
   };
 
@@ -76,6 +104,32 @@ export const OperatorOrders: React.FC = () => {
     }
   };
 
+  const getStatusBadgeClass = (status: string) => {
+    switch (status) {
+      case "COMPLETED":
+        return "bg-success";
+      case "READY":
+        return "bg-info text-dark";
+      case "PREPARING":
+        return "bg-warning text-dark";
+      case "ACCEPTED":
+        return "bg-primary";
+      default:
+        return "bg-secondary";
+    }
+  };
+
+  const getPaymentBadgeClass = (paymentStatus?: string) => {
+    switch (paymentStatus) {
+      case "PAID":
+        return "bg-success-subtle text-success border border-success-subtle";
+      case "FAILED":
+        return "bg-danger-subtle text-danger border border-danger-subtle";
+      default:
+        return "bg-warning-subtle text-warning-emphasis border border-warning-subtle";
+    }
+  };
+
   if (loading) {
     return (
       <div className="card shadow-sm p-4 text-center" data-testid="operator-orders-loading">
@@ -93,13 +147,13 @@ export const OperatorOrders: React.FC = () => {
         <div>
           <h2 className="h4 fw-bold mb-1">Incoming Orders Queue</h2>
           <p className="text-muted small mb-0">
-            Real-time queue of customer orders awaiting operator acceptance and preparation.
+            Real-time queue of customer orders awaiting operator acceptance and fulfillment.
           </p>
         </div>
         <button
           className="btn btn-sm btn-outline-secondary"
           onClick={fetchOrders}
-          disabled={loading || acceptingId !== null}
+          disabled={loading || busyOrderId !== null}
         >
           ↻ Refresh Queue
         </button>
@@ -167,20 +221,23 @@ export const OperatorOrders: React.FC = () => {
                 <th scope="col" style={{ width: "90px" }}>Order</th>
                 <th scope="col">Customer</th>
                 <th scope="col">Items</th>
+                <th scope="col">Status</th>
+                <th scope="col">Payment</th>
                 <th scope="col">Placed At</th>
                 <th scope="col" className="text-end">Total</th>
-                <th scope="col" className="text-center" style={{ width: "140px" }}>Action</th>
+                <th scope="col" className="text-center" style={{ width: "210px" }}>Action</th>
               </tr>
             </thead>
             <tbody>
               {orders.map((order) => {
-                const isAccepting = acceptingId === order.id;
+                const isBusy = busyOrderId === order.id;
                 const customerEmail =
                   (order as any).customer?.email ||
                   (order as any).customerEmail ||
                   `Customer #${order.customerId}`;
                 const totalItemCount =
                   order.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+                const paymentStatus = order.paymentStatus || "UNPAID";
 
                 return (
                   <tr key={order.id} data-testid={`order-row-${order.id}`}>
@@ -201,40 +258,94 @@ export const OperatorOrders: React.FC = () => {
                           .join(", ")}
                       </small>
                     </td>
+                    <td>
+                      <span
+                        className={`badge ${getStatusBadgeClass(order.status)}`}
+                        data-testid={`operator-order-status-${order.id}`}
+                      >
+                        {order.status}
+                      </span>
+                    </td>
+                    <td>
+                      <span
+                        className={`badge ${getPaymentBadgeClass(paymentStatus)}`}
+                        data-testid={`payment-status-badge-${order.id}`}
+                      >
+                        {paymentStatus}
+                      </span>
+                    </td>
                     <td className="text-muted small">{formatDate(order.createdAt)}</td>
                     <td className="text-end fw-bold">{formatTHB(order.totalMinor)}</td>
                     <td className="text-center">
-                      <div className="d-flex justify-content-center gap-1">
-                        <button
-                          className="btn btn-sm btn-success px-3"
-                          onClick={() => handleAccept(order.id)}
-                          disabled={isAccepting || rejectingBusy}
-                        >
-                          {isAccepting ? (
-                            <>
-                              <span
-                                className="spinner-border spinner-border-sm me-1"
-                                role="status"
-                                aria-hidden="true"
-                              ></span>
-                              Accepting...
-                            </>
-                          ) : (
-                            "Accept"
-                          )}
-                        </button>
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          onClick={() => {
-                            setRejectingOrderId(order.id);
-                            setRejectReason("");
-                            setError(null);
-                          }}
-                          disabled={isAccepting || rejectingBusy}
-                          data-testid={`reject-order-btn-${order.id}`}
-                        >
-                          Reject
-                        </button>
+                      <div className="d-flex justify-content-center align-items-center gap-1 flex-wrap">
+                        {order.status === "PLACED" && (
+                          <button
+                            className="btn btn-sm btn-success px-3"
+                            onClick={() => handleAccept(order.id)}
+                            disabled={isBusy || rejectingBusy}
+                          >
+                            {isBusy ? (
+                              <>
+                                <span
+                                  className="spinner-border spinner-border-sm me-1"
+                                  role="status"
+                                  aria-hidden="true"
+                                ></span>
+                                Accepting...
+                              </>
+                            ) : (
+                              "Accept"
+                            )}
+                          </button>
+                        )}
+                        {order.status === "ACCEPTED" && (
+                          <button
+                            className="btn btn-sm btn-primary text-nowrap"
+                            onClick={() => handleFulfillmentStep(order.id, prepareOrder, "prepare")}
+                            disabled={isBusy || rejectingBusy}
+                            data-testid={`prepare-order-btn-${order.id}`}
+                          >
+                            {isBusy ? "Updating..." : "Start Preparing"}
+                          </button>
+                        )}
+                        {order.status === "PREPARING" && (
+                          <button
+                            className="btn btn-sm btn-info text-dark text-nowrap"
+                            onClick={() => handleFulfillmentStep(order.id, readyOrder, "mark ready")}
+                            disabled={isBusy || rejectingBusy}
+                            data-testid={`ready-order-btn-${order.id}`}
+                          >
+                            {isBusy ? "Updating..." : "Mark Ready"}
+                          </button>
+                        )}
+                        {order.status === "READY" && (
+                          <button
+                            className="btn btn-sm btn-success text-nowrap"
+                            onClick={() => handleFulfillmentStep(order.id, completeOrder, "complete")}
+                            disabled={isBusy || rejectingBusy || paymentStatus !== "PAID"}
+                            title={paymentStatus !== "PAID" ? "Order must be PAID before completion" : undefined}
+                            data-testid={`complete-order-btn-${order.id}`}
+                          >
+                            {isBusy ? "Completing..." : "Complete"}
+                          </button>
+                        )}
+                        {(order.status === "PLACED" || order.status === "ACCEPTED") && (
+                          <button
+                            className="btn btn-sm btn-outline-danger"
+                            onClick={() => {
+                              setRejectingOrderId(order.id);
+                              setRejectReason("");
+                              setError(null);
+                            }}
+                            disabled={isBusy || rejectingBusy}
+                            data-testid={`reject-order-btn-${order.id}`}
+                          >
+                            Reject
+                          </button>
+                        )}
+                        {order.status === "COMPLETED" && (
+                          <span className="text-muted small">Completed</span>
+                        )}
                       </div>
                     </td>
                   </tr>

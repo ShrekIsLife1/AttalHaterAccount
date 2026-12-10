@@ -102,16 +102,32 @@ export const OrderDetail: React.FC<OrderDetailProps> = ({
             <h2 className="h4 fw-bold mb-0">Order #{order.id}</h2>
             <span
               className={`badge ${
-                order.status === "ACCEPTED" || order.status === "COMPLETED"
+                order.status === "ACCEPTED" || order.status === "COMPLETED" || order.status === "READY"
                   ? "bg-success-subtle text-success border border-success-subtle"
                   : order.status === "REJECTED" || order.status === "CANCELLED"
                   ? "bg-danger-subtle text-danger border border-danger-subtle"
+                  : order.status === "PREPARING"
+                  ? "bg-warning-subtle text-warning-emphasis border border-warning-subtle"
                   : "bg-primary-subtle text-primary border border-primary-subtle"
               } px-2 py-1`}
               data-testid="order-status-badge"
             >
               {order.status}
             </span>
+            {order.paymentStatus && (
+              <span
+                className={`badge ${
+                  order.paymentStatus === "PAID"
+                    ? "bg-success-subtle text-success border border-success-subtle"
+                    : order.paymentStatus === "FAILED"
+                    ? "bg-danger-subtle text-danger border border-danger-subtle"
+                    : "bg-secondary-subtle text-secondary border border-secondary-subtle"
+                } px-2 py-1`}
+                data-testid="order-payment-status-badge"
+              >
+                {order.paymentStatus}
+              </span>
+            )}
           </div>
           <div className="text-muted small">
             Placed on: {new Date(order.createdAt).toLocaleString()}
@@ -219,6 +235,34 @@ export const OrderDetail: React.FC<OrderDetailProps> = ({
           {formatTHB(order.totalMinor)}
         </div>
       </div>
+
+      {order.statusHistory && order.statusHistory.length > 0 && (
+        <div className="mt-4" data-testid="order-status-history">
+          <h3 className="h6 fw-semibold text-secondary mb-2">Fulfillment Status Timeline</h3>
+          <ul className="list-group list-group-flush border rounded">
+            {order.statusHistory.map((entry) => (
+              <li
+                key={entry.id}
+                className="list-group-item d-flex justify-content-between align-items-center py-2 small"
+                data-testid={`status-history-item-${entry.toStatus}`}
+              >
+                <div>
+                  <span className="fw-semibold">{entry.toStatus}</span>
+                  {entry.fromStatus && (
+                    <span className="text-muted ms-2">(from {entry.fromStatus})</span>
+                  )}
+                  {entry.reason && (
+                    <span className="text-danger ms-2">— {entry.reason}</span>
+                  )}
+                </div>
+                <span className="text-muted">
+                  {new Date(entry.createdAt).toLocaleString()}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 };

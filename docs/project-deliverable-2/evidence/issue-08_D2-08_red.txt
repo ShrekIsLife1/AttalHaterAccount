@@ -1,0 +1,346 @@
+
+ RUN  v2.1.9 /home/lapulga/Documents/cours/Thailande/SWE/lab duo/AttalHaterAccount/server
+
+stdout | tests/sprint-2/orders-fulfillment.api.test.ts > D2-08: F-08 Fulfillment Lifecycle PREPARING -> READY -> COMPLETED (AC-30..AC-33)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ❯ tests/sprint-2/orders-fulfillment.api.test.ts (4 tests | 3 failed) 629ms
+   × D2-08: F-08 Fulfillment Lifecycle PREPARING -> READY -> COMPLETED (AC-30..AC-33) > [TEST-40][AC-30] advances ACCEPTED -> PREPARING -> READY -> COMPLETED when PAID and returns chronological statusHistory 44ms
+     → expected 404 to be 200 // Object.is equality
+   × D2-08: F-08 Fulfillment Lifecycle PREPARING -> READY -> COMPLETED (AC-30..AC-33) > [TEST-41][AC-31] rejects skipped, backward, terminal transitions, bad IDs, and concurrent races 38ms
+     → expected 404 to be 409 // Object.is equality
+   × D2-08: F-08 Fulfillment Lifecycle PREPARING -> READY -> COMPLETED (AC-30..AC-33) > [TEST-42][AC-32] blocks READY -> COMPLETED with 409 when paymentStatus is UNPAID or FAILED 55ms
+     → expected 404 to be 200 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sprint-2/orders-fulfillment.api.test.ts > D2-08: F-08 Fulfillment Lifecycle PREPARING -> READY -> COMPLETED (AC-30..AC-33) > [TEST-40][AC-30] advances ACCEPTED -> PREPARING -> READY -> COMPLETED when PAID and returns chronological statusHistory
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/sprint-2/orders-fulfillment.api.test.ts:91:28
+     89|       .post(`/api/operator/orders/${orderId}/prepare`)
+     90|       .set("Cookie", cookieOp);
+     91|     expect(prepRes.status).toBe(200);
+       |                            ^
+     92|     expect(prepRes.body.order.status).toBe("PREPARING");
+     93| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/sprint-2/orders-fulfillment.api.test.ts > D2-08: F-08 Fulfillment Lifecycle PREPARING -> READY -> COMPLETED (AC-30..AC-33) > [TEST-41][AC-31] rejects skipped, backward, terminal transitions, bad IDs, and concurrent races
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ tests/sprint-2/orders-fulfillment.api.test.ts:145:28
+    143|       .post(`/api/operator/orders/${orderId}/ready`)
+    144|       .set("Cookie", cookieOp);
+    145|     expect(skipRes.status).toBe(409);
+       |                            ^
+    146| 
+    147|     // Concurrent ACCEPTED -> prepare race -> one 200 and one 409
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/sprint-2/orders-fulfillment.api.test.ts > D2-08: F-08 Fulfillment Lifecycle PREPARING -> READY -> COMPLETED (AC-30..AC-33) > [TEST-42][AC-32] blocks READY -> COMPLETED with 409 when paymentStatus is UNPAID or FAILED
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/sprint-2/orders-fulfillment.api.test.ts:188:7
+    186|     expect(
+    187|       (await request(app).post(`/api/operator/orders/${unpaidOrderId}/…
+    188|     ).toBe(200);
+       |       ^
+    189|     expect(
+    190|       (await request(app).post(`/api/operator/orders/${unpaidOrderId}/…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  14:28:22
+   Duration  1.44s (transform 227ms, setup 0ms, collect 477ms, tests 629ms, environment 0ms, prepare 59ms)
+
+--- CLIENT ---
+
+ RUN  v2.1.9 /home/lapulga/Documents/cours/Thailande/SWE/lab duo/AttalHaterAccount/client
+
+ ❯ tests/sprint-2/OrderDetail.test.tsx (3 tests | 1 failed) 82ms
+   × D2-07: OrderDetail Cancel & Rejection UI (F-07 / AC-29) > [TEST-43][AC-33] renders read-only chronological statusHistory timeline for customer without fulfillment controls 13ms
+     → Unable to find an element by: [data-testid="order-status-history"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"card shadow-sm border-0 p-4"[39m
+      [33mdata-testid[39m=[32m"order-detail-view"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"d-flex justify-content-between align-items-start mb-4"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"d-flex align-items-center gap-2 mb-1"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"h4 fw-bold mb-0"[39m
+            [36m>[39m
+              [0mOrder #[0m
+              [0m701[0m
+            [36m</h2>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1"[39m
+              [33mdata-testid[39m=[32m"order-status-badge"[39m
+            [36m>[39m
+              [0mREADY[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"text-muted small"[39m
+          [36m>[39m
+            [0mPlaced on: [0m
+            [0m12/10/2026, 2:28:26 PM[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"d-flex gap-2"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"btn btn-outline-secondary btn-sm"[39m
+            [33mdata-testid[39m=[32m"back-button"[39m
+          [36m>[39m
+            [0m← [0m
+            [0mBack to My Orders[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"table-responsive mb-4"[39m
+      [36m>[39m
+        [36m<table[39m
+          [33mclass[39m=[32m"table align-middle"[39m
+          [33mdata-testid[39m=[32m"order-items-table"[39m
+        [36m>[39m
+          [36m<thead[39m
+            [33mclass[39m=[32m"table-light"[39m
+          [36m>[39m
+            [36m<tr>[39m
+              [36m<th[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mProduct Item[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"text-end"[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mUnit Price (at order time)[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"text-center"[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mQuantity[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"text-end"[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mLine Total[0m
+              [36m</th>[39m
+            [36m</tr>[39m
+          [36m</thead>[39m
+          [36m<tbody />[39m
+        [36m</table>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"bg-light p-3 rounded d-flex justify-content-between align-items-center"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"fw-semibold text-dark"[39m
+          [36m>[39m
+            [0mAuthoritative Order Total[0m
+          [36m</span>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"text-muted small"[39m
+          [36m>[39m
+            [0mPersisted in database minor units (satang)[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"fs-4 fw-bold text-primary font-monospace"[39m
+          [33mdata-testid[39m=[32m"order-grand-total"[39m
+        [36m>[39m
+          [0m฿500.00[0m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ tests/sprint-2/OperatorOrders.test.tsx (2 tests | 1 failed) 87ms
+   × D2-07: OperatorOrders Reject Dialog UI (F-07 / AC-29) > [TEST-43][AC-33] displays paymentStatus badge and only single valid next-action button per fulfillment status 4ms
+     → prepareOrder does not exist
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sprint-2/OperatorOrders.test.tsx > D2-07: OperatorOrders Reject Dialog UI (F-07 / AC-29) > [TEST-43][AC-33] displays paymentStatus badge and only single valid next-action button per fulfillment status
+Error: prepareOrder does not exist
+ ❯ tests/sprint-2/OperatorOrders.test.tsx:57:27
+     55| 
+     56|     vi.spyOn(api, "getOperatorOrders").mockResolvedValue(orders);
+     57|     const prepareSpy = vi.spyOn(api as any, "prepareOrder").mockResolv…
+       |                           ^
+     58|       ...orders[1],
+     59|       status: "PREPARING",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/sprint-2/OrderDetail.test.tsx > D2-07: OrderDetail Cancel & Rejection UI (F-07 / AC-29) > [TEST-43][AC-33] renders read-only chronological statusHistory timeline for customer without fulfillment controls
+TestingLibraryElementError: Unable to find an element by: [data-testid="order-status-history"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"card shadow-sm border-0 p-4"[39m
+      [33mdata-testid[39m=[32m"order-detail-view"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"d-flex justify-content-between align-items-start mb-4"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"d-flex align-items-center gap-2 mb-1"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"h4 fw-bold mb-0"[39m
+            [36m>[39m
+              [0mOrder #[0m
+              [0m701[0m
+            [36m</h2>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1"[39m
+              [33mdata-testid[39m=[32m"order-status-badge"[39m
+            [36m>[39m
+              [0mREADY[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"text-muted small"[39m
+          [36m>[39m
+            [0mPlaced on: [0m
+            [0m12/10/2026, 2:28:26 PM[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"d-flex gap-2"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"btn btn-outline-secondary btn-sm"[39m
+            [33mdata-testid[39m=[32m"back-button"[39m
+          [36m>[39m
+            [0m← [0m
+            [0mBack to My Orders[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"table-responsive mb-4"[39m
+      [36m>[39m
+        [36m<table[39m
+          [33mclass[39m=[32m"table align-middle"[39m
+          [33mdata-testid[39m=[32m"order-items-table"[39m
+        [36m>[39m
+          [36m<thead[39m
+            [33mclass[39m=[32m"table-light"[39m
+          [36m>[39m
+            [36m<tr>[39m
+              [36m<th[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mProduct Item[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"text-end"[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mUnit Price (at order time)[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"text-center"[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mQuantity[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"text-end"[39m
+                [33mscope[39m=[32m"col"[39m
+              [36m>[39m
+                [0mLine Total[0m
+              [36m</th>[39m
+            [36m</tr>[39m
+          [36m</thead>[39m
+          [36m<tbody />[39m
+        [36m</table>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"bg-light p-3 rounded d-flex justify-content-between align-items-center"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"fw-semibold text-dark"[39m
+          [36m>[39m
+            [0mAuthoritative Order Total[0m
+          [36m</span>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"text-muted small"[39m
+          [36m>[39m
+            [0mPersisted in database minor units (satang)[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"fs-4 fw-bold text-primary font-monospace"[39m
+          [33mdata-testid[39m=[32m"order-grand-total"[39m
+        [36m>[39m
+          [0m฿500.00[0m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/sprint-2/OrderDetail.test.tsx:101:29
+     99|     render(<OrderDetail order={orderWithHistory} onBack={vi.fn()} />);
+    100| 
+    101|     const timeline = screen.getByTestId("order-status-history");
+       |                             ^
+    102|     expect(timeline).toBeInTheDocument();
+    103|     expect(timeline).toHaveTextContent("PLACED");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 3 passed (5)
+   Start at  14:28:24
+   Duration  1.63s (transform 316ms, setup 169ms, collect 576ms, tests 168ms, environment 989ms, prepare 301ms)
+

@@ -92,6 +92,16 @@ ordersRouter.post(
           },
         });
 
+        // Record initial PLACED history entry (F-08 statusHistory timeline)
+        await tx.orderStatusHistory.create({
+          data: {
+            orderId: order.id,
+            fromStatus: null,
+            toStatus: "PLACED",
+            changedByUserId: req.user!.id,
+          },
+        });
+
         return order;
       });
 
@@ -154,6 +164,9 @@ ordersRouter.get("/:id", requireAuth, async (req: Request, res: Response) => {
           include: {
             product: true,
           },
+        },
+        statusHistory: {
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
         },
       },
     });
@@ -233,7 +246,10 @@ ordersRouter.post("/:id/cancel", requireAuth, requireRole("CUSTOMER"), async (re
 
       return tx.order.findUnique({
         where: { id },
-        include: { items: { include: { product: true } } },
+        include: {
+          items: { include: { product: true } },
+          statusHistory: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
+        },
       });
     });
 

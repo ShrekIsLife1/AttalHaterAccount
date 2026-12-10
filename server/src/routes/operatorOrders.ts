@@ -10,30 +10,45 @@ const prisma = getPrisma();
 // All operator order routes require authenticated session with OPERATOR role
 operatorOrdersRouter.use(requireAuth, requireRole("OPERATOR"));
 
+const ORDER_INCLUDE = {
+  customer: {
+    select: {
+      id: true,
+      email: true,
+      name: true,
+    },
+  },
+  items: {
+    include: {
+      product: true,
+    },
+  },
+  statusHistory: {
+    orderBy: [{ createdAt: "asc" as const }, { id: "asc" as const }],
+  },
+};
+
+const ACTIVE_QUEUE_STATUSES: OrderStatus[] = [
+  "PLACED",
+  "ACCEPTED",
+  "PREPARING",
+  "READY",
+  "COMPLETED",
+];
+
 /**
  * GET /api/operator/orders
- * Returns incoming orders awaiting review (status = PLACED), sorted chronologically (createdAt ASC).
- * AC-14 / FR-09 / TEST-17
+ * Returns incoming PLACED orders by default (Sprint 1 TEST-17), or all active fulfillment
+ * statuses (PLACED, ACCEPTED, PREPARING, READY, COMPLETED) when `?scope=active` is provided (F-08).
+ * Sorted chronologically (createdAt ASC).
  */
-operatorOrdersRouter.get("/", async (_req: Request, res: Response) => {
+operatorOrdersRouter.get("/", async (req: Request, res: Response) => {
   try {
+    const includeActive = req.query.scope === "active" || req.query.includeActive === "true";
     const orders = await prisma.order.findMany({
-      where: { status: "PLACED" },
+      where: includeActive ? { status: { in: ACTIVE_QUEUE_STATUSES } } : { status: "PLACED" },
       orderBy: { createdAt: "asc" },
-      include: {
-        customer: {
-          select: {
-            id: true,
-            email: true,
-            name: true,
-          },
-        },
-        items: {
-          include: {
-            product: true,
-          },
-        },
-      },
+      include: ORDER_INCLUDE,
     });
 
     return res.status(200).json(orders);
@@ -109,10 +124,7 @@ operatorOrdersRouter.patch("/:id/accept", async (req: Request, res: Response) =>
 
       return tx.order.findUnique({
         where: { id },
-        include: {
-          customer: { select: { id: true, email: true, name: true } },
-          items: { include: { product: true } },
-        },
+        include: ORDER_INCLUDE,
       });
     });
 
@@ -198,10 +210,7 @@ operatorOrdersRouter.post("/:id/reject", async (req: Request, res: Response) => 
 
       return tx.order.findUnique({
         where: { id },
-        include: {
-          customer: { select: { id: true, email: true, name: true } },
-          items: { include: { product: true } },
-        },
+        include: ORDER_INCLUDE,
       });
     });
 
@@ -214,3 +223,103 @@ operatorOrdersRouter.post("/:id/reject", async (req: Request, res: Response) => 
     return res.status(500).json({ error: "Failed to reject order: " + (err?.message || "Internal error") });
   }
 });
+
+async function handleFulfillmentTransition(
+  req: Request,
+  res: Response,
+  expectedFrom: OrderStatus,
+  targetStatus: OrderStatus,
+  requirePaid = false
+) {
+  try {
+    const id = parsePositiveIntId(req.params.id);
+    if (id === null) {
+      return res.status(400).json({ error: "Invalid order ID" });
+    }
+
+    const order = await prisma.order.findUnique({ where: { id } });
+    if (!order) {
+      return res.status(404).json({ error: "Order not found" });
+    }
+
+    const check = canTransition(
+      order.status as OrderStatus,
+      targetStatus,
+      "OPERATOR",
+      order.paymentStatus as PaymentStatus
+    );
+    if (!check.allowed) {
+      return res.status(409).json({
+        error: check.reason || `Cannot transition order from ${order.status} to ${targetStatus}`,
+      });
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const whereClause: { id: number; status: OrderStatus; paymentStatus?: PaymentStatus } = {
+        id,
+        status: expectedFrom,
+      };
+      if (requirePaid) {
+        whereClause.paymentStatus = "PAID";
+      }
+
+      const result = await tx.order.updateMany({
+        where: whereClause,
+        data: { status: targetStatus },
+      });
+      if (result.count === 0) {
+        return null;
+      }
+
+      await tx.orderStatusHistory.create({
+        data: {
+          orderId: id,
+          fromStatus: expectedFrom,
+          toStatus: targetStatus,
+          changedByUserId: req.user!.id,
+        },
+      });
+
+      return tx.order.findUnique({
+        where: { id },
+        include: ORDER_INCLUDE,
+      });
+    });
+
+    if (!updated) {
+      return res.status(409).json({
+        error: `Order status changed concurrently and cannot transition to ${targetStatus}`,
+      });
+    }
+
+    return res.status(200).json({ order: updated });
+  } catch (err: any) {
+    return res.status(500).json({
+      error: `Failed to transition order to ${targetStatus}: ` + (err?.message || "Internal error"),
+    });
+  }
+}
+
+/**
+ * POST /api/operator/orders/:id/prepare
+ * Transitions order ACCEPTED -> PREPARING (F-08 / AC-30, AC-31).
+ */
+operatorOrdersRouter.post("/:id/prepare", (req: Request, res: Response) =>
+  handleFulfillmentTransition(req, res, "ACCEPTED", "PREPARING")
+);
+
+/**
+ * POST /api/operator/orders/:id/ready
+ * Transitions order PREPARING -> READY (F-08 / AC-30, AC-31).
+ */
+operatorOrdersRouter.post("/:id/ready", (req: Request, res: Response) =>
+  handleFulfillmentTransition(req, res, "PREPARING", "READY")
+);
+
+/**
+ * POST /api/operator/orders/:id/complete
+ * Transitions order READY -> COMPLETED iff paymentStatus === 'PAID' (F-08 / AC-30, AC-31, AC-32).
+ */
+operatorOrdersRouter.post("/:id/complete", (req: Request, res: Response) =>
+  handleFulfillmentTransition(req, res, "READY", "COMPLETED", true)
+);

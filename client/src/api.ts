@@ -47,6 +47,16 @@ export interface OrderItem {
   product?: Product;
 }
 
+export interface OrderStatusHistoryEntry {
+  id: number;
+  orderId: number;
+  fromStatus?: string | null;
+  toStatus: string;
+  changedByUserId: number;
+  reason?: string | null;
+  createdAt: string;
+}
+
 export interface Order {
   id: number;
   customerId: number;
@@ -60,6 +70,7 @@ export interface Order {
   rejectedAt?: string | null;
   cancelledAt?: string | null;
   items: OrderItem[];
+  statusHistory?: OrderStatusHistoryEntry[];
 }
 
 export interface CartItem {
@@ -235,11 +246,12 @@ export async function rejectOrder(id: number, reason: string): Promise<Order> {
 }
 
 /**
- * Fetch incoming orders queue for operators
- * F-05 / AC-14 / TEST-17
+ * Fetch incoming/active orders queue for operators
+ * F-05 / F-08 / AC-14, AC-33
  */
-export async function getOperatorOrders(): Promise<Order[]> {
-  const response = await fetch(`${API_BASE_URL}/api/operator/orders`, {
+export async function getOperatorOrders(scope: "incoming" | "active" = "active"): Promise<Order[]> {
+  const query = scope === "active" ? "?scope=active" : "";
+  const response = await fetch(`${API_BASE_URL}/api/operator/orders${query}`, {
     method: "GET",
     credentials: "include"
   });
@@ -251,6 +263,54 @@ export async function getOperatorOrders(): Promise<Order[]> {
   }
 
   return Array.isArray(data) ? data : data.orders || [];
+}
+
+/**
+ * Advance fulfillment ACCEPTED -> PREPARING (Operator, F-08)
+ */
+export async function prepareOrder(id: number): Promise<Order> {
+  const response = await fetch(`${API_BASE_URL}/api/operator/orders/${id}/prepare`, {
+    method: "POST",
+    credentials: "include"
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to mark order as preparing");
+  }
+  return data.order;
+}
+
+/**
+ * Advance fulfillment PREPARING -> READY (Operator, F-08)
+ */
+export async function readyOrder(id: number): Promise<Order> {
+  const response = await fetch(`${API_BASE_URL}/api/operator/orders/${id}/ready`, {
+    method: "POST",
+    credentials: "include"
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to mark order as ready");
+  }
+  return data.order;
+}
+
+/**
+ * Complete fulfillment READY -> COMPLETED (Operator, requires PAID, F-08)
+ */
+export async function completeOrder(id: number): Promise<Order> {
+  const response = await fetch(`${API_BASE_URL}/api/operator/orders/${id}/complete`, {
+    method: "POST",
+    credentials: "include"
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to complete order");
+  }
+  return data.order;
 }
 
 /**
