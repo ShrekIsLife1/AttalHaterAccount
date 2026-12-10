@@ -106,7 +106,11 @@ f58a82f feat(d2): D2-08 implement F-08 fulfillment statuses and statusHistory (G
 
 | Issue / Scope | PR | Branch | Author / Merger | Merged At | Release / Target |
 |---|---|---|---|---|---|
-| ⬜ TODO(human) | — | — | — | — | GitHub API unavailable (<urlopen error [Errno -3] Temporary failure in name resolution>) |
+| #128 release(d2): D2-11 Sprint 2 release (F-06..F-09) to main -> v0.2.0-sprint2 (#111) | PR #128 | `sprint2-staging` -> `main` | ClemDelGh / ClemDelGh | 2026-12-10T08:27:41Z | `v0.2.0-sprint2` |
+| #135 feat(fd-03): F-12 uniform error envelope, Retry UI, NFR-05 benchmark & NFR-06 checklist (#144) | PR #135 | `issue/fd-03-hardening` -> `sprint3-staging` | ClemDelGh / ClemDelGh | 2026-12-10T11:26:40Z | `v1.0.0` |
+| #138 Release v1.0.0: Sprint 3 & Final Delivery (#148) | PR #138 | `sprint3-staging` -> `main` | ClemDelGh / ClemDelGh | 2026-12-10T11:44:31Z | `v1.0.0` |
+
+- **GitHub Project Kanban (`Kanban AttalHaterAccount`):** `D2-01`..`D2-16` (`#101`–`#116`) and `FD-01`..`FD-10` (`#142`–`#151`) are all **closed (`completed`)** and moved to **Done** (`https://github.com/users/ShrekIsLife1/projects/2`).
 
 ## 4. Release Tags & Sprint History
 
