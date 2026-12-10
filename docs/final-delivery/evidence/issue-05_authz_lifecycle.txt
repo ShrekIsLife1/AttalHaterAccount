@@ -1,0 +1,17 @@
+
+ RUN  v2.1.9 /home/meownux/Documents/Linux/SWE/Vinted/AttalHaterAccount/server
+
+stdout | tests/sprint-3/authorization-all.api.test.ts > FD-05: Table-Driven Authorization Matrix (All Sprint 1-3 Endpoints)
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/sprint-3/authorization-all.api.test.ts (36 tests) 427ms
+stdout | tests/sprint-3/lifecycle.api.test.ts > FD-05: Full Sprint 1-3 API Lifecycle & Rule Rejection
+Seeding completed successfully: 5 users and 8 products upserted.
+
+ ✓ tests/sprint-3/lifecycle.api.test.ts (1 test) 302ms
+
+ Test Files  2 passed (2)
+      Tests  37 passed (37)
+   Start at  18:36:55
+   Duration  1.31s (transform 85ms, setup 0ms, collect 305ms, tests 729ms, environment 0ms, prepare 62ms)
+
