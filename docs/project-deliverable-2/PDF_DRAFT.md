@@ -83,36 +83,46 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 | `F-06` Operator Catalog Management (`D2-06`) | `7c39344` / `750e188` | `17773a8` | `e8c27c5` | PR `#123` (`94f6ee8`) |
 | `F-07` Reject & Cancel with Stock Rollback (`D2-07`) | `7c39344` / `750e188` | `02719ff` | `ea8d444` | PR `#124` (`7437134`) |
 | `F-08` Fulfillment Lifecycle (`D2-08`) | `7c39344` / `750e188` | `50e8580` | `f58a82f` | PR `#125` (`560aea1`) |
-| `F-09` Simulated Payment & Counter Receipt (`D2-09`) | `7c39344` / `750e188` | `418b857` | `13c2111` | PR `#126` (merged) |
-### B.4 Sprint 2 Feature Completion Table ⬜ *(D2-10 / D2-11)*
+| `F-09` Simulated Payment & Counter Receipt (`D2-09`) | `7c39344` / `750e188` | `418b857` | `13c2111` | PR `#126` (`1a4beaf`) |
+| Hardening, Permission Matrix & E2E (`D2-10`) | `750e188` (`sts.md`) | — (`TEST-49..51`) | `issue/d2-10-sprint2-regression-e2e` | `⬜` |
+### B.4 Sprint 2 Feature Completion Table 🟡 *(Populated in D2-10; Released in D2-11)*
 | Feature | AC | Implementation | Executed Verification | Result | Accepted Release |
 |---|---|---|---|---|---|
+| **Schema & State Machine (`NFR-08`, `BR-12`)** | Foundation | `20261210000000_sprint2_lifecycle`, `server/src/domain/orderStateMachine.ts`, `parseId.ts` | `migration-backfill.api.test.ts` (`TEST-27`), `order-state-machine.unit.test.ts` (`TEST-28`) | ✅ **PASS** (`sprint2-staging`) | `⬜` (`D2-11`) |
+| **`F-06` Operator Catalog Management** | `AC-19`–`AC-24` | `productValidation.ts`, `operatorProducts.ts`, `OperatorCatalog.tsx`, `Navbar.tsx` | `operator-products.api.test.ts` (`TEST-29..33`), `OperatorCatalog.test.tsx` (`TEST-34`), `TEST-49..51` | ✅ **PASS** (`sprint2-staging`) | `⬜` (`D2-11`) |
+| **`F-07` Reject & Cancel w/ Stock Rollback** | `AC-25`–`AC-29` | `orders.ts` (`/cancel`), `operatorOrders.ts` (`/reject`, `/accept`), `OrderDetail.tsx`, `OperatorOrders.tsx` | `orders-reject-cancel.api.test.ts` (`TEST-35..38`), `OrderDetail/OperatorOrders.test.tsx` (`TEST-39`), `TEST-49..51` | ✅ **PASS** (`sprint2-staging`) | `⬜` (`D2-11`) |
+| **`F-08` Extended Fulfillment Lifecycle** | `AC-30`–`AC-33` | `operatorOrders.ts` (`/prepare`, `/ready`, `/complete`, `?scope=active`), `orders.ts` (`statusHistory`), `OperatorOrders.tsx`, `OrderDetail.tsx` | `orders-fulfillment.api.test.ts` (`TEST-40..43`), `OperatorOrders/OrderDetail.test.tsx` (`TEST-43`), `TEST-49..51` | ✅ **PASS** (`sprint2-staging`) | `⬜` (`D2-11`) |
+| **`F-09` Simulated Payment & Counter Receipt** | `AC-34`–`AC-38` | `orders.ts` (`/pay`), `OrderDetail.tsx` (Payment controls & Digital Receipt), `OperatorOrders.tsx` | `orders-payment.api.test.ts` (`TEST-44..47`), `OrderDetail.test.tsx` (`TEST-48`), `TEST-49..51` | ✅ **PASS** (`sprint2-staging`) | `⬜` (`D2-11`) |
+| **Security & E2E Hardening (`NFR-01`, `NFR-07`)** | `AC-19`–`AC-38` | `orders.ts` (integer `productId` pre-check & sanitized `500`s), `operatorOrders.ts` (sanitized `500`s) | `authorization-s2.api.test.ts` (`TEST-49`), `e2e-sprint2.api.test.ts` (`TEST-50`), `Sprint2WorkflowE2E.test.tsx` (`TEST-51`) | ✅ **PASS** (`sprint2-staging`) | `⬜` (`D2-11`) |
 
-### B.5 AC → TEST → File → Result 🟡 *(Planned in D2-04; Executed in D2-05..D2-10)*
-| AC ID | Feature | Planned `TEST` IDs | Planned Test File(s) | Result |
+### B.5 AC → TEST → File → Result ✅ *(100% Executed through D2-10)*
+| AC ID | Feature | Executed `TEST` IDs | Executed Test File(s) | Result |
 |---|---|---|---|---|
-| `AC-19` | `F-06` | `TEST-29`, `TEST-50` | `server/tests/sprint-2/operator-products.api.test.ts` | ✅ **PASS** (`TEST-29`, `D2-06`; E2E `TEST-50` pending `D2-10`) |
-| `AC-20` | `F-06` | `TEST-30` | `server/tests/sprint-2/operator-products.api.test.ts` | ✅ **PASS** (`TEST-30`, `D2-06`) |
-| `AC-21` | `F-06` | `TEST-31` | `server/tests/sprint-2/operator-products.api.test.ts` | ✅ **PASS** (`TEST-31`, `D2-06`) |
-| `AC-22` | `F-06` | `TEST-32` | `server/tests/sprint-2/operator-products.api.test.ts` | ✅ **PASS** (`TEST-32`, `D2-06`) |
-| `AC-23` | `F-06` | `TEST-33`, `TEST-49` | `server/tests/sprint-2/operator-products.api.test.ts`, `authorization-s2.api.test.ts` | ✅ **PASS** (`TEST-33`, `D2-06`; Matrix `TEST-49` pending `D2-10`) |
-| `AC-24` | `F-06` | `TEST-34`, `TEST-51` | `client/tests/sprint-2/OperatorCatalog.test.tsx`, `Sprint2WorkflowE2E.test.tsx` | ✅ **PASS** (`TEST-34`, `D2-06`; E2E `TEST-51` pending `D2-10`) |
-| `AC-25` | `F-07` | `TEST-35`, `TEST-50` | `server/tests/sprint-2/orders-reject-cancel.api.test.ts` | ✅ **PASS** (`TEST-35`, `D2-07`; E2E `TEST-50` pending `D2-10`) |
-| `AC-26` | `F-07` | `TEST-36`, `TEST-50` | `server/tests/sprint-2/orders-reject-cancel.api.test.ts` | ✅ **PASS** (`TEST-36`, `D2-07`; E2E `TEST-50` pending `D2-10`) |
-| `AC-27` | `F-07` | `TEST-37` | `server/tests/sprint-2/orders-reject-cancel.api.test.ts` | ✅ **PASS** (`TEST-37`, `D2-07`) |
-| `AC-28` | `F-07` | `TEST-38`, `TEST-49` | `server/tests/sprint-2/orders-reject-cancel.api.test.ts`, `authorization-s2.api.test.ts` | ✅ **PASS** (`TEST-38`, `D2-07`; Matrix `TEST-49` pending `D2-10`) |
-| `AC-29` | `F-07` | `TEST-39`, `TEST-51` | `client/tests/sprint-2/OrderDetail.test.tsx`, `OperatorOrders.test.tsx` | ✅ **PASS** (`TEST-39`, `D2-07`; E2E `TEST-51` pending `D2-10`) |
-| `AC-30` | `F-08` | `TEST-40`, `TEST-50` | `server/tests/sprint-2/orders-fulfillment.api.test.ts` | ✅ **PASS** (`TEST-40`, `D2-08`; E2E `TEST-50` pending `D2-10`) |
-| `AC-31` | `F-08` | `TEST-41`, `TEST-28` | `server/tests/sprint-2/orders-fulfillment.api.test.ts`, `order-state-machine.unit.test.ts` | ✅ **PASS** (`TEST-28` `D2-05`, `TEST-41` `D2-08`) |
-| `AC-32` | `F-08` | `TEST-42`, `TEST-28` | `server/tests/sprint-2/orders-fulfillment.api.test.ts`, `order-state-machine.unit.test.ts` | ✅ **PASS** (`TEST-28` `D2-05`, `TEST-42` `D2-08`) |
-| `AC-33` | `F-08` | `TEST-43`, `TEST-49`, `TEST-51` | `server/tests/sprint-2/orders-fulfillment.api.test.ts`, `client/tests/sprint-2/OrderDetail.test.tsx`, `OperatorOrders.test.tsx` | ✅ **PASS** (`TEST-43`, `D2-08`; Matrix/E2E pending `D2-10`) |
-| `AC-34` | `F-09` | `TEST-44`, `TEST-50` | `server/tests/sprint-2/orders-payment.api.test.ts` | ✅ **PASS** (`TEST-44`, `D2-09`; E2E `TEST-50` pending `D2-10`) |
-| `AC-35` | `F-09` | `TEST-45` | `server/tests/sprint-2/orders-payment.api.test.ts` | ✅ **PASS** (`TEST-45`, `D2-09`) |
-| `AC-36` | `F-09` | `TEST-46`, `TEST-49` | `server/tests/sprint-2/orders-payment.api.test.ts`, `authorization-s2.api.test.ts` | ✅ **PASS** (`TEST-46`, `D2-09`; Matrix `TEST-49` pending `D2-10`) |
-| `AC-37` | `F-09` | `TEST-47`, `TEST-50` | `server/tests/sprint-2/orders-payment.api.test.ts` | ✅ **PASS** (`TEST-47`, `D2-09`; E2E `TEST-50` pending `D2-10`) |
-| `AC-38` | `F-09` | `TEST-48`, `TEST-51` | `client/tests/sprint-2/OrderDetail.test.tsx`, `Sprint2WorkflowE2E.test.tsx` | ✅ **PASS** (`TEST-48`, `D2-09`; E2E `TEST-51` pending `D2-10`) |
+| `AC-19` | `F-06` | `TEST-29`, `TEST-50` | `operator-products.api.test.ts`, `e2e-sprint2.api.test.ts` | ✅ **PASS** (`TEST-29` `D2-06`, `TEST-50` `D2-10`) |
+| `AC-20` | `F-06` | `TEST-30`, `TEST-49` | `operator-products.api.test.ts`, `authorization-s2.api.test.ts` | ✅ **PASS** (`TEST-30` `D2-06`, `TEST-49` `D2-10`) |
+| `AC-21` | `F-06` | `TEST-31`, `TEST-50` | `operator-products.api.test.ts`, `e2e-sprint2.api.test.ts` | ✅ **PASS** (`TEST-31` `D2-06`, `TEST-50` `D2-10`) |
+| `AC-22` | `F-06` | `TEST-32`, `TEST-50` | `operator-products.api.test.ts`, `e2e-sprint2.api.test.ts` | ✅ **PASS** (`TEST-32` `D2-06`, `TEST-50` `D2-10`) |
+| `AC-23` | `F-06` | `TEST-33`, `TEST-49` | `operator-products.api.test.ts`, `authorization-s2.api.test.ts` | ✅ **PASS** (`TEST-33` `D2-06`, `TEST-49` `D2-10`) |
+| `AC-24` | `F-06` | `TEST-34`, `TEST-51` | `OperatorCatalog.test.tsx`, `Sprint2WorkflowE2E.test.tsx` | ✅ **PASS** (`TEST-34` `D2-06`, `TEST-51` `D2-10`) |
+| `AC-25` | `F-07` | `TEST-35`, `TEST-50` | `orders-reject-cancel.api.test.ts`, `e2e-sprint2.api.test.ts` | ✅ **PASS** (`TEST-35` `D2-07`, `TEST-50` `D2-10`) |
+| `AC-26` | `F-07` | `TEST-36`, `TEST-50` | `orders-reject-cancel.api.test.ts`, `e2e-sprint2.api.test.ts` | ✅ **PASS** (`TEST-36` `D2-07`, `TEST-50` `D2-10`) |
+| `AC-27` | `F-07` | `TEST-37` | `orders-reject-cancel.api.test.ts` | ✅ **PASS** (`TEST-37`, `D2-07`) |
+| `AC-28` | `F-07` | `TEST-38`, `TEST-49` | `orders-reject-cancel.api.test.ts`, `authorization-s2.api.test.ts` | ✅ **PASS** (`TEST-38` `D2-07`, `TEST-49` `D2-10`) |
+| `AC-29` | `F-07` | `TEST-39`, `TEST-51` | `OrderDetail.test.tsx`, `OperatorOrders.test.tsx`, `Sprint2WorkflowE2E.test.tsx` | ✅ **PASS** (`TEST-39` `D2-07`, `TEST-51` `D2-10`) |
+| `AC-30` | `F-08` | `TEST-40`, `TEST-50` | `orders-fulfillment.api.test.ts`, `e2e-sprint2.api.test.ts` | ✅ **PASS** (`TEST-40` `D2-08`, `TEST-50` `D2-10`) |
+| `AC-31` | `F-08` | `TEST-41`, `TEST-28` | `orders-fulfillment.api.test.ts`, `order-state-machine.unit.test.ts` | ✅ **PASS** (`TEST-28` `D2-05`, `TEST-41` `D2-08`) |
+| `AC-32` | `F-08` | `TEST-42`, `TEST-28` | `orders-fulfillment.api.test.ts`, `order-state-machine.unit.test.ts` | ✅ **PASS** (`TEST-28` `D2-05`, `TEST-42` `D2-08`) |
+| `AC-33` | `F-08` | `TEST-43`, `TEST-49`, `TEST-51` | `orders-fulfillment.api.test.ts`, `authorization-s2.api.test.ts`, `OrderDetail.test.tsx`, `OperatorOrders.test.tsx`, `Sprint2WorkflowE2E.test.tsx` | ✅ **PASS** (`TEST-43` `D2-08`, `TEST-49`/`51` `D2-10`) |
+| `AC-34` | `F-09` | `TEST-44`, `TEST-50` | `orders-payment.api.test.ts`, `e2e-sprint2.api.test.ts` | ✅ **PASS** (`TEST-44` `D2-09`, `TEST-50` `D2-10`) |
+| `AC-35` | `F-09` | `TEST-45` | `orders-payment.api.test.ts` | ✅ **PASS** (`TEST-45`, `D2-09`) |
+| `AC-36` | `F-09` | `TEST-46`, `TEST-49` | `orders-payment.api.test.ts`, `authorization-s2.api.test.ts` | ✅ **PASS** (`TEST-46` `D2-09`, `TEST-49` `D2-10`) |
+| `AC-37` | `F-09` | `TEST-47`, `TEST-50` | `orders-payment.api.test.ts`, `e2e-sprint2.api.test.ts` | ✅ **PASS** (`TEST-47` `D2-09`, `TEST-50` `D2-10`) |
+| `AC-38` | `F-09` | `TEST-48`, `TEST-51` | `OrderDetail.test.tsx`, `Sprint2WorkflowE2E.test.tsx` | ✅ **PASS** (`TEST-48` `D2-09`, `TEST-51` `D2-10`) |
 *(Migration & Backfill `NFR-08` mapped to `TEST-27` in `server/tests/sprint-2/migration-backfill.api.test.ts` — **PASS** in `D2-05`; Pure state machine `TEST-28` in `server/tests/sprint-2/order-state-machine.unit.test.ts` — **PASS** in `D2-05`.)*
-### B.6 TDD RED/GREEN Evidence 🟡
+### B.6 TDD RED/GREEN Evidence ✅
+- **D2-10 (`#110` Security Audit, Permission Matrix & Cross-Feature E2E `TEST-49`–`TEST-51`):**
+  - **Audit Hardening:** Added strict `parsePositiveIntId` pre-check on `productId` in `POST /api/orders` (`orders.ts` — converts decimal/`1e30` overflows from Prisma `500` into safe `400 Invalid product ID`), sanitized unhandled `500` catch responses in `orders.ts` & `operatorOrders.ts` (logging via `console.error` without leaking `err?.message` to clients), and included `statusHistory` on `POST /api/orders/:id/pay` responses when merging `D2-08` + `D2-09`.
+  - **Executed Suites (`issue-10_D2-10_regression.txt`):** `authorization-s2.api.test.ts` (`TEST-49`, `3/3`) + `e2e-sprint2.api.test.ts` (`TEST-50`, `3/3`) → `2 passed (2)` (`6 passed (6)`); `Sprint2WorkflowE2E.test.tsx` (`TEST-51`) → `1 passed (1)` (`2 passed (2)`); full `server` → `25 passed | 1 skipped (26)` (`119 passed | 1 todo (120)`); full `client` → `11 passed (11)` (`41 passed | 2 todo (43)`); both `tsc` and `vite build` (`1.02s`) exited `0`.
 - **D2-09 (`#109` `F-09` Simulated Payment):**
   - **RED (`418b857`):** Added `orders-payment.api.test.ts` (`TEST-44`–`TEST-47`) and `OrderDetail.test.tsx` (`TEST-48`) (`issue-09_D2-09_red.txt`).
   - **GREEN:** Implemented `POST /api/orders/:id/pay` (`SUCCESS|FAIL`, conditional `WHERE status IN (...) AND paymentStatus IN (...)`, authoritative server total, `SIM-...` reference), `OrderDetail.tsx` Pay simulator + Digital Counter Receipt, and `OperatorOrders.tsx` payment badge. `orders-payment.api.test.ts` (`4 passed`), `OrderDetail.test.tsx` (`3 passed`), full `server` (`22 passed | 1 skipped`, `109 passed | 1 todo`), `server` & `client` builds (`exit 0`, `issue-09_D2-09_green.txt`).
@@ -129,7 +139,8 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
   - **RED (`17773a8`):** `server/tests/sprint-2/operator-products.api.test.ts` → `8 failed (8)` (`/api/operator/products*` returning `404`); `client/tests/sprint-2/OperatorCatalog.test.tsx` → `Failed Suites 1` (missing `OperatorCatalog.tsx`) (`issue-06_D2-06_red.txt`).
   - **GREEN:** Implemented `server/src/domain/productValidation.ts`, `server/src/routes/operatorProducts.ts` (`GET/POST /api/operator/products`, `PATCH /api/operator/products/:id`, `parsePositiveIntId`, `lower(name)` `409` duplicate guard), `client/src/components/OperatorCatalog.tsx`, `client/src/api.ts` helpers, and operator `Manage Products` navigation (`Navbar.tsx` + `App.tsx`). Full server: `20 passed | 1 skipped (21)` (`101 passed | 1 todo (102)`, incl. `operator-products.api.test.ts` `8/8`); full client: `8 passed (8)` (`33 passed | 2 todo (35)`, incl. `OperatorCatalog.test.tsx` `3/3`); both builds exited `0` (`issue-06_D2-06_green.txt`).
 ### B.7 Program Demonstrations & Test Excerpts ⬜ *(D2-16)*
-### B.8 Issue/PR Chains & Staging Integration ⬜
+### B.8 Issue/PR Chains & Staging Integration ✅
+- **Integration Branch:** `sprint2-staging` accumulated Sprint 2 specs, TDD implementations, and E2E verification sequentially across reviewed PRs targeting `sprint2-staging` (`#118` `D2-01` → `#119` `D2-02` → `#120` `D2-03` → `#121` `D2-04` → `#122` `D2-05` → `#123` `D2-06` → `#124` `D2-07` → `#125` `D2-08` → `#126` `D2-09` → `D2-10` PR), using merge commits (`--merge`) on all TDD PRs so RED→GREEN commit precedence remained auditable prior to `D2-11` (`sprint2-staging -> main`).
 
 ---
 
@@ -167,7 +178,8 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 | D2-06 | `F-06` Operator catalog management (API + UI, TDD) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Implemented `GET/POST/PATCH /api/operator/products` (`productValidation.ts`, `operatorProducts.ts`), `OperatorCatalog.tsx`, and `Manage Products` UI nav; RED `17773a8` → GREEN `e8c27c5` (`PR #123`). |
 | D2-07 | `F-07` Reject/cancel order with stock restoration (TDD) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Implemented `/cancel`, `/reject`, conditional `/accept` + stock rollback & `OrderStatusHistory`, `OrderDetail.tsx` & `OperatorOrders.tsx` UI; RED `02719ff` → GREEN `ea8d444` (`PR #124`, `7437134`). |
 | D2-08 | `F-08` Fulfillment lifecycle (API + UI, TDD) | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Implemented `/prepare`, `/ready`, `/complete` (`PAID` check), active queue `?scope=active`, chronological `statusHistory` timeline, and operator next-action UI; RED `50e8580` → GREEN `f58a82f` (`PR #125`, `560aea1`). |
-| D2-09 | `F-09` Simulated payment status (API + UI, TDD) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Implemented `POST /api/orders/:id/pay` (`SUCCESS|FAIL`), retry flow, Digital Counter Receipt in `OrderDetail.tsx`, and payment badge in `OperatorOrders.tsx`; RED `418b857` → GREEN `13c2111` (`PR #126`). |
+| D2-09 | `F-09` Simulated payment status (API + UI, TDD) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Implemented `POST /api/orders/:id/pay` (`SUCCESS|FAIL`), retry flow, Digital Counter Receipt in `OrderDetail.tsx`, and payment badge in `OperatorOrders.tsx`; RED `418b857` → GREEN `13c2111` (`PR #126`, `1a4beaf`). |
+| D2-10 | Security matrix, E2E suites & Sprint 2 completion | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Authored `TEST-49` (`authorization-s2.api.test.ts`), `TEST-50` (`e2e-sprint2.api.test.ts`), `TEST-51` (`Sprint2WorkflowE2E.test.tsx`), hardened `orders.ts` & `operatorOrders.ts` error/ID handling, populated `PDF_DRAFT.md` `B.4`/`B.5`/`B.8`, and captured full regression (`issue-10_D2-10_regression.txt`). |
 
 ## AI-Use Declaration 🟡
 | Issue | Tool | Task | Human Verification |
@@ -181,3 +193,4 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 | D2-07 | Antigravity | Wrote RED `TEST-35`–`TEST-39` tests (`02719ff`), transactional `/cancel`, `/reject`, conditional `/accept` + UI dialogs (`OrderDetail.tsx`, `OperatorOrders.tsx`), ran full suites & builds (`issue-07_D2-07_green.txt`). | Ba reviews atomic stock restoration, `Promise.all` race guard, and RED→GREEN commit order. |
 | D2-08 | Antigravity | Authored RED `TEST-40`–`TEST-43` API/UI tests (`50e8580`), transactional `/prepare`, `/ready`, `/complete` handlers, `OrderStatusHistory` API & read-only timeline UI, single-action operator queue UI, updated `PDF_DRAFT.md`, and ran full regression & builds (`issue-08_D2-08_green.txt`). | Ba verifies conditional `WHERE status` + `paymentStatus = 'PAID'` guards, Sprint 1 queue compatibility, and RED→GREEN commit order. |
 | D2-09 | Antigravity | Wrote RED `TEST-44`–`TEST-48` tests (`418b857`), transactional `POST /api/orders/:id/pay` (`SIM-...`), and Pay simulator + Counter Receipt UI, ran full server suite & builds (`issue-09_D2-09_green.txt`). | Ba reviews double-pay `409` guard, server-total enforcement, and RED→GREEN commit order. |
+| D2-10 | Antigravity | Audited Sprint 2 endpoints for `NFR-01`/`NFR-07` leaks, hardened integer `productId` pre-checks & generic `500` envelopes, authored `TEST-49`–`TEST-51` permission matrix + API/UI E2E tests, ran full suites & builds, and populated `PDF_DRAFT.md` `B.4`–`B.8`. | Ba & Cl verify 100% `AC-19`–`AC-38` (`TEST-27`–`TEST-51`) coverage and release readiness for `D2-11`. |

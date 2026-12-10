@@ -26,6 +26,12 @@ ordersRouter.post(
         return res.status(400).json({ error: "Order must contain at least one item" });
       }
 
+      for (const item of items) {
+        if (!item || typeof item.productId !== "number" || parsePositiveIntId(String(item.productId)) === null) {
+          return res.status(400).json({ error: "Invalid product ID" });
+        }
+      }
+
       // Execute in atomic database transaction
       const result = await prisma.$transaction(async (tx) => {
         // Collect requested product IDs
@@ -111,7 +117,8 @@ ordersRouter.post(
       if (err instanceof OrderValidationError) {
         return res.status(400).json({ error: err.message });
       }
-      return res.status(500).json({ error: "Failed to place order: " + (err?.message || "Internal error") });
+      console.error("[POST /api/orders] Database error:", err);
+      return res.status(500).json({ error: "Failed to place order" });
     }
   }
 );
@@ -141,7 +148,8 @@ ordersRouter.get(
 
       return res.status(200).json({ orders });
     } catch (err: any) {
-      return res.status(500).json({ error: "Failed to retrieve orders: " + (err?.message || "Internal error") });
+      console.error("[GET /api/orders] Database error:", err);
+      return res.status(500).json({ error: "Failed to retrieve orders" });
     }
   }
 );
@@ -185,7 +193,8 @@ ordersRouter.get("/:id", requireAuth, async (req: Request, res: Response) => {
 
     return res.status(200).json({ order });
   } catch (err: any) {
-    return res.status(500).json({ error: "Failed to retrieve order: " + (err?.message || "Internal error") });
+    console.error("[GET /api/orders/:id] Database error:", err);
+    return res.status(500).json({ error: "Failed to retrieve order" });
   }
 });
 
@@ -260,7 +269,8 @@ ordersRouter.post("/:id/cancel", requireAuth, requireRole("CUSTOMER"), async (re
 
     return res.status(200).json({ order: updated });
   } catch (err: any) {
-    return res.status(500).json({ error: "Failed to cancel order: " + (err?.message || "Internal error") });
+    console.error("[POST /api/orders/:id/cancel] Database error:", err);
+    return res.status(500).json({ error: "Failed to cancel order" });
   }
 });
 
@@ -334,6 +344,7 @@ ordersRouter.post("/:id/pay", requireAuth, requireRole("CUSTOMER"), async (req: 
 
     return res.status(200).json({ order: updated });
   } catch (err: any) {
-    return res.status(500).json({ error: "Failed to process simulated payment: " + (err?.message || "Internal error") });
+    console.error("[POST /api/orders/:id/pay] Database error:", err);
+    return res.status(500).json({ error: "Failed to process simulated payment" });
   }
 });
