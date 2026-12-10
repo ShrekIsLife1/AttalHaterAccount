@@ -16,7 +16,7 @@
 | All-endpoint AuthZ matrix + API lifecycle | Done in `FD-05` (`37/37` passed: 23 routes in matrix + full lifecycle) | — | FD-05 (done) |
 | Verification scripts & matrices | Done in `FD-06` (`final-verify.sh` + `gen-traceability.mjs` dry run OK) | — | FD-06 (done) |
 | Release `v1.0.0`, GCP deploy, durability | Executed in `FD-07`: `final-verify.sh`, release PR `sprint3-staging -> main`, `v1.0.0`, `setup-summary.md`, `post-deploy.md` | — | FD-07 (done) |
-| QA pack, Evidence pack, Final PDF & Video | `FD-08` (`qa.md`) & `FD-09` (`evidence-pack.md`) done; `FD-10` next | S | FD-08..10 |
+| QA pack, Evidence pack, Final PDF & Video | Done: `FD-08` (`qa.md`), `FD-09` (`evidence-pack.md`), `FD-10` (`FINAL_PDF.md`, `video-script.md`, `SUBMIT_CHECKLIST.md`) | — | FD-08..10 (done) |
 
 ## Next
-- Execute `FD-08` (`qa.md`) -> `FD-09` (`evidence-pack.md`) -> `FD-10` (`FINAL_PDF.md`, `video-script.md`, `SUBMIT_CHECKLIST.md`).
+- Human steps remaining (`⬜ TODO(human)` / `📸 TODO(human)`): `nfr06-manual.md`, `post-deploy.md`, `qa.md` §1, `evidence-pack.md` §5, video recording, PDF export, and LEB2 submission (`SUBMIT_CHECKLIST.md`).
