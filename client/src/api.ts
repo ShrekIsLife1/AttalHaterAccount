@@ -139,10 +139,12 @@ export async function logout(): Promise<void> {
 }
 
 /**
- * Fetch active products catalog
+ * Fetch active products catalog with optional keyword search (`?q=`)
  */
-export async function getProducts(): Promise<Product[]> {
-  const response = await fetch(`${API_BASE_URL}/api/products`, {
+export async function getProducts(q?: string): Promise<Product[]> {
+  const trimmed = q?.trim();
+  const query = trimmed ? `?q=${encodeURIComponent(trimmed)}` : "";
+  const response = await fetch(`${API_BASE_URL}/api/products${query}`, {
     method: "GET",
     credentials: "include"
   });
@@ -178,10 +180,12 @@ export async function createOrder(items: { productId: number; quantity: number }
 }
 
 /**
- * Fetch orders for authenticated customer
+ * Fetch orders for authenticated customer with optional status filter
  */
-export async function getMyOrders(): Promise<Order[]> {
-  const response = await fetch(`${API_BASE_URL}/api/orders`, {
+export async function getMyOrders(status?: string): Promise<Order[]> {
+  const trimmedStatus = status?.trim();
+  const query = trimmedStatus ? `?status=${encodeURIComponent(trimmedStatus)}` : "";
+  const response = await fetch(`${API_BASE_URL}/api/orders${query}`, {
     method: "GET",
     credentials: "include"
   });
@@ -266,11 +270,21 @@ export async function payOrder(id: number, outcome: "SUCCESS" | "FAIL"): Promise
 }
 
 /**
- * Fetch incoming/active orders queue for operators
- * F-05 / F-08 / AC-14, AC-33
+ * Fetch incoming/active orders queue for operators with optional filters
+ * F-05 / F-08 / F-11 / AC-14, AC-33, AC-45
  */
-export async function getOperatorOrders(scope: "incoming" | "active" = "active"): Promise<Order[]> {
-  const query = scope === "active" ? "?scope=active" : "";
+export async function getOperatorOrders(
+  scope: "incoming" | "active" = "active",
+  filters?: { status?: string; email?: string; from?: string; to?: string }
+): Promise<Order[]> {
+  const params = new URLSearchParams();
+  if (scope === "active") params.set("scope", "active");
+  if (filters?.status?.trim()) params.set("status", filters.status.trim());
+  if (filters?.email?.trim()) params.set("email", filters.email.trim());
+  if (filters?.from?.trim()) params.set("from", filters.from.trim());
+  if (filters?.to?.trim()) params.set("to", filters.to.trim());
+  const qs = params.toString();
+  const query = qs ? `?${qs}` : "";
   const response = await fetch(`${API_BASE_URL}/api/operator/orders${query}`, {
     method: "GET",
     credentials: "include"

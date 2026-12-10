@@ -7,14 +7,33 @@ export const productsRouter = Router();
 const prisma = getPrisma();
 
 /**
- * GET /api/products
- * F-02 / AC-05 — Return all active products with stock availability.
- * Access: authenticated users (CUSTOMER or OPERATOR).
+ * GET /api/products?q=
+ * F-02 / AC-05 & F-11 / AC-44 — Return active products, optionally filtered case-insensitively by `?q=`.
+ * Access: public.
  */
-productsRouter.get("/", async (_req: Request, res: Response) => {
+productsRouter.get("/", async (req: Request, res: Response) => {
   try {
+    let q = "";
+    if (req.query.q !== undefined) {
+      if (typeof req.query.q !== "string") {
+        return res.status(400).json({ error: "Invalid search query 'q'" });
+      }
+      q = req.query.q.trim();
+      if (q.length > 100) {
+        return res.status(400).json({ error: "Search query 'q' must be 100 characters or less" });
+      }
+    }
+
+    const where: any = { isActive: true };
+    if (q.length > 0) {
+      where.OR = [
+        { name: { contains: q, mode: "insensitive" } },
+        { description: { contains: q, mode: "insensitive" } },
+      ];
+    }
+
     const products = await prisma.product.findMany({
-      where: { isActive: true },
+      where,
       orderBy: { name: "asc" },
       select: {
         id: true,

@@ -19,12 +19,20 @@ export const OperatorOrders: React.FC = () => {
   const [rejectingOrderId, setRejectingOrderId] = useState<number | null>(null);
   const [rejectReason, setRejectReason] = useState<string>("");
   const [rejectingBusy, setRejectingBusy] = useState<boolean>(false);
+  const [statusFilter, setStatusFilter] = useState<string>("");
+  const [emailFilter, setEmailFilter] = useState<string>("");
 
-  const fetchOrders = async () => {
+  const fetchOrders = async (statusArg = statusFilter, emailArg = emailFilter) => {
     try {
       setLoading(true);
       setError(null);
-      const data = await getOperatorOrders("active");
+      const hasFilters = Boolean(statusArg || emailArg.trim());
+      const data = hasFilters
+        ? await getOperatorOrders("active", {
+            ...(statusArg ? { status: statusArg } : {}),
+            ...(emailArg.trim() ? { email: emailArg.trim() } : {}),
+          })
+        : await getOperatorOrders("active");
       setOrders(data);
     } catch (err: any) {
       setError(err?.message || "Failed to load incoming orders");
@@ -34,7 +42,7 @@ export const OperatorOrders: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchOrders();
+    fetchOrders("", "");
   }, []);
 
   const handleAccept = async (orderId: number) => {
@@ -152,12 +160,74 @@ export const OperatorOrders: React.FC = () => {
         </div>
         <button
           className="btn btn-sm btn-outline-secondary"
-          onClick={fetchOrders}
+          onClick={() => fetchOrders()}
           disabled={loading || busyOrderId !== null}
         >
           ↻ Refresh Queue
         </button>
       </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          fetchOrders();
+        }}
+        className="row g-2 align-items-end mb-3 pb-3 border-bottom"
+        data-testid="operator-filter-form"
+      >
+        <div className="col-12 col-sm-4 col-md-3">
+          <label className="form-label small text-muted mb-1">Status</label>
+          <select
+            className="form-select form-select-sm"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            data-testid="operator-status-filter"
+          >
+            <option value="">All Active</option>
+            <option value="PLACED">PLACED</option>
+            <option value="ACCEPTED">ACCEPTED</option>
+            <option value="PREPARING">PREPARING</option>
+            <option value="READY">READY</option>
+            <option value="COMPLETED">COMPLETED</option>
+            <option value="REJECTED">REJECTED</option>
+            <option value="CANCELLED">CANCELLED</option>
+          </select>
+        </div>
+        <div className="col-12 col-sm-4 col-md-4">
+          <label className="form-label small text-muted mb-1">Customer Email</label>
+          <input
+            type="text"
+            className="form-control form-control-sm"
+            placeholder="Filter by customer email..."
+            value={emailFilter}
+            onChange={(e) => setEmailFilter(e.target.value)}
+            data-testid="operator-email-filter"
+          />
+        </div>
+        <div className="col-auto d-flex gap-2">
+          <button
+            type="submit"
+            className="btn btn-sm btn-primary"
+            disabled={loading || busyOrderId !== null}
+            data-testid="operator-filter-apply"
+          >
+            Filter
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-secondary"
+            onClick={() => {
+              setStatusFilter("");
+              setEmailFilter("");
+              fetchOrders("", "");
+            }}
+            disabled={loading || busyOrderId !== null}
+            data-testid="operator-filter-clear"
+          >
+            Clear
+          </button>
+        </div>
+      </form>
 
       {error && (
         <div className="alert alert-danger py-2 small mb-3" role="alert">
