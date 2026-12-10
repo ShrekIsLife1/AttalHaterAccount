@@ -17,7 +17,7 @@
 | Part | Pages | IDs Covered |
 |---|---|---|
 | Part A — Sprint 1 Continuity & Change Status | `⬜` | `F-01`–`F-05`, `v0.1.0-sprint1` |
-| Part B — Sprint 2 Contracts & Working Increment | `⬜` | `F-06`–`F-09`, `AC-19`–`AC-44` |
+| Part B — Sprint 2 Contracts & Working Increment | `⬜` | `F-06`–`F-09`, `AC-19`–`AC-38`, `TEST-27`–`TEST-51` |
 | Part C — Sprint 3 Contracts & Progress | `⬜` | `F-10`–`F-12` |
 | Part D — Updated Requirements & Traceability | `⬜` | `FR-01`–`FR-13`, `BR-01`–`BR-14`, `NFR-01`–`NFR-08` |
 | Part E — Integrated Release Candidate | `⬜` | `<RC_COMMIT>` |
@@ -69,16 +69,44 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 - **`F-09` (`F-09-simulated-payment.md`, `AC-34`–`AC-38`):** `POST /api/orders/:id/pay` (`SUCCESS|FAIL`, `UNPAID/FAILED -> PAID/FAILED`), authoritative server total, synthetic `paymentReference`, digital counter pickup receipt (`BR-13`).
 - **`data-and-state-model.md`:** Full 7×7 `(from, to, actor)` transition matrix, Mermaid state diagram, additive Prisma schema + backfill specification (`NFR-08`), and conditional `WHERE status = ...` concurrency rule.
 
-### B.2 STS & Definition of Done ⬜ *(D2-04)*
+### B.2 STS & Definition of Done ✅ *(D2-04)*
+- **Software Test Specification (`docs/sprints/sprint-2/sts.md`):** Specifies **`TEST-27`–`TEST-51`** across Unit, Vitest/Supertest API, Vitest/RTL UI, additive migration/backfill (`NFR-08`), concurrency race safety (`Promise.all`), and E2E journeys covering **`AC-19`–`AC-38`**.
+- **Definition of Done (`docs/sprints/sprint-2/definition-of-done.md`):** Enforces contract & 7×7 guard compliance, `NFR-07`/`NFR-08`, strict RED-before-GREEN commits (`D2-05`–`D2-09`), zero weakened assertions, full regression + `npm run build` checks, and Living Draft + evidence updates in every PR.
+- **System SDS (`docs/system-sds.md`):** Extended ER diagram with `OrderStatusHistory` + Sprint 2 `Order`/`Product` fields, added `/operator/catalog` & 9 Sprint 2 API endpoints, updated the 7×7 order lifecycle state diagram, and finalized the complete Sprint 1 + Sprint 2 **Role & Permission Matrix** (§5).
+
 ### B.3 History Table (Contract / RED / GREEN / Merge) 🟡
 | Feature / Scope | Contract Commit | RED Commit | GREEN Commit | Merge PR |
 |---|---|---|---|---|
-| `F-06`–`F-09` & Data/State Model (`D2-03`) | `issue/d2-03-sprint2-contracts` | `⬜` | `⬜` | `⬜` |
+| `F-06`–`F-09` & Data/State Model (`D2-03`) | `7c39344` (`issue/d2-03-sprint2-contracts`) | — (Spec) | — (Spec) | PR `#120` (`c6535b4`) |
+| Sprint 2 STS, DoD & SDS Permission Matrix (`D2-04`) | `issue/d2-04-sprint2-sts-dod` | — (Spec) | — (Spec) | `⬜` |
 ### B.4 Sprint 2 Feature Completion Table ⬜ *(D2-10 / D2-11)*
 | Feature | AC | Implementation | Executed Verification | Result | Accepted Release |
 |---|---|---|---|---|---|
 
-### B.5 AC → TEST → File → Result ⬜
+### B.5 AC → TEST → File → Result 🟡 *(Planned in D2-04; Executed in D2-05..D2-10)*
+| AC ID | Feature | Planned `TEST` IDs | Planned Test File(s) | Result |
+|---|---|---|---|---|
+| `AC-19` | `F-06` | `TEST-29`, `TEST-50` | `server/tests/sprint-2/operator-products.api.test.ts` | `⬜ Pending D2-06` |
+| `AC-20` | `F-06` | `TEST-30` | `server/tests/sprint-2/operator-products.api.test.ts` | `⬜ Pending D2-06` |
+| `AC-21` | `F-06` | `TEST-31` | `server/tests/sprint-2/operator-products.api.test.ts` | `⬜ Pending D2-06` |
+| `AC-22` | `F-06` | `TEST-32` | `server/tests/sprint-2/operator-products.api.test.ts` | `⬜ Pending D2-06` |
+| `AC-23` | `F-06` | `TEST-33`, `TEST-49` | `server/tests/sprint-2/operator-products.api.test.ts`, `authorization-s2.api.test.ts` | `⬜ Pending D2-06` |
+| `AC-24` | `F-06` | `TEST-34`, `TEST-51` | `client/tests/sprint-2/OperatorCatalog.test.tsx`, `Sprint2WorkflowE2E.test.tsx` | `⬜ Pending D2-06` |
+| `AC-25` | `F-07` | `TEST-35`, `TEST-50` | `server/tests/sprint-2/orders-reject-cancel.api.test.ts` | `⬜ Pending D2-07` |
+| `AC-26` | `F-07` | `TEST-36`, `TEST-50` | `server/tests/sprint-2/orders-reject-cancel.api.test.ts` | `⬜ Pending D2-07` |
+| `AC-27` | `F-07` | `TEST-37` | `server/tests/sprint-2/orders-reject-cancel.api.test.ts` | `⬜ Pending D2-07` |
+| `AC-28` | `F-07` | `TEST-38`, `TEST-49` | `server/tests/sprint-2/orders-reject-cancel.api.test.ts`, `authorization-s2.api.test.ts` | `⬜ Pending D2-07` |
+| `AC-29` | `F-07` | `TEST-39`, `TEST-51` | `client/tests/sprint-2/OrderDetail.test.tsx`, `OperatorOrders.test.tsx` | `⬜ Pending D2-07` |
+| `AC-30` | `F-08` | `TEST-40`, `TEST-50` | `server/tests/sprint-2/orders-fulfillment.api.test.ts` | `⬜ Pending D2-08` |
+| `AC-31` | `F-08` | `TEST-41`, `TEST-28` | `server/tests/sprint-2/orders-fulfillment.api.test.ts`, `order-state-machine.unit.test.ts` | `⬜ Pending D2-05`/`08` |
+| `AC-32` | `F-08` | `TEST-42`, `TEST-28` | `server/tests/sprint-2/orders-fulfillment.api.test.ts`, `order-state-machine.unit.test.ts` | `⬜ Pending D2-05`/`08` |
+| `AC-33` | `F-08` | `TEST-43`, `TEST-49`, `TEST-51` | `server/tests/sprint-2/orders-fulfillment.api.test.ts`, `client/tests/sprint-2/OrderDetail.test.tsx`, `OperatorOrders.test.tsx` | `⬜ Pending D2-08` |
+| `AC-34` | `F-09` | `TEST-44`, `TEST-50` | `server/tests/sprint-2/orders-payment.api.test.ts` | `⬜ Pending D2-09` |
+| `AC-35` | `F-09` | `TEST-45` | `server/tests/sprint-2/orders-payment.api.test.ts` | `⬜ Pending D2-09` |
+| `AC-36` | `F-09` | `TEST-46`, `TEST-49` | `server/tests/sprint-2/orders-payment.api.test.ts`, `authorization-s2.api.test.ts` | `⬜ Pending D2-09` |
+| `AC-37` | `F-09` | `TEST-47`, `TEST-50` | `server/tests/sprint-2/orders-payment.api.test.ts` | `⬜ Pending D2-09` |
+| `AC-38` | `F-09` | `TEST-48`, `TEST-51` | `client/tests/sprint-2/OrderDetail.test.tsx`, `Sprint2WorkflowE2E.test.tsx` | `⬜ Pending D2-09` |
+*(Migration & Backfill `NFR-08` mapped to `TEST-27` in `server/tests/sprint-2/migration-backfill.api.test.ts` for `D2-05`.)*
 ### B.6 TDD RED/GREEN Evidence ⬜
 ### B.7 Program Demonstrations & Test Excerpts ⬜ *(D2-16)*
 ### B.8 Issue/PR Chains & Staging Integration ⬜
@@ -95,8 +123,8 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 
 ## Part D — Updated Requirements and Traceability 🟡
 ### D.1 SRS, Feature Inventory & System SDS Summary 🟡 *(D2-02 done; SDS & final sync in D2-15)*
-- Updated `docs/srs.md`, `docs/features.md`, `docs/traceability.md`, and `docs/sprints/plan.md` with stable IDs: **`FR-01`–`FR-13`** (including `FR-11` `UNPAID`/`PAID`/`FAILED`), **`BR-01`–`BR-14`**, and **`NFR-01`–`NFR-08`** (`NFR-07` error/ID safety, `NFR-08` additive migrations), with `AC-19+` reserved for Sprint 2 (`D2-04`) and Sprint 3 (`D2-12`).
-- System SDS permission matrix & migration model updates continue in `D2-04`, `D2-05`, and final `D2-15` assembly (`issue-02_requirements-sync-check.txt`).
+- Updated `docs/srs.md`, `docs/features.md`, `docs/traceability.md`, and `docs/sprints/plan.md` with stable IDs (`D2-02`) and mapped `AC-19`–`AC-38` to `TEST-27`–`TEST-51` (`D2-04`).
+- Updated `docs/system-sds.md` (`D2-04`) with Sprint 2 ER diagram (`OrderStatusHistory`), 9 Sprint 2 endpoints, 7×7 transition diagram, and Role & Permission Matrix (§5); final post-implementation sync concludes in `D2-15` (`issue-04_sts-dod-sds-check.txt`).
 ### D.2 Complete Traceability Matrix & Coverage Gaps ⬜ *(D2-15)*
 
 ---
@@ -113,7 +141,8 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 |---|---|---|---|---|
 | D2-01 | Repo audit, baseline freeze & Deliverable 2 setup | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Audit on `main` (`e4749bb`), created `sprint2-staging`, ran baseline Vitest suites; reviewed & merged via PR `#118`. |
 | D2-02 | Change/defect register & requirements refresh | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Created `docs/change-register.md` (Lab 5/6/7 + `CR-01`–`CR-06`); synced `srs.md`, `features.md`, `traceability.md`, `plan.md` (`NFR-07`, `NFR-08`, `FR-11` `UNPAID/PAID/FAILED`, `BR-09`–`BR-14`); updated `PDF_DRAFT.md` Parts A.3–A.5 & D.1. |
-| D2-03 | Sprint 2 contracts & data/state model (`F-06`–`F-09`) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Authored `F-06`–`F-09` contracts (`AC-19`–`AC-38`) and 7×7 `data-and-state-model.md` under `docs/sprints/sprint-2/`; updated `PDF_DRAFT.md` Part B.1 & B.3. |
+| D2-03 | Sprint 2 contracts & data/state model (`F-06`–`F-09`) | Cl (`@ClemDelGh`) | Ba (`@ShrekIsLife1`) | Authored `F-06`–`F-09` contracts (`AC-19`–`AC-38`) and 7×7 `data-and-state-model.md` under `docs/sprints/sprint-2/`; updated `PDF_DRAFT.md` Part B.1 & B.3; reviewed & merged via PR `#120`. |
+| D2-04 | Sprint 2 STS, Definition of Done & SDS permission matrix | Ba (`@ShrekIsLife1`) | Cl (`@ClemDelGh`) | Authored `docs/sprints/sprint-2/sts.md` (`TEST-27`–`TEST-51`), `definition-of-done.md`, updated `docs/system-sds.md` ER/routes/permission matrix, mapped `AC-19`–`AC-38` in `docs/traceability.md`, and updated `PDF_DRAFT.md` Part B.2, B.3, B.5, D.1. |
 
 ## AI-Use Declaration 🟡
 | Issue | Tool | Task | Human Verification |
@@ -121,3 +150,4 @@ All 4 Sprint 2 feature contracts and the 7×7 order state machine / additive mig
 | D2-01 | Antigravity | Audited repo docs vs code, created corrected 16-issue Deliverable 2 plan + `PDF_DRAFT.md`, ran baseline tests. | Cl & Ba verify test counts and drift table. |
 | D2-02 | Antigravity | Compiled `docs/change-register.md` from verified Lab 5/6 PRs & `audit.md`, synchronized `FR-01`–`FR-13`, `BR-01`–`BR-14`, `NFR-01`–`NFR-08` across SRS/features/traceability/plan, updated `PDF_DRAFT.md`, and verified ID consistency + regression suites (`issue-02_requirements-sync-check.txt`). | Ba & Cl verify every requirement ID, PR reference, and baseline revision against Sprint 1 & Lab 6 evidence. |
 | D2-03 | Antigravity | Drafted `F-06`–`F-09` contracts (`AC-19`–`AC-38`) and `data-and-state-model.md` aligned with `D2-02` SRS/BRs and updated `PDF_DRAFT.md` Part B.1. | Ba & Cl review every endpoint, error code, transition pair, and AC before implementation starts. |
+| D2-04 | Antigravity | Authored Sprint 2 `sts.md` (`TEST-27`–`TEST-51`) & `definition-of-done.md`, updated `docs/system-sds.md` permission matrix/ER/endpoints and `docs/traceability.md` `AC-19`–`AC-38` mappings, updated `PDF_DRAFT.md`, and ran automated consistency checks (`issue-04_sts-dod-sds-check.txt`). | Ba & Cl verify 100% `AC-19`–`AC-38` coverage, permission matrix parity with `F-06`–`F-09` contracts, and readiness for `D2-05` TDD. |
