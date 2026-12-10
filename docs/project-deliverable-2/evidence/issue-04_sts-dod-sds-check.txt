@@ -1,0 +1,21 @@
+=== Deliverable 2 Evidence: D2-04 (#104) ===
+Branch: issue/d2-04-sprint2-sts-dod
+Author / Reviewer: Ba (@ShrekIsLife1) / Cl (@ClemDelGh)
+Audited Base: sprint2-staging @ c6535b4 (PR #119 D2-02 + PR #120 D2-03 merged)
+
+--- 1. Files Created / Updated ---
+- Created: docs/sprints/sprint-2/sts.md (TEST-27..TEST-51 covering AC-19..AC-38, NFR-08 migration/backfill, 7x7 state unit tests, RBAC, concurrency, API/UI E2E)
+- Created: docs/sprints/sprint-2/definition-of-done.md (Sprint 2 DoD: strict TDD, 7x7 guards, NFR-07/NFR-08, regression/builds, Living Draft, PR review)
+- Updated: docs/system-sds.md (Updated ER diagram incl. OrderStatusHistory, Product/Order Sprint 2 fields, /operator/catalog route, 9 Sprint 2 endpoints, complete Sprint 1+2 Role & Permission Matrix §5, and 7x7 Mermaid state diagram §5.1)
+- Updated: docs/traceability.md (Added Section 1.2 AC-19..AC-38 inventory; mapped FR-08..11, BR-04..13, NFR-01/02/07/08 to TEST-27..TEST-51)
+- Updated: docs/project-deliverable-2/PDF_DRAFT.md (Navigation Table, Part B.2, Part B.3, Part B.5 AC->TEST->File->Result, Part D.1, Contribution Table, AI-Use Declaration)
+
+--- 2. Automated Cross-Document Consistency Verification ---
+Missing AC-19..38 in sts.md: []
+Missing AC-19..38 in traceability.md: []
+Missing AC-19..38 in PDF_DRAFT.md: []
+Missing TEST-27..51 in sts.md: []
+Missing TEST-27..51 in PDF_DRAFT.md: []
+Missing Sprint 2 endpoints in system-sds.md: []
+OrderStatusHistory in system-sds.md: True
+DoD checks present: True

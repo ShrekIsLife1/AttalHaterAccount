@@ -3,7 +3,8 @@
 **Project:** UniMerch Campus Store (Theme 4: E-Commerce or Ordering System)  
 **Document:** System-Level Architecture & Technical Design Specification  
 **Authors:** Student Cl (Author) & Student Ba (Reviewer)  
-**Status:** Approved Engineering Baseline (Part C)  
+**Deliverable 2 Revision (`D2-04`):** Ba (`@ShrekIsLife1`, Author) & Cl (`@ClemDelGh`, Reviewer)  
+**Status:** Updated Sprint 2 Engineering Baseline (`2026-12-10` — synced with `F-06`–`F-09` & `data-and-state-model.md`)  
 
 ---
 
@@ -52,14 +53,17 @@ A foundational design principle of the system is that **all business rules are s
 ## 2. Data Model & Persistence Architecture
 
 ### 2.1 Entity Relationship Model
-The data model consists of five core entities in Sprint 1: `User`, `Session`, `Product`, `Order`, and `OrderItem`.
+The data model extends the five Sprint 1 entities (`User`, `Session`, `Product`, `Order`, `OrderItem`) with Sprint 2 audit history (`OrderStatusHistory`) and additive columns (`NFR-08`) as specified in `docs/sprints/sprint-2/data-and-state-model.md`:
 
 ```mermaid
 erDiagram
     USER ||--o{ SESSION : "has active"
     USER ||--o{ ORDER : "places (as Customer)"
-    USER ||--o{ ORDER : "accepts (as Operator)"
+    USER ||--o{ ORDER : "accepts / rejects (as Operator)"
+    USER ||--o{ PRODUCT : "updates (as Operator)"
+    USER ||--o{ ORDER_STATUS_HISTORY : "records transition"
     ORDER ||--|{ ORDER_ITEM : "contains lines"
+    ORDER ||--|{ ORDER_STATUS_HISTORY : "tracks transitions"
     PRODUCT ||--o{ ORDER_ITEM : "referenced in"
 
     USER {
@@ -83,23 +87,31 @@ erDiagram
 
     PRODUCT {
         int id PK
-        string name
+        string name "UK LOWER(name)"
         string description
-        int priceMinor "CHECK >= 0"
+        int priceMinor "CHECK > 0"
         int stockQuantity "CHECK >= 0"
         boolean isActive
         datetime createdAt
         datetime updatedAt
+        int updatedByOperatorId FK "nullable"
     }
 
     ORDER {
         int id PK
         int customerId FK
-        enum status "PLACED | ACCEPTED"
+        enum status "PLACED | ACCEPTED | PREPARING | READY | COMPLETED | REJECTED | CANCELLED"
+        enum paymentStatus "UNPAID | PAID | FAILED"
         int totalMinor "CHECK >= 0"
         datetime createdAt
         datetime acceptedAt
         int acceptedByOperatorId FK
+        datetime paidAt "nullable"
+        string paymentReference "nullable"
+        string rejectionReason "nullable"
+        datetime rejectedAt "nullable"
+        int rejectedByOperatorId FK "nullable"
+        datetime cancelledAt "nullable"
     }
 
     ORDER_ITEM {
@@ -108,6 +120,16 @@ erDiagram
         int productId FK
         int quantity "CHECK > 0 AND <= 10"
         int unitPriceAtOrder "CHECK >= 0"
+    }
+
+    ORDER_STATUS_HISTORY {
+        int id PK
+        int orderId FK
+        enum fromStatus "nullable"
+        enum toStatus "OrderStatus"
+        int changedByUserId FK
+        string reason "nullable"
+        datetime createdAt
     }
 ```
 
@@ -132,22 +154,30 @@ erDiagram
 
 #### Entity: `Product`
 - `id` (Int, Primary Key, Autoincrement)
-- `name` (String, Not Null)
+- `name` (String, Not Null, Unique case-insensitive functional index on `LOWER(name)`, length `1..100`)
 - `description` (String, Nullable)
-- `priceMinor` (Int, Not Null, CHECK `priceMinor >= 0` — unit price in satang/cents)
-- `stockQuantity` (Int, Not Null, CHECK `stockQuantity >= 0` — physical inventory count)
+- `priceMinor` (Int, Not Null, CHECK `priceMinor > 0` — unit price in satang `1..10_000_000` per `F-06`)
+- `stockQuantity` (Int, Not Null, CHECK `stockQuantity >= 0` — physical inventory count `0..100_000`)
 - `isActive` (Boolean, Default: `true`, Not Null — catalog visibility flag)
 - `createdAt` (DateTime, Default: `now()`)
-- `updatedAt` (DateTime, Auto-updated)
+- `updatedAt` (DateTime, `@updatedAt`)
+- `updatedByOperatorId` (Int, Foreign Key referencing `User.id`, Nullable — Sprint 2 catalog audit attribution)
 
 #### Entity: `Order`
 - `id` (Int, Primary Key, Autoincrement)
 - `customerId` (Int, Foreign Key referencing `User.id`, Not Null — record owner)
-- `status` (Enum: `PLACED`, `ACCEPTED`, Not Null, Default: `PLACED`)
+- `status` (Enum: `PLACED`, `ACCEPTED`, `PREPARING`, `READY`, `COMPLETED`, `REJECTED`, `CANCELLED`, Not Null, Default: `PLACED`)
+- `paymentStatus` (Enum: `UNPAID`, `PAID`, `FAILED`, Not Null, Default: `UNPAID`)
 - `totalMinor` (Int, Not Null, CHECK `totalMinor >= 0` — authoritative order total in minor units)
 - `createdAt` (DateTime, Default: `now()`)
 - `acceptedAt` (DateTime, Nullable — timestamp when operator accepted order)
 - `acceptedByOperatorId` (Int, Foreign Key referencing `User.id`, Nullable — operator audit link)
+- `paidAt` (DateTime, Nullable — timestamp of simulated payment confirmation `F-09`)
+- `paymentReference` (String, Nullable — server-generated synthetic reference `SIM-<id>-...`)
+- `rejectionReason` (String, Nullable — required trimmed `1..200` char operator reason `F-07`)
+- `rejectedAt` (DateTime, Nullable — timestamp of operator rejection)
+- `rejectedByOperatorId` (Int, Foreign Key referencing `User.id`, Nullable)
+- `cancelledAt` (DateTime, Nullable — timestamp of customer cancellation `F-07`)
 
 #### Entity: `OrderItem`
 - `id` (Int, Primary Key, Autoincrement)
@@ -156,8 +186,17 @@ erDiagram
 - `quantity` (Int, Not Null, CHECK `quantity > 0 AND quantity <= 10`)
 - `unitPriceAtOrder` (Int, Not Null, CHECK `unitPriceAtOrder >= 0` — immutable price snapshot)
 
+#### Entity: `OrderStatusHistory` (Sprint 2 — `F-07`, `F-08`)
+- `id` (Int, Primary Key, Autoincrement)
+- `orderId` (Int, Foreign Key referencing `Order.id`, `onDelete: Cascade`, Not Null)
+- `fromStatus` (Enum `OrderStatus`, Nullable — `null` on initial `PLACED` entry)
+- `toStatus` (Enum `OrderStatus`, Not Null)
+- `changedByUserId` (Int, Foreign Key referencing `User.id`, Not Null)
+- `reason` (String, Nullable — populated on rejections or audit notes)
+- `createdAt` (DateTime, Default: `now()`, ordered ascending for `statusHistory` timelines)
+
 ### 2.3 Database Setup, Migrations & Idempotent Seed
-- **Migrations:** Managed with Prisma Migrate (`prisma migrate dev`). SQL migration scripts are versioned in `server/prisma/migrations/`.
+- **Migrations (`NFR-08`):** Managed strictly via forward/additive Prisma Migrate scripts in `server/prisma/migrations/` (zero `DROP TABLE`/`DROP COLUMN`). Sprint 2 migration extends enums, adds nullable/defaulted columns, and backfills `OrderStatusHistory` for existing Sprint 1 orders (`docs/sprints/sprint-2/data-and-state-model.md`).
 - **Seed Procedure:** Script `server/prisma/seed.ts` is fully **idempotent** (utilizing Prisma `upsert`). Executing `npm run seed` repeatedly will not create duplicate entries or violate unique constraints.
 - **Initial Seed Dataset:**
   - $\ge 3$ Customers: `customer1@example.com`, `customer2@example.com`, `customer3@example.com`
@@ -178,8 +217,9 @@ The user interface displays an authenticated application shell that adapts its t
 | `/catalog` | `CUSTOMER` (and `OPERATOR` read-only) | Grid of merchandise items, price in THB, stock availability badges, and quantity selectors. |
 | `/cart` | `CUSTOMER` only | Review selected line items, modify quantities, view estimated total, submit order. |
 | `/my-orders` | `CUSTOMER` only | Table of the customer's personal orders with status badges and creation dates. |
-| `/orders/:id` | `CUSTOMER` (own order) / `OPERATOR` | Detailed breakdown of items, price snapshots, totals, and current status. |
-| `/operator/orders` | `OPERATOR` only | Chronological queue of incoming `PLACED` orders with one-click Accept action. |
+| `/orders/:id` | `CUSTOMER` (own order) / `OPERATOR` | Detailed breakdown of items, price snapshots, `statusHistory` timeline, payment badge, Cancel (`PLACED`), simulated Pay (`ACCEPTED`/`PREPARING`/`READY`), and Digital Counter Receipt (`PAID`). |
+| `/operator/orders` | `OPERATOR` only | Incoming & active order queue with `paymentStatus` badge, Accept/Reject (`reason` modal), and valid next-step fulfillment action (`Start Preparing`, `Mark Ready`, `Complete`). |
+| `/operator/catalog` | `OPERATOR` only | Manage Catalog screen (`F-06`): list active + inactive products, Create/Edit form with field validation, stock edits, and Activate/Deactivate toggle. |
 
 ### 3.2 Standard UI Component States
 All data-fetching and mutating views implement four standard visual states:
@@ -207,9 +247,23 @@ All API endpoints adhere to standard REST conventions over HTTP, exchanging JSON
 | `GET` | `/api/products` | Authenticated | Retrieve active and available catalog items with prices and stock status. |
 | `POST` | `/api/orders` | `CUSTOMER` | Submit new multi-line order with server pricing and atomic stock deduction. |
 | `GET` | `/api/orders` | `CUSTOMER` | List historical orders owned by authenticated customer. |
-| `GET` | `/api/orders/:id` | `CUSTOMER` (own) / `OPERATOR` | Retrieve full order details and line items. |
-| `GET` | `/api/operator/orders` | `OPERATOR` | List incoming orders queue (`status = PLACED`), oldest first. |
-| `POST` | `/api/operator/orders/:id/accept` | `OPERATOR` | Transition order status `PLACED -> ACCEPTED`. |
+| `GET` | `/api/orders/:id` | `CUSTOMER` (own) / `OPERATOR` | Retrieve full order details, line items, payment/reject metadata, and `statusHistory`. |
+| `GET` | `/api/operator/orders` | `OPERATOR` | List incoming/active orders queue, sorted chronologically. |
+| `PATCH` | `/api/operator/orders/:id/accept` | `OPERATOR` | Transition order status `PLACED -> ACCEPTED`. |
+
+### 4.2.1 Sprint 2 Endpoints (`F-06`–`F-09`)
+
+| Method | Endpoint | Allowed Role | Purpose |
+|---|---|---|---|
+| `GET` | `/api/operator/products` | `OPERATOR` | List all catalog products (including `isActive: false`) sorted by `name ASC` (`F-06`). |
+| `POST` | `/api/operator/products` | `OPERATOR` | Create a new product with validated integer `priceMinor` (`> 0`) and `stockQuantity` (`>= 0`) (`F-06`). |
+| `PATCH` | `/api/operator/products/:id` | `OPERATOR` | Update product details, price, stock, or toggle `isActive` (`F-06`). |
+| `POST` | `/api/orders/:id/cancel` | `CUSTOMER` (owner) | Cancel own `PLACED` unpaid order (`PLACED -> CANCELLED`) and restore stock (`F-07`). |
+| `POST` | `/api/operator/orders/:id/reject` | `OPERATOR` | Reject `PLACED`/`ACCEPTED` order with `reason` (`1..200` chars) and restore stock (`F-07`). |
+| `POST` | `/api/operator/orders/:id/prepare` | `OPERATOR` | Advance fulfillment `ACCEPTED -> PREPARING` (`F-08`). |
+| `POST` | `/api/operator/orders/:id/ready` | `OPERATOR` | Advance fulfillment `PREPARING -> READY` (`F-08`). |
+| `POST` | `/api/operator/orders/:id/complete` | `OPERATOR` | Complete fulfillment `READY -> COMPLETED` (requires `paymentStatus === 'PAID'`, `F-08`). |
+| `POST` | `/api/orders/:id/pay` | `CUSTOMER` (owner) | Execute simulated payment `{ outcome: "SUCCESS" \| "FAIL" }` (`UNPAID`/`FAILED -> PAID`/`FAILED`, `F-09`). |
 
 ### 4.3 Safe Error Envelope & HTTP Status Codes
 All failure responses return a uniform, safe JSON structure:
@@ -222,35 +276,58 @@ All failure responses return a uniform, safe JSON structure:
 }
 ```
 
-- `400 Bad Request`: Validation failure (syntax error, non-integer quantity, duplicate items, quantity out of range $[1, 10]$).
+- `400 Bad Request`: Validation failure (syntax error, non-integer/out-of-range route `:id` via `parsePositiveIntId` per `NFR-07`, non-integer quantity, duplicate items, `priceMinor <= 0`, blank/overlong rejection reason, or quantity out of range $[1, 10]$).
 - `401 Unauthorized`: Missing, invalid, or expired session token; invalid login credentials (generic message to prevent user enumeration).
-- `403 Forbidden`: Authenticated user lacks the required role for the operation (e.g. Customer calling operator routes).
+- `403 Forbidden`: Authenticated user lacks the required role for the operation (e.g. Customer calling operator routes, or Operator calling customer order/cancel/pay routes).
 - `404 Not Found`: Target record does not exist OR record belongs to another customer (prevents ID enumeration/data leakage).
-- `409 Conflict`: Business rule violation (product out of stock, insufficient inventory, invalid state transition such as re-accepting an order).
-- `500 Internal Server Error`: Unexpected unhandled error. Generic message returned to client; detailed error logged to server stderr.
+- `409 Conflict`: Business rule violation (product out of stock, insufficient inventory, duplicate `lower(name)` product, invalid/terminal state transition, concurrent transition conflict, `cancel` on `PAID` order, or `complete` while not `PAID`).
+- `500 Internal Server Error`: Unexpected unhandled error. Generic message returned to client; detailed error logged to server stderr (zero stack/Prisma internals exposed).
 
 ---
 
 ## 5. Role and Permission Matrix
 
-The following matrix defines the exact access rights for every operation across the entire product:
+The following matrix defines the exact access rights and preconditions for every Sprint 1 and Sprint 2 operation (verified by `server/tests/sprint-1/authorization.api.test.ts` and Sprint 2 `TEST-49` / `authorization-s2.api.test.ts`):
 
-| Protected Operation | Endpoint | Anonymous | Customer | Operator | Scope / Ownership Constraint |
+| Protected Operation | Endpoint | Anonymous | Customer | Operator | Scope, Ownership & State Constraint |
 |---|---|:---:|:---:|:---:|---|
-| **Login** | `POST /api/auth/login` | Allowed | Allowed | Allowed | N/A |
-| **Logout** | `POST /api/auth/logout` | 401 | Allowed | Allowed | Invalidates acting session |
-| **Get Current User** | `GET /api/auth/me` | 401 | Allowed | Allowed | Reads acting user profile |
-| **Browse Catalog** | `GET /api/products` | 401 | Allowed | Allowed | Entire shop catalog |
-| **Place Order** | `POST /api/orders` | 401 | **Allowed** | 403 | Bound to acting `session.userId` |
-| **List My Orders** | `GET /api/orders` | 401 | **Allowed** | 403 | Strict filter: `customerId == userId` |
-| **View Order Detail** | `GET /api/orders/:id` | 401 | **Conditional** | **Allowed** | Customer: own order only (else 404); Operator: all orders |
-| **List Incoming Orders** | `GET /api/operator/orders` | 401 | 403 | **Allowed** | All `PLACED` orders |
-| **Accept Order** | `POST /api/operator/orders/:id/accept` | 401 | 403 | **Allowed** | Only `PLACED` orders (409 if already accepted) |
-| *Manage Catalog (S2)* | `POST/PUT /api/operator/products` | 401 | 403 | Allowed | Catalog items within store |
-| *Cancel Order (S2)* | `POST /api/orders/:id/cancel` | 401 | Conditional | 403 | Customer: own order while `PLACED` |
-| *Reject Order (S2)* | `POST /api/operator/orders/:id/reject`| 401 | 403 | Allowed | Operator with rejection note |
-| *Simulated Payment (S2)* | `POST /api/orders/:id/pay` | 401 | Conditional | 403 | Customer: own order while `ACCEPTED` |
-| *Sales Analytics (S3)* | `GET /api/operator/analytics` | 401 | 403 | Allowed | Aggregated shop statistics |
+| **Login** | `POST /api/auth/login` | Allowed | Allowed | Allowed | Generic `401` on bad credentials or inactive user (`F-01`). |
+| **Logout** | `POST /api/auth/logout` | 401 | Allowed | Allowed | Invalidates acting session in DB and clears cookie (`F-01`). |
+| **Get Current User** | `GET /api/auth/me` | 401 | Allowed | Allowed | Reads acting user profile without `passwordHash` (`F-01`). |
+| **Browse Active Catalog** | `GET /api/products` | Allowed | Allowed | Allowed | Public read-only active items (`isActive = true`) ordered by `name ASC` (`F-02`). |
+| **Place Order** | `POST /api/orders` | 401 | **Allowed** | 403 | Bound to `session.userId`; atomic stock check & server pricing (`F-03`). |
+| **List My Orders** | `GET /api/orders` | 401 | **Allowed** | 403 | Strict filter: `customerId == session.userId` (`F-04`). |
+| **View Order Detail & Timeline** | `GET /api/orders/:id` | 401 | **Conditional** | **Allowed** | `400` on non-int `:id`; Customer: own order only (else `404`); Operator: any order (`F-04`, `F-08`). |
+| **List Operator Orders** | `GET /api/operator/orders` | 401 | 403 | **Allowed** | Operator only; chronological queue + `paymentStatus` metadata (`F-05`, `F-08`). |
+| **Accept Order** | `PATCH /api/operator/orders/:id/accept` | 401 | 403 | **Allowed** | Operator only; `PLACED -> ACCEPTED` (`409` otherwise; `400` bad `:id`) (`F-05`). |
+| **List All Catalog (incl. Inactive)** | `GET /api/operator/products` | 401 | 403 | **Allowed** | Operator only; returns active + inactive products (`F-06`). |
+| **Create Catalog Product** | `POST /api/operator/products` | 401 | 403 | **Allowed** | Operator only; `priceMinor > 0`, `stockQuantity >= 0`; duplicate `lower(name)` → `409` (`F-06`). |
+| **Update / Toggle Product** | `PATCH /api/operator/products/:id` | 401 | 403 | **Allowed** | Operator only; `400` bad `:id`/fields, `404` missing, `409` duplicate name (`F-06`). |
+| **Cancel Order** | `POST /api/orders/:id/cancel` | 401 | **Conditional** | 403 | Customer: own order only (`404` other); only `PLACED` & `paymentStatus !== 'PAID'` (`409` otherwise); restores stock (`F-07`). |
+| **Reject Order** | `POST /api/operator/orders/:id/reject` | 401 | 403 | **Allowed** | Operator only; trimmed `reason` `1..200` chars (`400`); `PLACED`/`ACCEPTED` only (`409` otherwise); restores stock (`F-07`). |
+| **Start Preparing** | `POST /api/operator/orders/:id/prepare` | 401 | 403 | **Allowed** | Operator only; strictly `ACCEPTED -> PREPARING` (`409` otherwise) (`F-08`). |
+| **Mark Ready** | `POST /api/operator/orders/:id/ready` | 401 | 403 | **Allowed** | Operator only; strictly `PREPARING -> READY` (`409` otherwise) (`F-08`). |
+| **Complete Order** | `POST /api/operator/orders/:id/complete` | 401 | 403 | **Allowed** | Operator only; strictly `READY -> COMPLETED` AND `paymentStatus === 'PAID'` (`409` otherwise) (`F-08`). |
+| **Simulated Payment** | `POST /api/orders/:id/pay` | 401 | **Conditional** | 403 | Customer: own order only (`404` other); status in `{ACCEPTED,PREPARING,READY}` & payment in `{UNPAID,FAILED}` (`409` otherwise) (`F-09`). |
+| *Sales Analytics (S3 — `D2-12`)* | `GET /api/operator/analytics` | 401 | 403 | Allowed | Aggregated shop revenue & status statistics (`F-10`). |
+
+### 5.1 Sprint 2 Order Lifecycle & Transition Diagram
+All 7×7 `(from, to, actor, paymentStatus)` transition rules are enforced inside atomic `prisma.$transaction` conditional `WHERE` updates (`docs/sprints/sprint-2/data-and-state-model.md`), ensuring concurrent actions (e.g., Customer `/cancel` vs. Operator `/accept`, or double `/pay`) produce exactly one `200 OK` and one `409 Conflict`:
+
+```mermaid
+stateDiagram-v2
+    [*] --> PLACED
+    PLACED --> ACCEPTED : Operator /accept
+    PLACED --> REJECTED : Operator /reject + reason (restores stock)
+    PLACED --> CANCELLED : Customer /cancel [UNPAID] (restores stock)
+    ACCEPTED --> PREPARING : Operator /prepare
+    ACCEPTED --> REJECTED : Operator /reject + reason (restores stock)
+    PREPARING --> READY : Operator /ready
+    READY --> COMPLETED : Operator /complete [paymentStatus == PAID]
+    COMPLETED --> [*]
+    REJECTED --> [*]
+    CANCELLED --> [*]
+```
 
 ---
 
